@@ -6,3 +6,4 @@ www/
 *.mobileprovision
 build/
 ekran/
+ios/App/CapApp-SPM/symlinks/
