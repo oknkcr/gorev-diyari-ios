@@ -6,7 +6,7 @@
 
 | Yer | İçerik |
 |---|---|
-| `oyun/index.html` | Oyunun yayındaki sürümü (1798144690-4bac), değiştirilmedi |
+| `oyun/index.html` | Oyun. Yayındaki 1798144690-4bac sürümünden türedi, üzerine hata düzeltmeleri yapıldı |
 | `native/` | iOS köprüsü: kayıt kopyası, yedek alma ve yükleme, titreşim, bildirim, çentik payı |
 | `ios/` | Xcode projesi |
 | `assets/icon.svg` | Simge ve açılış ekranının kaynağı. PNG'ler `ios/App/App/Assets.xcassets` içinde |
@@ -14,7 +14,8 @@
 
 ## Oyunu güncellemek
 
-1. Yeni sürümü `oyun/index.html` üzerine yaz.
+1. Değişiklikleri `oyun/index.html` içinde yap. Web sürümünü olduğu gibi üzerine yazma: buradaki düzeltmeler web sürümünde yok, silinirler.
+   Savaş formülünü (`heroAct`, `monAct`) değiştirirsen kazanma şansını hesaplayan `simFight` işlevini de değiştir.
 2. `npm ci`, `npm test`, `npm run sync` çalıştır (Node 24 gerekir). Oyunun yapısı köprüyü bozacak kadar değiştiyse `sync` hata verip durur.
 
 ## Yayına kadar kalan adımlar
