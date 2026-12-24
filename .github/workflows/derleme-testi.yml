@@ -11,7 +11,7 @@ concurrency:
   group: derleme-testi
   cancel-in-progress: true
 permissions:
-  contents: read
+  contents: write # Ekran görüntüleri "ekran" dalına yazılır.
 jobs:
   simulator:
     runs-on: xcode-27
@@ -33,9 +33,13 @@ jobs:
             -derivedDataPath build CODE_SIGNING_ALLOWED=NO
       - name: iPhone simülatöründe aç
         run: scripts/simulator-check.sh
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: ekran
-          path: ekran/
-          retention-days: 14
+      - name: Ekran görüntülerini "ekran" dalına koy
+        if: always() && hashFiles('ekran/*.png') != ''
+        run: |
+          cd ekran
+          sips -Z 1400 *.png
+          git init -q -b ekran
+          git add *.png
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "$GITHUB_SHA"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' '${{ github.token }}' | base64)" \
+            push -qf "https://github.com/$GITHUB_REPOSITORY" ekran
