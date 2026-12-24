@@ -1,0 +1,30 @@
+/* Yalnızca iOS uygulamasında yüklenen stiller: çentik, ana ekran çubuğu ve dokunma davranışı. */
+:root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
+body{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+
+.hud{padding-top:calc(14px + var(--sat))}
+.hb{top:calc(14px + var(--sat))}
+.dlb{top:calc(12px + var(--sat))}
+.dlp{top:calc(68px + var(--sat));max-height:min(calc(100vh - 100px - var(--sat) - var(--sab)),560px)}
+.toast{top:calc(12px + var(--sat));transform:translate(-50%,calc(-160% - var(--sat)))}
+.toast.show{transform:translate(-50%,0)}
+.bhud{top:calc(12px + var(--sat));transform:translate(-50%,calc(-150% - var(--sat)))}
+body.battle .bhud{transform:translate(-50%,0)}
+.wbar{bottom:calc(14px + var(--sab));transform:translate(-50%,calc(160% + var(--sab)))}
+.wbar.on{transform:translate(-50%,0)}
+.bsk{bottom:calc(16px + var(--sab));transform:translate(-50%,calc(180% + var(--sab)))}
+body.battle .bsk{transform:translate(-50%,0)}
+body.battle.done .bsk{transform:translate(-50%,calc(180% + var(--sab)))}
+
+/* Saat ve pil her temada açık renk; panelin üstüne koyu şerit konur. */
+.panel{border-top:var(--sat) solid #1d1233}
+#view{padding-bottom:calc(20px + var(--sab))}
+
+.mkt{padding-top:calc(14px + var(--sat))}
+.mkx{top:calc(12px + var(--sat))}
+.mkg{top:calc(14px + var(--sat))}
+.mkj{bottom:calc(26px + var(--sab))}
+.mkp{padding-bottom:calc(12px + var(--sab))}
+
+.yedek-bilgi{display:block;margin:6px 2px 12px;color:var(--muted);font-size:12px}

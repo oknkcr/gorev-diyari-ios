@@ -1,0 +1,23 @@
+{
+  "appId": "com.realmofduty.gorevdiyari",
+  "appName": "Görev Diyarı",
+  "webDir": "www",
+  "backgroundColor": "#1d1233",
+  "zoomEnabled": false,
+  "ios": {
+    "contentInset": "never"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 4000,
+      "launchFadeOutDuration": 250,
+      "backgroundColor": "#1d1233"
+    },
+    "SystemBars": {
+      "style": "DARK"
+    },
+    "LocalNotifications": {
+      "presentationOptions": []
+    }
+  }
+}

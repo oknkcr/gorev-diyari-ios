@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1140"/><stop offset=".45" stop-color="#5b2f86"/><stop offset=".72" stop-color="#c25c80"/><stop offset="1" stop-color="#f6ab62"/></linearGradient>
+<radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".75"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b8"/><stop offset=".45" stop-color="#ffc93d"/><stop offset="1" stop-color="#b8700f"/></linearGradient>
+<linearGradient id="face" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a2f9e"/><stop offset="1" stop-color="#1f1250"/></linearGradient>
+<linearGradient id="steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#dfe7f2"/><stop offset=".5" stop-color="#a9b6c9"/><stop offset="1" stop-color="#8492a8"/></linearGradient>
+<g id="sword"><path d="M-34 -470 L0 -530 L34 -470 V170 H-34Z" fill="url(#steel)"/><rect x="-118" y="170" width="236" height="46" rx="23" fill="url(#gold)"/><rect x="-24" y="216" width="48" height="140" fill="#6b3a1c"/><circle cy="384" r="42" fill="url(#gold)"/></g>
+</defs>
+<rect width="1024" height="1024" fill="url(#sky)"/>
+<path d="M0 800 L170 640 L300 760 L470 610 L640 770 L820 620 L1024 790 V1024 H0Z" fill="#2c1a55" opacity=".6"/>
+<path d="M0 900 Q260 800 520 890 T1024 860 V1024 H0Z" fill="#1c3a35"/>
+<circle cx="512" cy="500" r="480" fill="url(#glow)"/>
+<use href="#sword" transform="translate(512 540) rotate(42) scale(.92)"/><use href="#sword" transform="translate(512 540) rotate(-42) scale(.92)"/>
+<path id="s" d="M512 210 C600 275 700 300 790 300 C800 560 720 745 512 850 C304 745 224 560 234 300 C324 300 424 275 512 210Z" fill="url(#gold)"/>
+<path d="M512 272 C590 325 665 347 734 351 C734 555 670 700 512 786 C354 700 290 555 290 351 C359 347 434 325 512 272Z" fill="url(#face)"/>
+<path d="M392 530 L484 622 L648 432" fill="none" stroke="url(#gold)" stroke-width="74" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,33 @@
+# Apple hesabı gerekmez: projenin gerçek Xcode ile derlendiğini doğrular.
+# macOS dakikaları GitHub'ın ücretsiz kotasını hızlı tüketir, bu yüzden her push'ta değil,
+# yalnızca uygulamayı etkileyen dosyalar değişince ya da elle çalışır.
+name: Derleme testi
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [ios/**, native/**, oyun/**, scripts/**, package-lock.json, capacitor.config.json, .github/workflows/derleme-testi.yml]
+concurrency:
+  group: derleme-testi
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  simulator:
+    runs-on: xcode-27
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm test
+      - run: npm run sync
+      - name: Simülatör için derle
+        run: |
+          set -o pipefail
+          xcodebuild build -project ios/App/App.xcodeproj -scheme App \
+            -configuration Debug -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO
