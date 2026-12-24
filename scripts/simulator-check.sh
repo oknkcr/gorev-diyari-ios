@@ -5,6 +5,7 @@ APP=build/Build/Products/Debug-iphonesimulator/App.app
 ID=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP/Info.plist")
 KEY=CapacitorStorage.gorev-diyari-v1
 OUT=ekran; mkdir -p "$OUT"
+export SIMCTL_CHILD_NSUnbufferedIO=YES SIMCTL_CHILD_OS_ACTIVITY_DT_MODE=YES # Günlük bekletilmeden yazılsın.
 LOG=$PWD/build/uygulama.log
 trap '[ $? = 0 ] || { echo "--- Uygulama günlüğü"; cut -c1-600 "$LOG" | tail -150; }' EXIT
 # Katlanan modellerde ekran seçmek gerektiği için düz bir iPhone kullanılır.
