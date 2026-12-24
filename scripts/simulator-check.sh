@@ -5,6 +5,8 @@ APP=build/Build/Products/Debug-iphonesimulator/App.app
 ID=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP/Info.plist")
 KEY=CapacitorStorage.gorev-diyari-v1
 OUT=ekran; mkdir -p "$OUT"
+LOG=$PWD/build/uygulama.log
+trap '[ $? = 0 ] || { echo "--- Uygulama günlüğü"; cut -c1-600 "$LOG" | tail -150; }' EXIT
 # Katlanan modellerde ekran seçmek gerektiği için düz bir iPhone kullanılır.
 UDID=$(xcrun simctl list devices available -j | python3 -c '
 import json, re, sys
@@ -17,7 +19,7 @@ xcrun simctl install "$UDID" "$APP"
 prefs() { echo "$(xcrun simctl get_app_container "$UDID" "$ID" data)/Library/Preferences/$ID"; }
 read_save() { xcrun simctl spawn "$UDID" defaults read "$(prefs)" "$KEY"; }
 start() { # $1: bekleme süresi, $2: görüntü adı
-  xcrun simctl launch "$UDID" "$ID"
+  xcrun simctl launch --stdout="$LOG" --stderr="$LOG" "$UDID" "$ID"
   sleep "$1"
   xcrun simctl io "$UDID" screenshot "$OUT/$2.png"
   xcrun simctl spawn "$UDID" launchctl list | grep "$ID" >/dev/null || { echo "Uygulama kapanmış"; exit 1; }
