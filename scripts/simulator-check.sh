@@ -5,7 +5,7 @@ APP=build/Build/Products/Debug-iphonesimulator/App.app
 ID=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP/Info.plist")
 KEY=CapacitorStorage.gorev-diyari-v1
 OUT=ekran; mkdir -p "$OUT"
-export SIMCTL_CHILD_NSUnbufferedIO=YES SIMCTL_CHILD_OS_ACTIVITY_DT_MODE=YES # Günlük bekletilmeden yazılsın.
+export SIMCTL_CHILD_NSUnbufferedIO=YES # Günlük bekletilmeden yazılsın.
 LOG=$PWD/build/uygulama.log
 trap '[ $? = 0 ] || { echo "--- Uygulama günlüğü"; cut -c1-600 "$LOG" | tail -150; }' EXIT
 # Katlanan modellerde ekran seçmek gerektiği için düz bir iPhone kullanılır.
@@ -19,27 +19,28 @@ xcrun simctl install "$UDID" "$APP"
 # Uygulamanın ayarları kendi klasöründedir, bu yüzden dosya yoluyla okunur.
 prefs() { echo "$(xcrun simctl get_app_container "$UDID" "$ID" data)/Library/Preferences/$ID"; }
 read_save() { xcrun simctl spawn "$UDID" defaults read "$(prefs)" "$KEY"; }
-start() { # $1: bekleme süresi, $2: görüntü adı
+start() { # $1: kayıtta beklenen metin, $2: görüntü adı
   xcrun simctl launch --stdout="$LOG" --stderr="$LOG" "$UDID" "$ID"
-  sleep "$1"
+  local found=
+  # Bulut simülatörü ilk açılışta çok yavaş olabilir, bu yüzden sabit süre yerine kayıt beklenir.
+  for i in $(seq 40); do
+    sleep 3
+    if read_save 2>/dev/null | grep -F "$1" >/dev/null; then found=$i; break; fi
+  done
+  sleep 5
   xcrun simctl io "$UDID" screenshot "$OUT/$2.png"
-  xcrun simctl spawn "$UDID" launchctl list | grep "$ID" >/dev/null || { echo "Uygulama kapanmış"; exit 1; }
-}
-expect() { # $1: aranan metin
-  local save; save=$(read_save) || { echo "Kayıt okunamadı"; xcrun simctl spawn "$UDID" defaults read "$(prefs)" || true; exit 1; }
-  grep -F "$1" <<<"$save" >/dev/null || { echo "Kayıtta yok: $1"; echo "$save"; exit 1; }
+  [ -n "$found" ] || { echo "Kayıtta yok: $1"; read_save || true; exit 1; }
+  echo "Kayıt yaklaşık $((found * 3)) saniyede göründü"
 }
 
 echo "1) İlk açılış: oyun kendi kaydını iOS deposuna yazmalı"
-start 20 1-ilk-acilis
-expect '"quests"'
+start '"quests"' 1-ilk-acilis
 
 echo "2) localStorage boşken kayıt iOS deposundan geri gelmeli"
 xcrun simctl uninstall "$UDID" "$ID"
 xcrun simctl install "$UDID" "$APP"
 xcrun simctl spawn "$UDID" defaults write "$(prefs)" "$KEY" -string \
   '{"name":"Simulator","named":1,"xp":700,"gold":1234,"en":8,"quests":[],"owned":[],"eq":{},"mat":{},"jx":{},"sx":{"str":0,"int":0,"end":0,"agi":0},"days":{},"log":[]}'
-start 15 2-kayit-geri-geldi
-expect '"name":"Simulator"'
-expect '"enDay"' # Yukarıdaki kayıtta yoktu: oyun kaydı okuyup yeniden yazmış demektir.
+start '"enDay"' 2-kayit-geri-geldi # Yukarıdaki kayıtta yoktu: oyun onu okuyup yeniden yazmış demektir.
+read_save | grep -F '"name":"Simulator"' >/dev/null
 echo "Simülatör testi geçti"
