@@ -10,7 +10,7 @@
 | `native/` | iOS köprüsü: kayıt kopyası, yedek alma ve yükleme, titreşim, bildirim, çentik payı |
 | `ios/` | Xcode projesi |
 | `assets/icon.svg` | Simge ve açılış ekranının kaynağı. PNG'ler `ios/App/App/Assets.xcassets` içinde |
-| `codemagic.yaml` | Mac gerektirmeyen bulut derleme ayarı |
+| `.github/workflows/testflight.yml` | İmzalama ve TestFlight yüklemesi, Mac gerekmez |
 
 ## Oyunu güncellemek
 
@@ -20,13 +20,13 @@
 
 ## Yayına kadar kalan adımlar
 
-1. **Derleme testi.** GitHub'daki `Derleme testi` akışı projeyi gerçek Xcode ile derler. Apple hesabı gerekmez. İmzalı yükleme için depoyu [Codemagic](https://codemagic.io)'te bağla.
-2. **Apple Developer hesabı.** [Kayıt sayfası](https://developer.apple.com/programs/enroll/). Yıllık 99 USD, iki adımlı doğrulama ve gerçek adın gerekir. Bireysel hesapta App Store'da satıcı olarak gerçek adın görünür.
-3. **Uygulama kimliği.** [Identifiers](https://developer.apple.com/account/resources/identifiers/list) sayfasında `com.realmofduty.gorevdiyari` kaydını aç. Bu ad geçici bir öneridir ve App Store Connect'e ilk yüklemeden sonra değiştirilemez. Değiştireceksen `capacitor.config.json`, `codemagic.yaml` ve `project.pbxproj` içinde birlikte değiştir.
-4. **Uygulama kaydı.** [App Store Connect](https://appstoreconnect.apple.com)'te aynı kimlikle yeni uygulama oluştur.
-5. **API anahtarı.** App Store Connect > Users and Access > Integrations bölümünde App Manager yetkili anahtar oluştur. Codemagic'e `gorev-diyari` adıyla ekle. `.p8` dosyasını depoya koyma.
-6. **İmza.** Codemagic > Code signing identities bölümünde dağıtım sertifikası oluştur. Apple'ın [Profiles](https://developer.apple.com/account/resources/profiles/list) sayfasında App Store profili aç ve Codemagic'te "Fetch profiles" ile al.
-7. **TestFlight.** `TestFlight` akışını çalıştır. Kendini iç test kullanıcısı olarak ekle.
+1. **Derleme testi.** GitHub'daki `Derleme testi` akışı projeyi gerçek Xcode ile derler. Apple hesabı gerekmez.
+2. **Apple Developer üyeliği.** [Hesap sayfasında](https://developer.apple.com/account) üyelik etkin görünmeli. Takım kimliği (Team ID) aynı sayfada.
+3. **Uygulama kimliği.** [Identifiers](https://developer.apple.com/account/resources/identifiers/list) sayfasında kaydedilir. İlk yüklemeden sonra değiştirilemez. Değişecekse `capacitor.config.json` ve `project.pbxproj` içinde birlikte değiştir.
+4. **Uygulama kaydı.** [App Store Connect](https://appstoreconnect.apple.com/apps)'te aynı kimlikle yeni uygulama oluştur.
+5. **API anahtarı.** App Store Connect > Users and Access > Integrations bölümünde **Admin** yetkili takım anahtarı oluştur. Daha düşük yetki bulutta imzalamaya yetmez.
+6. **GitHub secret'ları.** Depoda Settings > Secrets and variables > Actions altına `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8` (dosyanın tüm içeriği) ve `APPLE_TEAM_ID` ekle. `.p8` dosyasını depoya koyma.
+7. **TestFlight.** Actions > `TestFlight` akışını çalıştır. Kendini iç test kullanıcısı olarak ekle.
 8. **App Store.** Ekran görüntüleri, açıklama, gizlilik politikası adresi, gizlilik formu ve yaş derecelendirmesi gerekir. Uygulama hiçbir veri toplamaz ve dışarı göndermez.
 
 ## Gerçek iPhone'da denenecekler

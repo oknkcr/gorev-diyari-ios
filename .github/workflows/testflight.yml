@@ -1,0 +1,74 @@
+# Uygulamayı imzalayıp App Store Connect'e yükler. Yalnızca elle başlatılır.
+# Sertifika ve profili Apple bulutta yönetir, bu yüzden API anahtarının rolü Admin olmalıdır.
+# Gereken Actions secret'ları: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8, APPLE_TEAM_ID
+name: TestFlight
+on:
+  workflow_dispatch:
+    inputs:
+      yukle:
+        description: İmzala ve TestFlight'a yükle (kapalıysa yalnızca imzasız arşiv denenir)
+        type: boolean
+        default: true
+concurrency:
+  group: testflight
+permissions:
+  contents: read
+jobs:
+  testflight:
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - name: Anahtarları kontrol et
+        if: inputs.yukle
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          eksik=0
+          for ad in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8 APPLE_TEAM_ID; do
+            if [ -z "${!ad}" ]; then echo "::error::$ad secret'ı eksik"; eksik=1; fi
+          done
+          exit $eksik
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm test
+      - run: npm run sync
+      # Arşiv imzasız alınır: böylece kayıtlı cihaz ve geliştirme sertifikası gerekmez. İmza dışa aktarımda atılır.
+      - name: Arşivle
+        run: |
+          set -o pipefail
+          xcodebuild archive -project ios/App/App.xcodeproj -scheme App \
+            -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath build/App.xcarchive \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} CODE_SIGNING_ALLOWED=NO
+          plutil -p build/App.xcarchive/Products/Applications/App.app/Info.plist | grep -E 'CFBundleIdentifier|CFBundleVersion|CFBundleShortVersion'
+      - name: İmzala ve yükle
+        if: inputs.yukle
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          set -o pipefail
+          umask 077
+          trap 'rm -f "$RUNNER_TEMP/anahtar.p8"' EXIT
+          printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/anahtar.p8"
+          plist="$RUNNER_TEMP/ExportOptions.plist"
+          plutil -create xml1 "$plist"
+          plutil -insert method -string app-store-connect "$plist"
+          plutil -insert destination -string upload "$plist"
+          plutil -insert signingStyle -string automatic "$plist"
+          plutil -insert teamID -string "$APPLE_TEAM_ID" "$plist"
+          plutil -insert manageAppVersionAndBuildNumber -bool NO "$plist"
+          xcodebuild -exportArchive -archivePath build/App.xcarchive \
+            -exportOptionsPlist "$plist" -exportPath build/ipa \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/anahtar.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
