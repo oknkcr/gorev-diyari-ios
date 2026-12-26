@@ -25,7 +25,8 @@ export function hapticPlan(pattern) {
   return plan;
 }
 
-export function dueNotifications(data, now) {
+// reminders: oyundaki reminderPlan() çıktısı
+export function dueNotifications(data, now, reminders = []) {
   const list = [];
   const add = (title, body, at) => { if (at > now) list.push({ id: list.length + 1, title, body, at }); };
   const work = data.work;
@@ -34,5 +35,6 @@ export function dueNotifications(data, now) {
     if (!egg.nt) add("🐣 Yumurtan çatlamaya hazır", "Yeni yoldaşın seni bekliyor.", egg.end);
   if (data.en < ENERGY_MAX && data.enT)
     add("🔋 Enerjin doldu", "Zindana girmeye hazırsın.", data.enT + (ENERGY_MAX - data.en) * ENERGY_STEP);
+  for (const { title, body, at } of reminders) add(title, body, at);
   return list;
 }

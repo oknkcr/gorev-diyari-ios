@@ -85,7 +85,7 @@ const scheduleNotifications = () =>
   queueNotify(async () => {
     await cancelPending();
     if (permission !== "granted" || !window.data) return;
-    const list = dueNotifications(window.data, Date.now());
+    const list = dueNotifications(window.data, Date.now(), window.reminderPlan(Date.now()));
     if (list.length)
       await LocalNotifications.schedule({
         notifications: list.map(({ id, title, body, at }) => ({
