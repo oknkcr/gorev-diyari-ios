@@ -774,6 +774,24 @@ body.mini .idet{flex-direction:column;align-items:stretch;text-align:left}body.m
 h3{margin:14px 0 8px;font-size:17px}
 .log div{padding:6px 0;border-bottom:1px dashed var(--line);font-size:14px}
 .log small{color:var(--muted)}
+/* Başlangıç eğitimi */
+.tut{position:fixed;inset:0;z-index:22;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);overflow:hidden;touch-action:none}
+.tut.go{pointer-events:none}.tut.off{display:none}
+.tuts{position:absolute;pointer-events:none}.tut.go .tuts{pointer-events:auto}
+.tuth{position:absolute;border-radius:16px;box-shadow:0 0 0 3px #ffd54a,0 0 22px 4px rgba(255,213,74,.6),0 0 0 4000px rgba(8,4,20,.66);pointer-events:none}
+.tuth.none{width:0;height:0;box-shadow:0 0 0 4000px rgba(8,4,20,.66)}
+.tut.go .tuth:not(.none):after{content:"";position:absolute;inset:-3px;border-radius:19px;border:3px solid #ffd54a;animation:tutp 1.3s ease-out infinite}
+@keyframes tutp{to{transform:scale(1.12);opacity:0}}
+.tutc{position:absolute;left:50%;transform:translateX(-50%);width:min(340px,calc(100% - 24px));padding:16px;border-radius:18px;background:linear-gradient(160deg,#2a1a52,#140a2c);border:1px solid rgba(255,214,120,.55);box-shadow:0 10px 40px rgba(0,0,0,.6);color:#fff;pointer-events:auto}
+.tutc h2{margin:0 0 6px;font:800 19px/1.25 "Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;color:#ffe48a}
+.tutc p{margin:0 0 8px;font-size:14.5px;line-height:1.45}
+.tutc .tutt{color:#ffd54a;font-weight:700}
+.tutb{height:4px;border-radius:4px;background:rgba(255,255,255,.15);overflow:hidden;margin:12px 0}.tutb i{display:block;height:100%;background:#ffd54a}
+.tutn{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tutn button{min-height:44px;border:0;border-radius:10px;font:700 14px system-ui,sans-serif;cursor:pointer;background:none;color:rgba(255,255,255,.75);padding:0 6px}
+.tutn button.p{background:linear-gradient(#ffe48a,#d99a1e);color:#3a2205;font-weight:800;font-size:15px;padding:0 20px}
+.tutn button.s{background:rgba(255,255,255,.15);color:#fff;padding:0 16px}
+@media (prefers-reduced-motion:reduce){.tut.go .tuth:after{animation:none}}
 .toast{position:fixed;left:50%;top:12px;transform:translate(-50%,-160%);opacity:0;max-width:min(320px,86vw);background:rgba(18,12,34,.78);color:#fff;padding:7px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.18);font:600 13px/1.3 system-ui,sans-serif;text-align:center;transition:transform .3s ease,opacity .3s;z-index:9;box-shadow:0 4px 16px rgba(0,0,0,.25);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);pointer-events:none}
 .taph{position:absolute;left:50%;top:84%;width:0;height:0;pointer-events:none;z-index:2;transition:left .35s ease,opacity .3s}
 .taph i{position:absolute;left:-34px;top:-12px;width:68px;height:24px;border-radius:50%;border:2px solid rgba(255,230,150,.85);box-shadow:0 0 12px rgba(255,210,90,.7);animation:tapr 1.8s ease-out infinite}
@@ -1579,7 +1597,7 @@ function pmTick(now,ms){PM.f++;PM.b+=ms;if(!PM.t0)PM.t0=now;if(now-PM.t0<1000)re
 function pmShow(){var o=$("pmo");if(!o){o=el("div","pmo");o.id="pmo";document.body.appendChild(o);if(navigator.getBattery&&!PM.bat){navigator.getBattery().then(function(b){PM.bat=b;PM.b0=b.level;PM.bt0=Date.now()}).catch(function(){})}}
 var lv=PM.fps<=6?"çok düşük":PM.fps<=35&&PM.ld<.03?"düşük":PM.fps<=35?"orta":PM.ld<.05?"orta":"yüksek",bt="";if(PM.bat){var used=Math.max(0,(PM.b0-PM.bat.level)*100),mn=(Date.now()-PM.bt0)/60000;bt="<br>🔋 Pil %"+Math.round(PM.bat.level*100)+(mn>2?" · "+Math.round(mn)+" dk'da −%"+used.toFixed(0):"")}else bt="<br>🔋 Bu tarayıcı pil seviyesini paylaşmıyor";
 o.innerHTML="📈 <b>"+Math.round(PM.fps)+"</b> kare/sn · oyun kodu <b>"+PM.js.toFixed(1)+"</b> ms/kare<br>İşlemci payı ~%"+(PM.ld*100).toFixed(1)+" · Tahmini yük: <b>"+lv+"</b>"+bt}
-function drawSet(v){v.appendChild(phead("⚙️","Ayarlar","Güç tasarrufu, ekran kartıyla çizim, performans ölçer ve arka plan seçimi burada.","⚡ "+(eco()?"Tasarruf":"Normal"),GL.on?"WebGL açık":"WebGL kapalı"));var an=achN();var ecb=el("button","ecob"+(eco()?" on":""));ecb.type="button";ecb.dataset.a="eco";ecb.appendChild(el("span",null,"⚡"));var ect=el("div");ect.appendChild(el("b",null,"Güç tasarrufu "+(eco()?"açık":"kapalı")));ect.appendChild(el("small",null,"Telefonun daha az ısınır, şarjın daha uzun gider. Animasyonlar biraz daha az akıcı olur."));ecb.appendChild(ect);ecb.appendChild(el("i","ecs"));v.appendChild(el("div","sec2","⚙️ Performans"));v.appendChild(ecb);var glb=el("button","ecob"+(GL.on?" on":""));glb.type="button";glb.dataset.a="glt";glb.appendChild(el("span",null,"🎮"));var glt=el("div");glt.appendChild(el("b",null,"WebGL çizim "+(GL.on?"açık":GL.ok===false?"desteklenmiyor":"kapalı")));glt.appendChild(el("small",null,"Ana ekrandaki karakteri ekran kartıyla çizer: daha akıcı, daha serin. Sorun görürsen kapat."));glb.appendChild(glt);glb.appendChild(el("i","ecs"));v.appendChild(glb);var pmb=el("button","ecob"+(data.pm?" on":""));pmb.type="button";pmb.dataset.a="pmt";pmb.appendChild(el("span",null,"📈"));var pmt=el("div");pmt.appendChild(el("b",null,"Performans ölçer "+(data.pm?"açık":"kapalı")));pmt.appendChild(el("small",null,"Ekranın köşesinde saniyedeki kare sayısını, oyun kodunun her karede harcadığı süreyi ve tahmini yükü gösterir."));pmb.appendChild(pmt);pmb.appendChild(el("i","ecs"));v.appendChild(pmb);v.appendChild(el("div","sec2","🌄 Arka plan · "+an+" başarım"));var bgg=el("div","bgg");BG.forEach(function(b2,i){var ok=an>=b2.a,c=el("button","bgc"+((data.bg||0)===i?" on":"")+(ok?"":" lk"));c.type="button";c.dataset.a="bg";c.dataset.v=String(i);var pv=el("div","bgp");pv.style.background=b2.sky;pv.appendChild(el("span",null,ok?b2.e:"🔒"));c.appendChild(pv);c.appendChild(el("b",null,b2.n));c.appendChild(el("small",null,ok?b2.d:b2.a+" başarım"));bgg.appendChild(c)});v.appendChild(bgg)}
+function drawSet(v){v.appendChild(phead("⚙️","Ayarlar","Güç tasarrufu, ekran kartıyla çizim, performans ölçer ve arka plan seçimi burada.","⚡ "+(eco()?"Tasarruf":"Normal"),GL.on?"WebGL açık":"WebGL kapalı"));var an=achN();var ecb=el("button","ecob"+(eco()?" on":""));ecb.type="button";ecb.dataset.a="eco";ecb.appendChild(el("span",null,"⚡"));var ect=el("div");ect.appendChild(el("b",null,"Güç tasarrufu "+(eco()?"açık":"kapalı")));ect.appendChild(el("small",null,"Telefonun daha az ısınır, şarjın daha uzun gider. Animasyonlar biraz daha az akıcı olur."));ecb.appendChild(ect);ecb.appendChild(el("i","ecs"));v.appendChild(el("div","sec2","🎓 Eğitim"));var tub=el("button","ecob");tub.type="button";tub.dataset.a="tut";tub.appendChild(el("span",null,"🎓"));var tut2=el("div");tut2.appendChild(el("b",null,"Eğitimi yeniden oyna"));tut2.appendChild(el("small",null,"Menülerin yerini ve oyunun nasıl oynandığını baştan gösterir. İlerlemen silinmez."));tub.appendChild(tut2);v.appendChild(tub);v.appendChild(el("div","sec2","⚙️ Performans"));v.appendChild(ecb);var glb=el("button","ecob"+(GL.on?" on":""));glb.type="button";glb.dataset.a="glt";glb.appendChild(el("span",null,"🎮"));var glt=el("div");glt.appendChild(el("b",null,"WebGL çizim "+(GL.on?"açık":GL.ok===false?"desteklenmiyor":"kapalı")));glt.appendChild(el("small",null,"Ana ekrandaki karakteri ekran kartıyla çizer: daha akıcı, daha serin. Sorun görürsen kapat."));glb.appendChild(glt);glb.appendChild(el("i","ecs"));v.appendChild(glb);var pmb=el("button","ecob"+(data.pm?" on":""));pmb.type="button";pmb.dataset.a="pmt";pmb.appendChild(el("span",null,"📈"));var pmt=el("div");pmt.appendChild(el("b",null,"Performans ölçer "+(data.pm?"açık":"kapalı")));pmt.appendChild(el("small",null,"Ekranın köşesinde saniyedeki kare sayısını, oyun kodunun her karede harcadığı süreyi ve tahmini yükü gösterir."));pmb.appendChild(pmt);pmb.appendChild(el("i","ecs"));v.appendChild(pmb);v.appendChild(el("div","sec2","🌄 Arka plan · "+an+" başarım"));var bgg=el("div","bgg");BG.forEach(function(b2,i){var ok=an>=b2.a,c=el("button","bgc"+((data.bg||0)===i?" on":"")+(ok?"":" lk"));c.type="button";c.dataset.a="bg";c.dataset.v=String(i);var pv=el("div","bgp");pv.style.background=b2.sky;pv.appendChild(el("span",null,ok?b2.e:"🔒"));c.appendChild(pv);c.appendChild(el("b",null,b2.n));c.appendChild(el("small",null,ok?b2.d:b2.a+" başarım"));bgg.appendChild(c)});v.appendChild(bgg)}
 function idleTick(){var B2=document.body,on=eco()&&Date.now()-lastInput>12000&&!battle&&!$("tryo")&&!MK&&!$("rwo")&&!document.querySelector(".rwo,.upo,.hto");if(B2.classList.contains("idle")!==on)B2.classList.toggle("idle",on)}
 function inc(k,n){if(!data.c)data.c={};data.c[k]=(data.c[k]||0)+(n===undefined?1:n)}
 function C(k){return data.c&&data.c[k]||0}
@@ -1972,6 +1990,7 @@ if(a==="flr"){var DD=dgD();DD.cur=Math.max(1,Math.min(DD.max,+v))}
 if(a==="floor"){startFloor(+v);return}
 if(a==="tosm"){smSel=v;openPanel("sm");return}
 if(a==="tab"){openPanel(v);return}
+if(a==="tut"){tutStart();return}
 if(a==="feed"){var fp2=v.split(":");feedPet(fp2[0],fp2[1])}
 if(a==="dl"){claimDl()}
 if(a==="sea"){claimSea(+v)}
@@ -2018,10 +2037,75 @@ function up(){clearTimeout(hT);if(hold){dragging=false;holdEnd();return}if(dragg
 $("wx").addEventListener("click",function(){var b=this;if(b._arm){stopWork();b._arm=0;return}b._arm=1;toast("İşi bırakmak için ✕'e tekrar bas");setTimeout(function(){b._arm=0},3000)});
 $("bub").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var v=b.dataset.v;if(v==="evt"){bubOpen(false);openPanel("evt");return}if(v==="mkt"){bubOpen(false);openMarket();return}if(v&&v!=="back"&&GPAR[v]!==undefined){if(v==="job"&&data.work){bubOpen(false);toast("Zaten "+JOBS[data.work.j].n.toLocaleLowerCase("tr")+" işi sürüyor, alttaki çubuktan bırakabilirsin");return}subOn=v;bubPos();return}if(v==="back"){subOn=GPAR[b.dataset.g]||false;bubPos();return}if(v){bubOpen(false);openPanel(v);return}if(b.dataset.j){selJob=b.dataset.j;subOn="dur";bubPos();return}if(b.dataset.h){startWork(selJob,+b.dataset.h);return}if(data.work){toast("Önce işi bırakman gerekiyor");return}setMode(b.dataset.m);bubPos();setTimeout(function(){bubOpen(false)},300)});window.addEventListener("resize",function(){pchest();if($("bub").classList.contains("on"))bubPos()});
 window.addEventListener("resize",fit)})();
-buildAch();buildTree();if(data.tapped)document.body.classList.add("tapped");buildBg();applyBg();dlyInit();tryInit();glSetup();pressInit();document.body.classList.toggle("eco",eco());draw();fit();requestAnimationFrame(loop);if(data.named&&dlState().can)setTimeout(function(){if(!document.body.classList.contains("open"))openPanel("day")},1200);
+/* Başlangıç eğitimi. data.tut: 1 sürüyor, 2 bitti ya da atlandı, yoksa eğitimden önceki kayıt.
+   Adım: on = gereken ekran, at = vurgulanan yer, go = oyuncunun yapacağı hareket (yoksa "İleri"), if = adım gösterilsin mi */
+var TUTG=30,TUT=null;
+function tutBub(v,g){return function(){return $("bub").querySelector(g?'.sub[data-g="'+g+'"][data-v="'+v+'"]':'.mn[data-v="'+v+'"]')}}
+function tutQ(s){return function(){return document.querySelector(s)}}
+function tutHero(){var sc=$("sc"),R=$("stage").getBoundingClientRect(),k=heroScale,x=R.left+sc.offsetLeft,y=R.top+sc.offsetTop;return{left:x-46*k,right:x+46*k,top:y-158*k,bottom:y+12*k}}
+function tutOpen(t){return function(){return document.body.classList.contains("open")&&tab===t}}
+function tutShut(){return !document.body.classList.contains("open")}
+function tutMenu(){return $("bub").classList.contains("on")}
+function tutHas(id){return data.owned.indexOf(id)>=0}
+function tutCanBuy(){return !tutHas("w1")&&data.gold>=B("w1").c}
+function tutCanEq(){return tutHas("w1")&&!data.eq.weapon}
+function tutCanFight(){return !data.work&&data.en>=2}
+var TUTS=[
+{on:"home",h:function(){return"Hoş geldin, "+data.name+"!"},p:["Gerçek hayatta yaptığın işler burada kahramanını güçlendirir.","Birlikte kısa bir tur atalım: görevler, dükkân, çanta ve ilk savaşın."],b:"Başlayalım"},
+{on:"home",at:tutQ(".hcard"),h:"Kahramanının durumu",p:["⭐ XP kazandıkça seviye atlarsın.","🪙 Altınla eşya alırsın. 🔋 Enerjiyle zindana girersin, yarım saatte bir 1 enerji dolar."]},
+{on:"home",at:tutQ("#stats"),h:"Özelliklerin",p:["Her görev bir özelliğini geliştirir. Spor yapmak 💪 Güç, kitap okumak 📘 Zeka kazandırır.","Dördünün toplamı savaş gücündür."]},
+{on:"home",at:tutHero,go:tutMenu,h:"Kahramanına dokun",p:["Oyundaki bütün menüler buradan açılır."]},
+{on:"menu",at:tutBub("q"),go:tutOpen("q"),h:"Görevler'e dokun",p:["Oyunun kalbi burası."]},
+{on:"tab:q",at:tutQ("#view .kb"),h:"Görev panosu",p:["Bir işi gerçekten yapınca kartını “Bitti” sütununa sürükle, ödülünü al.","Karta basılı tutarsan ayrıntıları açılır. İki görev arasında 10 dakika beklemen gerekir."]},
+{on:"tab:q",at:tutQ("#view .qnew"),h:"Kendi görevini ekle",p:["Yapmak istediğin işi yaz, zorluğunu ve ödülünü oyun belirlesin.","Günde 3 yeni görev ekleyebilirsin."]},
+{on:"tab:q",at:tutQ("#close"),go:tutShut,h:"Pencereyi kapat",p:["✕'e dokun. Pencereyi sağa kaydırarak da kapatabilirsin."]},
+{on:"home",if:function(){return !data.tutg&&!tutHas("w1")},h:"🎁 Hoş geldin hediyesi",p:["Sana "+TUTG+" altın. Bununla ilk kılıcını alalım."],b:"Hediyeyi al",end:function(){data.tutg=1;data.gold+=TUTG;inc("gold",TUTG);addLog("Hoş geldin hediyesi (+"+TUTG+" altın)");save();drawHero()}},
+{on:"home",at:tutHero,go:tutMenu,h:"Kahramanına yeniden dokun",p:["Şimdi dükkâna gidiyoruz."]},
+{on:"menu",at:tutBub("han"),go:function(){return subOn==="han"},h:"Han'a dokun",p:["Dükkân, zanaat, demirci, sandıklar ve pazar burada."]},
+{on:"menu:han",at:tutBub("s","han"),go:tutOpen("s"),h:"Dükkan'a dokun",p:["Altınlarını burada harcarsın."]},
+{on:"tab:s",if:tutCanBuy,pre:tutShop,at:tutQ('#view [data-a="buy"][data-v="w1"]'),go:function(){return tutHas("w1")},h:"Tahta kılıcı satın al",p:["Fiyatının yazdığı düğmeye dokun."]},
+{on:"tab:s",if:function(){return !tutCanBuy()&&!tutCanEq()},at:tutQ("#view .shh"),h:"Dükkân",p:["Altının yettikçe buradan kılıç, zırh ve iksir alabilirsin."]},
+{on:"tab:i",if:tutCanEq,at:tutQ('#view [data-a="bslot"][data-v="weapon"]'),go:function(){return bagOpen==="weapon"},h:"Burası çantan",p:["Kılıcın burada. Çantayı ana menüdeki 🎒 düğmesinden açarsın.","Silah yuvasına dokun."]},
+{on:"tab:i",if:tutCanEq,at:tutQ('#view [data-a="eq"][data-v="w1"]'),go:function(){return data.eq.weapon==="w1"},h:"Kılıcı kuşan",p:["Aldığın eşya, kuşanınca işe yarar."]},
+{on:"tab:i",at:tutQ("#close"),go:tutShut,h:"Çantayı kapat",p:["Eşyaların kahramanının üstünde görünür. Şimdi macera zamanı."]},
+{on:"home",at:tutHero,go:tutMenu,h:"Kahramanına dokun",p:["Zindana gidiyoruz."]},
+{on:"menu",at:tutBub("adv"),go:function(){return subOn==="adv"},h:"Macera'ya dokun",p:["Zindan, işler ve yoldaşların burada."]},
+{on:"menu:adv",at:tutBub("zd","adv"),go:tutOpen("zd"),h:"Zindan'a dokun",p:["Canavarları yenip altın ve eşya kazanırsın."]},
+{on:"tab:zd",if:tutCanFight,at:tutQ('#view [data-a="floor"]'),go:function(){return !!battle},no:"Şimdi değil",h:"İlk savaşın",p:["Bir kat 2 enerji harcar. Savaş kendiliğinden ilerler, sen izlersin.",function(){return"Kazanma şansın %"+Math.round(simCh(dgD().cur)*100)+". Yenilirsen yalnızca bu enerji gider."}]},
+{on:"tab:zd",if:function(){return !battle&&!tutCanFight()},at:tutQ('#view [data-a="floor"]'),h:"Savaş düğmesi",p:["Katlara buradan girersin. Her kat 2 enerji ister, işteyken giremezsin."]},
+{if:function(){return !!battle},hide:1,go:function(){return !battle||!!$("bchest")||$("bres").classList.contains("on")}},
+{if:function(){return !!battle&&!!$("bchest")},at:tutQ("#bchest .chit"),go:function(){var c=$("bchest");return !battle||!c||c.classList.contains("opening")},h:"Kazandın! Sandığa dokun",p:["Ganimetin bu sandıkta."]},
+{if:function(){return !!battle},hide:1,go:function(){return !battle}},
+{on:"home",at:tutQ("#dlb"),h:"Ne yapsam dersen",p:["📋 düğmesi bugün yapabileceklerini ve seni bekleyen ödülleri listeler."]},
+{on:"home",h:"Hazırsın!",p:["⛏️ Macera › İş: malzeme toplar.","🔨 Han › Zanaat ve Demirci: eşya üretir, güçlendirir.","🎯 Etkinlik: günlük hediye, çark ve patron.","Şimdi gerçek bir iş yap ve ilk görevini tamamla. Bu eğitimi Bilgi › Ayarlar'dan yeniden açabilirsin."],b:"Maceraya başla"}];
+function tutShop(){data.flt=Object.assign({},data.flt,{sx:"it",ss:"all",sa:"all"});drawView()}
+function tutIs(on){if(!on)return true;var p=on.split(":"),op=!tutShut();if(p[0]==="tab")return op&&tab===p[1];return !op&&tutMenu()===(p[0]==="menu")&&(p[0]==="home"||(subOn||"")===(p[1]||""))}
+function tutTo(on){var p=on.split(":");if(p[0]==="tab"){if(tutMenu())bubOpen(false);openPanel(p[1]);return}if(!tutShut())closePanel();if(p[0]==="home"){bubOpen(false);return}subOn=p[1]||false;bubOpen(true)}
+function tutStart(){if(TUT||battle)return;var o=el("div","tut");o.id="tut";var h=el("div","tuth none"),c=el("div","tutc"),s=[];for(var i=0;i<4;i++){s.push(el("div","tuts"));o.appendChild(s[i])}c.setAttribute("role","dialog");c.setAttribute("aria-live","polite");o.appendChild(h);o.appendChild(c);document.body.appendChild(o);TUT={o:o,h:h,c:c,s:s,i:-1,k:"",bad:0};tutNext();requestAnimationFrame(tutTick)}
+function tutEnd(){if(!TUT)return;TUT.o.remove();TUT=null;data.tut=2;save();if(tutMenu())bubOpen(false)}
+function tutNext(){var T=TUT,S;do{T.i++;S=TUTS[T.i]}while(S&&S.if&&!S.if());if(!S){tutEnd();return}
+T.S=S;T.k="";T.bad=0;T.t=Date.now();T.scr=0;T.o.classList.toggle("off",!!S.hide);T.o.classList.toggle("go",!!S.go);if(S.hide)return;if(!tutIs(S.on))tutTo(S.on);if(S.pre)S.pre();
+var c=T.c;c.innerHTML="";c.appendChild(el("h2",null,typeof S.h==="function"?S.h():S.h));S.p.forEach(function(x){c.appendChild(el("p",null,typeof x==="function"?x():x))});
+var b=el("div","tutb"),bi=el("i");bi.style.width=Math.round((T.i+1)/TUTS.length*100)+"%";b.appendChild(bi);c.appendChild(b);var n=el("div","tutn");c.appendChild(n);
+function btn(cl,t,f){var x=el("button",cl,t);x.type="button";x.onclick=function(){if(TUT===T&&T.S===S&&Date.now()-T.t>250)f()};n.appendChild(x)}
+if(T.i<TUTS.length-1)btn("","Eğitimi atla",tutEnd);else n.appendChild(el("span"));
+if(!S.go)btn("p",S.b||"İleri ›",function(){if(S.end)S.end();tutNext()});else if(S.no)btn("s",S.no,tutNext);else n.appendChild(el("span","tutt","👆 Sıra sende"))}
+function tutTick(){var T=TUT;if(!T)return;requestAnimationFrame(tutTick);var S=T.S;if(S.go&&S.go()){tutNext();return}if(S.hide)return;
+var now=Date.now();if(tutIs(S.on))T.bad=0;else if(!T.bad)T.bad=now;else if(now-T.bad>900){T.bad=0;tutTo(S.on);if(S.pre)S.pre()}
+var W=T.o.clientWidth,H=T.o.clientHeight,t=S.at&&S.at(),R=null;
+if(t&&t.getBoundingClientRect){var vw=$("view"),inV=vw.contains(t);if(inV&&!T.scr){T.scr=1;t.scrollIntoView({block:t.offsetHeight>H*.4?"start":"center"})}R=t.getBoundingClientRect();if(inV){var V=vw.getBoundingClientRect();R={left:R.left,right:R.right,top:Math.max(R.top,V.top),bottom:Math.min(R.bottom,V.bottom)}}if(R.right-R.left<4||R.bottom-R.top<4)R=null}else if(t)R=t;
+var k=W+"|"+H+"|"+T.i+"|"+(R?[R.left,R.top,R.right,R.bottom].map(Math.round).join():"");if(k===T.k)return;T.k=k;
+var cs=getComputedStyle(T.o),sT=parseFloat(cs.paddingTop)+12,sB=H-parseFloat(cs.paddingBottom)-12,ch=T.c.offsetHeight,y;
+T.h.classList.toggle("none",!R);
+if(!R){T.h.style.cssText="left:50%;top:50%";y=S.at?sB-ch:(H-ch)/2;tutBox(T.s[0],0,0,W,S.go?0:H);for(var i=1;i<4;i++)tutBox(T.s[i],0,0,0,0)}
+else{var x0=Math.max(4,R.left-6),y0=Math.max(4,R.top-6),x1=Math.min(W-4,R.right+6),y1=Math.min(H-4,R.bottom+6);tutBox(T.h,x0,y0,x1-x0,y1-y0);tutBox(T.s[0],0,0,W,y0);tutBox(T.s[1],0,y1,W,H-y1);tutBox(T.s[2],0,y0,x0,y1-y0);tutBox(T.s[3],x1,y0,W-x1,y1-y0);
+y=y1+16+ch<=sB?y1+16:y0-16-ch>=sT?y0-16-ch:sB-ch}
+T.c.style.top=Math.max(sT,Math.min(sB-ch,y))+"px"}
+function tutBox(e,x,y,w,h){e.style.left=x+"px";e.style.top=y+"px";e.style.width=Math.max(0,w)+"px";e.style.height=Math.max(0,h)+"px"}
+buildAch();buildTree();if(data.tapped)document.body.classList.add("tapped");buildBg();applyBg();dlyInit();tryInit();glSetup();pressInit();document.body.classList.toggle("eco",eco());draw();fit();requestAnimationFrame(loop);if(data.tut===1)setTimeout(tutStart,900);else if(data.named&&dlState().can)setTimeout(function(){if(!document.body.classList.contains("open"))openPanel("day")},1200);
 if(!data.named&&data.name==="Kahraman"){var mw=el("div","nmw"),fm=el("form"),ni=el("input"),nb=el("button",null,"Maceraya başla");fm.appendChild(el("h2",null,"Görev Diyarı'na hoş geldin"));fm.appendChild(el("p",null,"Kahramanının adı ne olsun?"));ni.maxLength=20;ni.placeholder="Kahramanın adı";ni.setAttribute("aria-label","Kahramanın adı");nb.type="submit";fm.appendChild(ni);fm.appendChild(el("p","sexl","Cinsiyeti"));var sg=el("div","sexs");data.sex=data.sex||"m";[["m","♂ Erkek"],["f","♀ Kadın"]].forEach(function(o){var b=el("button","sexb"+(data.sex===o[0]?" on":""),o[1]);b.type="button";b.addEventListener("click",function(){data.sex=o[0];[].forEach.call(sg.children,function(x){x.classList.toggle("on",x===b)});buildHero(data.eq)});sg.appendChild(b)});fm.appendChild(sg);fm.appendChild(nb);mw.appendChild(fm);document.body.appendChild(mw);setTimeout(function(){ni.focus()},50);
-fm.addEventListener("submit",function(e){e.preventDefault();var n=ni.value.trim();if(!n){ni.focus();return}data.name=n.slice(0,20);data.named=1;save();drawHero();mw.remove();setTimeout(function(){toast("Karaktere dokun, menüyü aç")},400)})}
-else{data.named=1;setTimeout(function(){toast("Karaktere dokun, menüyü aç")},900)}
+fm.addEventListener("submit",function(e){e.preventDefault();var n=ni.value.trim();if(!n){ni.focus();return}data.name=n.slice(0,20);data.named=1;data.tut=1;save();drawHero();ni.blur();mw.remove();setTimeout(tutStart,400)})}
+else{data.named=1;if(data.tut!==1)setTimeout(function(){toast("Karaktere dokun, menüyü aç")},900)}
 </script>
 </body>
 </html>
