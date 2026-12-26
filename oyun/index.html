@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Görev Diyarı</title>
 <style>
-:root{--bg:#efe4cc;--panel:#f8f0dc;--ink:#2b2116;--muted:#6f5d45;--line:#c9b38a;--gold:#b8860b;--accent:#7a2e1f;--xp:#2f6fb5;--ok:#3f7d3a;--card:#fffaf0}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#110e18;--panel:#1d1827;--ink:#efe6d2;--muted:#a99c84;--line:#3f3552;--gold:#f2c14e;--accent:#d9774f;--xp:#6aa6ec;--ok:#6fcf63;--card:#272033}}
-:root[data-theme="dark"]{--bg:#110e18;--panel:#1d1827;--ink:#efe6d2;--muted:#a99c84;--line:#3f3552;--gold:#f2c14e;--accent:#d9774f;--xp:#6aa6ec;--ok:#6fcf63;--card:#272033}
+:root{--bg:#efe4cc;--panel:#f8f0dc;--ink:#2b2116;--muted:#6f5d45;--line:#c9b38a;--gold:#b8860b;--accent:#7a2e1f;--xp:#2f6fb5;--ok:#3f7d3a;--card:#fffaf0;--up:#1f6b2c;--dn:#b3261e;--hi:#8a6100;--onok:#fff}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#110e18;--panel:#1d1827;--ink:#efe6d2;--muted:#a99c84;--line:#3f3552;--gold:#f2c14e;--accent:#d9774f;--xp:#6aa6ec;--ok:#6fcf63;--card:#272033;--up:#7dff9a;--dn:#ff8a7a;--hi:#ffd54a;--onok:#10240f}}
+:root[data-theme="dark"]{--bg:#110e18;--panel:#1d1827;--ink:#efe6d2;--muted:#a99c84;--line:#3f3552;--gold:#f2c14e;--accent:#d9774f;--xp:#6aa6ec;--ok:#6fcf63;--card:#272033;--up:#7dff9a;--dn:#ff8a7a;--hi:#ffd54a;--onok:#10240f}
 *{box-sizing:border-box}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
@@ -295,7 +295,8 @@ body.battle .bhud{transform:translate(-50%,0)}
 .qn{flex:1;min-width:0}.qn small{display:block;color:var(--muted);font-size:12px}
 .rw{font-weight:700;color:var(--gold);white-space:nowrap;font-size:13px}
 .btn{font:600 13px system-ui,sans-serif;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:6px 10px;cursor:pointer}
-.btn.p{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.p{background:var(--ok);border-color:var(--ok);color:var(--onok)}
+#view .tst b,#view .tst .dv.up,#view .rsk.safe{color:var(--up)}#view .tst .dv.dn,#view .rsk.bad{color:var(--dn)}#view .nx b{color:var(--hi)}
 .btn:disabled{opacity:.4;cursor:default}
 .add{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}.add input{flex:1;min-width:160px}
 .jd{font-size:13px;color:var(--muted);margin:0 0 10px;padding:8px 10px;border-radius:8px;border:1px dashed var(--line);background:var(--card)}
@@ -382,7 +383,7 @@ body.eco .fx i:nth-child(n+13){display:none}
 .dlb.on{border-color:#ffd54a}body.battle .dlb,body.battle .dlp{display:none}
 .dlp{position:fixed;right:12px;top:68px;z-index:6;width:min(320px,calc(100vw - 24px));max-height:min(72vh,560px);overflow-y:auto;padding:10px;box-sizing:border-box;border-radius:18px;background:linear-gradient(160deg,rgba(32,20,62,.96),rgba(14,9,30,.96));border:1px solid rgba(255,214,120,.45);color:#fff;box-shadow:0 16px 40px rgba(0,0,0,.5);transform-origin:top right;transform:scale(.9);opacity:0;pointer-events:none;transition:transform .2s,opacity .2s}
 .dlp.on{transform:none;opacity:1;pointer-events:auto}
-.dlh b{font:800 16px "Palatino Linotype",Georgia,serif;color:#ffe48a}.dls{display:block;margin:10px 2px 5px;font:800 11px system-ui,sans-serif;color:rgba(255,255,255,.55);text-transform:uppercase;letter-spacing:.5px}
+.dlp .dlh b{font:800 16px "Palatino Linotype",Georgia,serif;color:#ffe48a}.dls{display:block;margin:10px 2px 5px;font:800 11px system-ui,sans-serif;color:rgba(255,255,255,.55);text-transform:uppercase;letter-spacing:.5px}
 .dlr{display:flex;align-items:center;gap:10px;padding:8px;margin-bottom:5px;border-radius:12px;background:rgba(255,255,255,.06);border-left:3px solid var(--dc,rgba(255,214,120,.6))}
 .dlr .dle{font-size:22px;width:28px;text-align:center}.dlr>div{flex:1;min-width:0}.dlr b{display:block;font-size:13px}.dlr small{display:block;font-size:11px;color:rgba(255,255,255,.6)}.dlr .btn{flex:none;min-width:48px;padding:6px 10px}.dlr.ok{opacity:.55}.dlr.claim{background:rgba(255,213,74,.14)}
 .boxc .bt{cursor:pointer}.bxh{display:block;margin-top:3px;font:700 11px system-ui,sans-serif;color:var(--bc)}.boxc.sel{box-shadow:0 0 0 2px var(--bc)}
