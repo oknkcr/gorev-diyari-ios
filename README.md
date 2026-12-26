@@ -15,7 +15,7 @@
 ## Oyunu güncellemek
 
 1. Değişiklikleri `oyun/index.html` içinde yap. Web sürümünü olduğu gibi üzerine yazma: buradaki düzeltmeler web sürümünde yok, silinirler.
-   Savaş formülünü (`heroAct`, `monAct`) değiştirirsen kazanma şansını hesaplayan `simFight` işlevini de değiştir.
+   Savaş formülünü (`heroAct`, `petAct`, `monAct`) değiştirirsen kazanma şansını hesaplayan `simFight` işlevini de değiştir.
 2. `npm ci`, `npm test`, `npm run sync` çalıştır (Node 24 gerekir). Oyunun yapısı köprüyü bozacak kadar değiştiyse `sync` hata verip durur.
 
 ## Yayına kadar kalan adımlar
@@ -38,6 +38,8 @@
 - [ ] İş sürerken uygulama arka plana atılınca, iş bitiminde bildirim geliyor
 - [ ] Titreşimler rahatsız etmiyor
 - [ ] Uçak modunda çalışıyor
+- [ ] Görev yapılmayan günde akşam hatırlatması seçilen saatte geliyor
+- [ ] Ses ve müzik duyuluyor, sessiz modda susuyor, başka uygulamanın müziğini kesmiyor, uygulamaya dönünce sürüyor
 
 ## Bilinen sınırlar
 
