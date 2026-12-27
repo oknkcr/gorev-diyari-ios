@@ -13,6 +13,8 @@ body{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 body.battle .bhud{transform:translate(-50%,0)}
 .wbar{bottom:calc(14px + var(--sab));transform:translate(-50%,calc(160% + var(--sab)))}
 .wbar.on{transform:translate(-50%,0)}
+.hdf{bottom:calc(14px + var(--sab))}
+.hdf.wk{bottom:calc(74px + var(--sab))}
 .bsk{bottom:calc(16px + var(--sab));transform:translate(-50%,calc(180% + var(--sab)))}
 body.battle .bsk{transform:translate(-50%,0)}
 body.battle.done .bsk{transform:translate(-50%,calc(180% + var(--sab)))}

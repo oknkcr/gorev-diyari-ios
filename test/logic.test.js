@@ -25,6 +25,7 @@ test("dueNotifications yalnızca gelecekteki olayları planlar", () => {
   }, now);
   assert.deepEqual(list.map((n) => n.at), [now + h, now + 5, now - 60000 + h]);
   assert.deepEqual(list.map((n) => n.id), [1, 2, 3]);
+  assert.deepEqual(dueNotifications({ en: 10, foc: { t0: now - 60000, m: 25 } }, now).map((n) => n.at), [now + 24 * 60000]);
   assert.deepEqual(dueNotifications({ en: 10, enT: now }, now), []);
   const reminders = [{ title: "a", body: "b", at: now - 1 }, { title: "c", body: "d", at: now + 1 }];
   assert.deepEqual(dueNotifications({ en: 10, enT: now }, now, reminders), [{ id: 1, title: "c", body: "d", at: now + 1 }]);

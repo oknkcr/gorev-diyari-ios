@@ -31,6 +31,7 @@ export function dueNotifications(data, now, reminders = []) {
   const add = (title, body, at) => { if (at > now) list.push({ id: list.length + 1, title, body, at }); };
   const work = data.work;
   if (work) add("✅ İşin bitti", "Topladığın malzemeler seni bekliyor.", work.t0 + work.h * (work.hm || HOUR));
+  if (data.foc) add("🎯 Odak süren doldu", "Kahramanın ödülünle seni bekliyor.", data.foc.t0 + data.foc.m * 60000);
   for (const egg of data.eggs || [])
     if (!egg.nt) add("🐣 Yumurtan çatlamaya hazır", "Yeni yoldaşın seni bekliyor.", egg.end);
   if (data.en < ENERGY_MAX && data.enT)
