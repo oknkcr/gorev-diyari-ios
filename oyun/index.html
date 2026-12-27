@@ -33,7 +33,7 @@ h3{font-family:Georgia,"Times New Roman",serif}
 <div class="stg" id="stats"></div>
 </div>
 <aside class="panel" id="panel" aria-hidden="true">
-<div class="ph"><div class="tabs" id="tabs"><button data-t="q">📜<span>Görevler</span></button><button data-t="ch">👤<span>Karakter</span></button><button data-t="s">🏪<span>Dükkan</span></button><button data-t="cr">🔨<span>Zanaat</span></button><button data-t="zd">💀<span>Zindan</span></button><button data-t="sty">📖<span>Hikâye</span></button><button data-t="day">📅<span>Günlük</span></button><button data-t="whl">🎡<span>Çark</span></button><button data-t="sea">🏅<span>Sezon</span></button><button data-t="bos">👑<span>Patron</span></button><button data-t="sm">⚒️<span>Demirci</span></button><button data-t="tr">🌳<span>Ağaç</span></button><button data-t="sk">✨<span>Yetenek</span></button><button data-t="box">🎁<span>Sandık</span></button><button data-t="pet">🐾<span>Yoldaş</span></button><button data-t="i">🎒<span>Çanta</span></button><button data-t="l">📖<span>Günlük</span></button><button data-t="st">📊<span>İstatistik</span></button><button data-t="ach">🏆<span>Başarım</span></button><button data-t="set">⚙️<span>Ayarlar</span></button></div><button type="button" class="x" id="close" aria-label="Pencereyi kapat">✕</button></div>
+<div class="ph"><div class="tabs" id="tabs"><button data-t="q">📜<span>Görevler</span></button><button data-t="ch">👤<span>Karakter</span></button><button data-t="s">🏪<span>Dükkan</span></button><button data-t="cr">🔨<span>Zanaat</span></button><button data-t="zd">💀<span>Zindan</span></button><button data-t="sty">📖<span>Hikâye</span></button><button data-t="day">📅<span>Günlük</span></button><button data-t="whl">🎡<span>Çark</span></button><button data-t="sea">🏅<span>Sezon</span></button><button data-t="bos">👑<span>Patron</span></button><button data-t="sm">⚒️<span>Demirci</span></button><button data-t="tr">🌳<span>Ağaç</span></button><button data-t="sk">✨<span>Yetenek</span></button><button data-t="box">🎁<span>Sandık</span></button><button data-t="pet">🐾<span>Yoldaş</span></button><button data-t="i">🎒<span>Çanta</span></button><button data-t="l">📖<span>Günlük</span></button><button data-t="st">📊<span>İstatistik</span></button><button data-t="ach">🏆<span>Başarım</span></button><button data-t="reh">🧭<span>Rehber</span></button><button data-t="set">⚙️<span>Ayarlar</span></button></div><button type="button" class="x" id="close" aria-label="Pencereyi kapat">✕</button></div>
 <div id="view"></div>
 </aside>
 <div class="toast" id="toast"></div>
@@ -794,6 +794,7 @@ h3{margin:14px 0 8px;font-size:17px}
 .log small{color:var(--muted)}
 /* Başlangıç eğitimi */
 .tut{position:fixed;inset:0;z-index:22;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);overflow:hidden;touch-action:none}
+.tut.les{z-index:29}.lesr em{font:800 12px system-ui,sans-serif;color:var(--accent);flex:none}.lesr em.ok{color:var(--up)}
 .tut.go{pointer-events:none}.tut.off{display:none}
 .tuts{position:absolute;pointer-events:none}.tut.go .tuts{pointer-events:auto}
 .tuth{position:absolute;border-radius:16px;box-shadow:0 0 0 3px #ffd54a,0 0 22px 4px rgba(255,213,74,.6),0 0 0 4000px rgba(8,4,20,.66);pointer-events:none}
@@ -1932,7 +1933,7 @@ bb.style.left=x+"px";bb.style.top=y+"px";var mp=layout([].slice.call(mains)),fro
 ["char","mv","adv","evt","han","inf","job","dur"].forEach(function(g){var subs=[].slice.call(bb.querySelectorAll('.sub[data-g="'+g+'"]')),sp=layout(subs);subs.forEach(function(btn,i){btn._from=from[g];var sh=on&&subOn===g;place(btn,sp[i],sh,sh?0.1+Math.abs(i-(subs.length-1)/2)*0.05:0);
 btn.classList.toggle("cur",btn.dataset.m===mode||(btn.dataset.m==="spin"&&spin)||(!!data.work&&btn.dataset.j===data.work.j))})})}
 function bubOpen(v){document.body.classList.toggle("bubon",!!v);if(v&&!data.tapped){data.tapped=1;save();document.body.classList.add("tapped")}var bb=$("bub");if(!bb.children.length){MENU.forEach(function(m){var b=el("button","mn");b.type="button";b.dataset.v=m[0];b.innerHTML=m[1]+"<span>"+m[2]+"</span>";b.setAttribute("aria-label",m[2]);bb.appendChild(b)});
-[["char",[{v:"ch",e:"👤",n:"Görünüm"},{v:"tr",e:"🌳",n:"Ağaç"},{v:"sk",e:"✨",n:"Yetenek"},{v:"mv",e:"🎭",n:"Hareket"}]],["mv",MODES.map(function(m){return{m:m[0],e:m[1],n:m[2]}})],["adv",[{v:"job",e:"⛏️",n:"İş"},{v:"zd",e:"💀",n:"Zindan"},{v:"pet",e:"🐾",n:"Yoldaşlar"}]],["evt",[{v:"day",e:"📅",n:"Günlük"},{v:"whl",e:"🎡",n:"Çark"},{v:"sea",e:"🏅",n:"Sezon"},{v:"bos",e:"👑",n:"Patron"}]],["han",[{v:"s",e:"🏪",n:"Dükkan"},{v:"cr",e:"🔨",n:"Zanaat"},{v:"sm",e:"⚒️",n:"Demirci"},{v:"box",e:"🎁",n:"Sandık"},{v:"mkt",e:"⛺",n:"Pazar"}]],["inf",[{v:"l",e:"📖",n:"Günlük"},{v:"st",e:"📊",n:"İstatistik"},{v:"ach",e:"🏆",n:"Başarımlar"},{v:"set",e:"⚙️",n:"Ayarlar"}]],["job",Object.keys(JOBS).map(function(k){return{j:k,e:JOBS[k].e,n:JOBS[k].n}})],["dur",[{h:0.5,e:"⏳",n:"30 dk"},{h:1,e:"⏱️",n:"1 saat"},{h:12,e:"🌙",n:"12 saat"}]]].forEach(function(G){
+[["char",[{v:"ch",e:"👤",n:"Görünüm"},{v:"tr",e:"🌳",n:"Ağaç"},{v:"sk",e:"✨",n:"Yetenek"},{v:"mv",e:"🎭",n:"Hareket"}]],["mv",MODES.map(function(m){return{m:m[0],e:m[1],n:m[2]}})],["adv",[{v:"job",e:"⛏️",n:"İş"},{v:"zd",e:"💀",n:"Zindan"},{v:"pet",e:"🐾",n:"Yoldaşlar"}]],["evt",[{v:"day",e:"📅",n:"Günlük"},{v:"whl",e:"🎡",n:"Çark"},{v:"sea",e:"🏅",n:"Sezon"},{v:"bos",e:"👑",n:"Patron"}]],["han",[{v:"s",e:"🏪",n:"Dükkan"},{v:"cr",e:"🔨",n:"Zanaat"},{v:"sm",e:"⚒️",n:"Demirci"},{v:"box",e:"🎁",n:"Sandık"},{v:"mkt",e:"⛺",n:"Pazar"}]],["inf",[{v:"reh",e:"🧭",n:"Rehber"},{v:"l",e:"📖",n:"Günlük"},{v:"st",e:"📊",n:"İstatistik"},{v:"ach",e:"🏆",n:"Başarımlar"},{v:"set",e:"⚙️",n:"Ayarlar"}]],["job",Object.keys(JOBS).map(function(k){return{j:k,e:JOBS[k].e,n:JOBS[k].n}})],["dur",[{h:0.5,e:"⏳",n:"30 dk"},{h:1,e:"⏱️",n:"1 saat"},{h:12,e:"🌙",n:"12 saat"}]]].forEach(function(G){
 var bk=el("button","sub bk");bk.type="button";bk.dataset.g=G[0];bk.dataset.v="back";bk.innerHTML="↩<span>Geri</span>";bk.setAttribute("aria-label","Geri");bb.appendChild(bk);
 G[1].forEach(function(o){var b=el("button","sub");b.type="button";b.dataset.g=G[0];if(o.v)b.dataset.v=o.v;if(o.m)b.dataset.m=o.m;if(o.j)b.dataset.j=o.j;if(o.h)b.dataset.h=o.h;b.innerHTML=o.e+"<span>"+o.n+"</span>";b.setAttribute("aria-label",o.n);bb.appendChild(b)})})}
 if(!v)subOn=false;bb.classList.toggle("on",v);bubPos()}
@@ -1986,7 +1987,7 @@ if(it.s==="pet"){var pl=petLv(it.id),fr=el("div","feed");if(pl<10){var xx=petXp(
 b.type="button";b.dataset.v=it.id;c.appendChild(b);return c}
 function drawView(){document.body.classList.toggle("mini",tab==="ch"||tab==="i");var v=$("view"),td=today();v.innerHTML="";if(["day","whl","sea","bos"].indexOf(tab)>=0){var ebk=el("button","evbk","‹ Etkinlikler");ebk.type="button";ebk.dataset.a="tab";ebk.dataset.v="evt";v.appendChild(ebk)}
 document.querySelectorAll("#tabs button").forEach(function(b){b.classList.toggle("on",b.dataset.t===tab)});
-if(tab==="q"){drawQuests(v)}else if(tab==="s"){drawShop(v)}else if(tab==="zd"){drawZd(v)}else if(tab==="cr"){drawCraft(v)}else if(tab==="pet"){drawPets(v)}else if(tab==="ach"){drawAch(v)}else if(tab==="ch"){drawChar(v)}else if(tab==="box"){drawBox(v)}else if(tab==="tr"){drawTree(v)}else if(tab==="sk"){drawSk(v)}else if(tab==="sm"){drawSmith(v)}else if(tab==="set"){drawSet(v)}else if(tab==="day"){drawDay(v)}else if(tab==="whl"){drawWhl(v)}else if(tab==="sea"){drawSea(v)}else if(tab==="bos"){drawBoss(v)}else if(tab==="evt"){drawEvt(v)}else if(tab==="sty"){drawSty(v)}else if(tab==="i"){drawBag(v)}else if(tab==="st"){var li=lvlInfo(data.xp),S=stats(),pw=0,k3;for(k3 in ST)pw+=S[k3].base+S[k3].bon;
+if(tab==="q"){drawQuests(v)}else if(tab==="reh"){drawReh(v)}else if(tab==="s"){drawShop(v)}else if(tab==="zd"){drawZd(v)}else if(tab==="cr"){drawCraft(v)}else if(tab==="pet"){drawPets(v)}else if(tab==="ach"){drawAch(v)}else if(tab==="ch"){drawChar(v)}else if(tab==="box"){drawBox(v)}else if(tab==="tr"){drawTree(v)}else if(tab==="sk"){drawSk(v)}else if(tab==="sm"){drawSmith(v)}else if(tab==="set"){drawSet(v)}else if(tab==="day"){drawDay(v)}else if(tab==="whl"){drawWhl(v)}else if(tab==="sea"){drawSea(v)}else if(tab==="bos"){drawBoss(v)}else if(tab==="evt"){drawEvt(v)}else if(tab==="sty"){drawSty(v)}else if(tab==="i"){drawBag(v)}else if(tab==="st"){var li=lvlInfo(data.xp),S=stats(),pw=0,k3;for(k3 in ST)pw+=S[k3].base+S[k3].bon;
 var done=C("q"),g=el("div","sgrid");
 [["Bugün kazanılan","✨ "+(data.days[today()]||0)+" XP"],["Toplam XP","⭐ "+data.xp],["Seviye","🛡️ "+li.l],["Güç puanı","⚡ "+pw],["Seri","🔥 "+streak()+" gün"],["Altın","🪙 "+data.gold],["Biten görev","✅ "+done],["Eşyalar","🎒 "+data.owned.length+" / "+IT.length]].forEach(function(x){var b=el("div","sbox");b.appendChild(el("small",null,x[0]));b.appendChild(el("b",null,x[1]));g.appendChild(b)});v.appendChild(g);
 v.appendChild(el("h3",null,"Son 7 gün"));var wk=el("div","wk"),ds=[],mxd=1,dd=new Date();
@@ -2160,6 +2161,8 @@ if(a==="floor"){startFloor(+v);return}
 if(a==="tosm"){smSel=v;openPanel("sm");return}
 if(a==="tab"){openPanel(v);return}
 if(a==="tut"){tutStart();return}
+if(a==="les"){tutStart(v,1);return}
+if(a==="nles"){data.nles=data.nles?0:1}
 if(a==="sfx"||a==="mus"){var SN=sndD(),sk0=a==="sfx"?"fx":"mu";SN[sk0]=SN[sk0]?0:1;data.snd=SN;if(!SN.mu)muStop();auWake();if(a==="sfx"&&SN.fx)setTimeout(function(){sfx("reward")},120)}
 if(a==="ntf"){if(ntfP()==="denied")toast("iPhone Ayarlar › Bildirimler › Görev Diyarı'ndan izin ver");else askNotify(function(){if(tab==="set")drawView()})}
 if(a==="rem"){var RM=remD();data.rem={off:RM.off?0:1,h:RM.h};if(!data.rem.off)askNotify();toast(data.rem.off?"🔕 Hatırlatma kapatıldı":"🔔 Hatırlatma her akşam "+RM.h+":00'de")}
@@ -2181,7 +2184,7 @@ save();draw()}
 $("view").addEventListener("click",function(e){var t=e.target.closest("[data-a]");if(t&&!t.disabled&&t.dataset.a)act(t.dataset.a,t.dataset.v)});
 $("view").addEventListener("input",function(e){if(e.target.id!=="qn")return;var t=e.target.value.trim(),p=$("jd");if(!p)return;if(!t){p.textContent="Görevi yaz, zorluğunu ve ödülünü ben belirleyeyim.";return}var J=judge(t);p.innerHTML="";p.appendChild(document.createTextNode("Tahminim: "));p.appendChild(el("b",null,ST[J.st].e+" "+ST[J.st].n+" · "+J.t+" · +"+J.xp+" XP · 🪙"+J.g));if(J.why)p.appendChild(document.createTextNode(" ("+J.why+")"))});
 $("view").addEventListener("keydown",function(e){if(e.target.id==="qn"&&e.key==="Enter"){e.preventDefault();act("add")}});
-function openPanel(t){tab=t;document.body.classList.add("open");$("panel").setAttribute("aria-hidden","false");drawView();$("view").scrollTop=0;setTimeout(fit,360)}
+function openPanel(t){tab=t;document.body.classList.add("open");$("panel").setAttribute("aria-hidden","false");drawView();$("view").scrollTop=0;setTimeout(fit,360);lesMaybe(t)}
 (function(){var pn=$("panel"),sx=0,sy=0,dx=0,on=0,act=0,t0=0;pn.style.touchAction="pan-y";
 function hScroll(t){for(;t&&t!==pn;t=t.parentElement){if(t.scrollWidth>t.clientWidth+2){var o=getComputedStyle(t).overflowX;if(o==="auto"||o==="scroll")return true}}return false}
 pn.addEventListener("pointerdown",function(e){if(e.pointerType==="mouse"&&e.button)return;if(e.target.closest("input,textarea,select,.kc")||hScroll(e.target)){on=0;return}on=1;act=0;dx=0;sx=e.clientX;sy=e.clientY;t0=Date.now()});
@@ -2208,7 +2211,7 @@ st.addEventListener("pointerdown",function(e){if(e.target.closest("button,input,
 st.addEventListener("pointermove",function(e){if(!dragging)return;if(hold){holdMove(e.clientX);return}mv+=Math.abs(e.clientX-px)+Math.abs(e.clientY-py);if(mv<6)return;ang+=(e.clientX-px)*0.7;tilt=Math.max(-30,Math.min(-4,tilt-(e.clientY-py)*0.4));wtgt=null;px=e.clientX;py=e.clientY;turn()});
 function up(){clearTimeout(hT);if(hold){dragging=false;holdEnd();return}if(dragging){dragging=false;if(mv<6){if(pd&&!battle){pd=false;petLove();return}if(!battle){if(dn)pressFx();bubOpen(!!dn&&!$("bub").classList.contains("on"))}}else{setSpin(false);if($("bub").classList.contains("on"))bubPos()}}}st.addEventListener("pointerup",up);st.addEventListener("pointercancel",up);
 $("wx").addEventListener("click",function(){var b=this;if(b._arm){stopWork();b._arm=0;return}b._arm=1;toast("İşi bırakmak için ✕'e tekrar bas");setTimeout(function(){b._arm=0},3000)});
-$("bub").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var v=b.dataset.v;if(v==="evt"){bubOpen(false);openPanel("evt");return}if(v==="mkt"){bubOpen(false);openMarket();return}if(v&&v!=="back"&&GPAR[v]!==undefined){if(v==="job"&&data.work){bubOpen(false);toast("Zaten "+JOBS[data.work.j].n.toLocaleLowerCase("tr")+" işi sürüyor, alttaki çubuktan bırakabilirsin");return}subOn=v;bubPos();return}if(v==="back"){subOn=GPAR[b.dataset.g]||false;bubPos();return}if(v){bubOpen(false);openPanel(v);return}if(b.dataset.j){selJob=b.dataset.j;subOn="dur";bubPos();return}if(b.dataset.h){startWork(selJob,+b.dataset.h);return}if(data.work){toast("Önce işi bırakman gerekiyor");return}setMode(b.dataset.m);bubPos();setTimeout(function(){bubOpen(false)},300)});window.addEventListener("resize",function(){pchest();if($("bub").classList.contains("on"))bubPos()});
+$("bub").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var v=b.dataset.v;if(v==="evt"){bubOpen(false);openPanel("evt");return}if(v==="mkt"){bubOpen(false);openMarket();lesMaybe("mkt");return}if(v&&v!=="back"&&GPAR[v]!==undefined){if(v==="job"&&data.work){bubOpen(false);toast("Zaten "+JOBS[data.work.j].n.toLocaleLowerCase("tr")+" işi sürüyor, alttaki çubuktan bırakabilirsin");return}subOn=v;bubPos();if(v==="job")lesMaybe(v);return}if(v==="back"){subOn=GPAR[b.dataset.g]||false;bubPos();return}if(v){bubOpen(false);openPanel(v);return}if(b.dataset.j){selJob=b.dataset.j;subOn="dur";bubPos();return}if(b.dataset.h){startWork(selJob,+b.dataset.h);return}if(data.work){toast("Önce işi bırakman gerekiyor");return}setMode(b.dataset.m);bubPos();setTimeout(function(){bubOpen(false)},300)});window.addEventListener("resize",function(){pchest();if($("bub").classList.contains("on"))bubPos()});
 window.addEventListener("resize",fit)})();
 /* Başlangıç eğitimi. data.tut: 1 sürüyor, 2 bitti ya da atlandı, yoksa eğitimden önceki kayıt.
    Adım: on = gereken ekran, at = vurgulanan yer, go = oyuncunun yapacağı hareket (yoksa "İleri"), if = adım gösterilsin mi */
@@ -2227,21 +2230,16 @@ var TUTS=[
 {on:"home",h:function(){return"Hoş geldin, "+data.name+"!"},p:["Gerçek hayatta yaptığın işler burada kahramanını güçlendirir.","Birlikte kısa bir tur atalım: görevler, dükkân, çanta ve ilk savaşın."],b:"Başlayalım"},
 {on:"home",at:tutQ(".hcard"),h:"Kahramanının durumu",p:["⭐ XP kazandıkça seviye atlarsın.","🪙 Altınla eşya alırsın. 🔋 Enerjiyle zindana girersin, yarım saatte bir 1 enerji dolar."]},
 {on:"home",at:tutQ("#stats"),h:"Özelliklerin",p:["Her görev bir özelliğini geliştirir. Spor yapmak 💪 Güç, kitap okumak 📘 Zeka kazandırır.","Dördünün toplamı savaş gücündür."]},
-{on:"home",at:tutHero,go:tutMenu,h:"Kahramanına dokun",p:["Oyundaki bütün menüler buradan açılır."]},
-{on:"menu",at:tutBub("q"),go:tutOpen("q"),h:"Görevler'e dokun",p:["Oyunun kalbi burası."]},
-{on:"tab:q",at:tutQ("#view .kb"),h:"Görev panosu",p:["Bir işi gerçekten yapınca kartını “Bitti” sütununa sürükle, ödülünü al.","Karta basılı tutarsan ayrıntıları açılır. İki görev arasında 10 dakika beklemen gerekir."]},
-{on:"tab:q",at:tutQ("#view .qnew"),h:"Kendi görevini ekle",p:["Yapmak istediğin işi yaz, zorluğunu ve ödülünü oyun belirlesin.","Günde 3 yeni görev ekleyebilirsin."]},
-{on:"tab:q",at:tutQ("#close"),go:tutShut,h:"Pencereyi kapat",p:["✕'e dokun. Pencereyi sağa kaydırarak da kapatabilirsin."]},
-{on:"home",if:function(){return !data.tutg&&!tutHas("w1")},h:"🎁 Hoş geldin hediyesi",p:["Sana "+TUTG+" altın. Bununla ilk kılıcını alalım."],b:"Hediyeyi al",end:function(){data.tutg=1;data.gold+=TUTG;inc("gold",TUTG);addLog("Hoş geldin hediyesi (+"+TUTG+" altın)");save();drawHero()}},
-{on:"home",at:tutHero,go:tutMenu,h:"Kahramanına yeniden dokun",p:["Şimdi dükkâna gidiyoruz."]},
+{on:"home",if:function(){return !data.tutg&&!tutHas("w1")},h:"🎁 Hoş geldin hediyesi",p:["Sana "+TUTG+" altın. İlk eşyanı birlikte alıp takalım."],b:"Hediyeyi al",end:function(){data.tutg=1;data.gold+=TUTG;inc("gold",TUTG);addLog("Hoş geldin hediyesi (+"+TUTG+" altın)");save();drawHero()}},
+{on:"home",at:tutHero,go:tutMenu,h:"Kahramanına dokun",p:["Oyundaki bütün menüler buradan açılır. Önce dükkâna gidiyoruz."]},
 {on:"menu",at:tutBub("han"),go:function(){return subOn==="han"},h:"Han'a dokun",p:["Dükkân, zanaat, demirci, sandıklar ve pazar burada."]},
 {on:"menu:han",at:tutBub("s","han"),go:tutOpen("s"),h:"Dükkan'a dokun",p:["Altınlarını burada harcarsın."]},
 {on:"tab:s",if:tutCanBuy,pre:tutShop,at:tutQ('#view [data-a="buy"][data-v="w1"]'),go:function(){return tutHas("w1")},h:"Tahta kılıcı satın al",p:["Fiyatının yazdığı düğmeye dokun."]},
 {on:"tab:s",if:function(){return !tutCanBuy()&&!tutCanEq()},at:tutQ("#view .shh"),h:"Dükkân",p:["Altının yettikçe buradan kılıç, zırh ve iksir alabilirsin."]},
 {on:"tab:i",if:tutCanEq,at:tutQ('#view [data-a="bslot"][data-v="weapon"]'),go:function(){return bagOpen==="weapon"},h:"Burası çantan",p:["Kılıcın burada. Çantayı ana menüdeki 🎒 düğmesinden açarsın.","Silah yuvasına dokun."]},
-{on:"tab:i",if:tutCanEq,at:tutQ('#view [data-a="eq"][data-v="w1"]'),go:function(){return data.eq.weapon==="w1"},h:"Kılıcı kuşan",p:["Aldığın eşya, kuşanınca işe yarar."]},
-{on:"tab:i",at:tutQ("#close"),go:tutShut,h:"Çantayı kapat",p:["Eşyaların kahramanının üstünde görünür. Şimdi macera zamanı."]},
-{on:"home",at:tutHero,go:tutMenu,h:"Kahramanına dokun",p:["Zindana gidiyoruz."]},
+{on:"tab:i",if:tutCanEq,at:tutQ('#view [data-a="eq"][data-v="w1"]'),go:function(){return data.eq.weapon==="w1"},h:"İlk eşyanı tak",p:["Kuşan'a dokun. Eşyalar ancak takılıyken güç verir."]},
+{on:"tab:i",at:tutQ("#close"),go:tutShut,h:"Çantayı kapat",p:["Taktığın eşya kahramanının üstünde görünür. Şimdi macera zamanı."]},
+{on:"home",at:tutHero,go:tutMenu,h:"Kahramanına yeniden dokun",p:["Zindana gidiyoruz."]},
 {on:"menu",at:tutBub("adv"),go:function(){return subOn==="adv"},h:"Macera'ya dokun",p:["Zindan, işler ve yoldaşların burada."]},
 {on:"menu:adv",at:tutBub("zd","adv"),go:tutOpen("zd"),h:"Zindan'a dokun",p:["Canavarları yenip altın ve eşya kazanırsın."]},
 {on:"tab:zd",if:tutCanFight,at:tutQ('#view [data-a="floor"]'),go:function(){return !!battle},no:"Şimdi değil",h:"İlk savaşın",p:["Bir kat 2 enerji harcar. Savaş kendiliğinden ilerler, sen izlersin.",function(){return"Kazanma şansın %"+Math.round(simCh(dgD().cur)*100)+". Yenilirsen yalnızca bu enerji gider."}]},
@@ -2249,20 +2247,96 @@ var TUTS=[
 {if:function(){return !!battle},hide:1,go:function(){return !battle||!!$("bchest")||$("bres").classList.contains("on")}},
 {if:function(){return !!battle&&!!$("bchest")},at:tutQ("#bchest .chit"),go:function(){var c=$("bchest");return !battle||!c||c.classList.contains("opening")},h:"Kazandın! Sandığa dokun",p:["Ganimetin bu sandıkta."]},
 {if:function(){return !!battle},hide:1,go:function(){return !battle}},
+{on:"home",at:tutHero,go:tutMenu,h:"Sırada görevler var",p:["Güçlenmenin asıl yolu gerçek görevlerin. Kahramanına dokun."]},
+{on:"menu",at:tutBub("q"),go:tutOpen("q"),h:"Görevler'e dokun",p:["Oyunun kalbi burası."]},
+{on:"tab:q",at:tutQ("#view .kb"),h:"Görev panosu",p:["Bir işi gerçekten yapınca kartını “Bitti” sütununa sürükle, ödülünü al.","Karta basılı tutarsan ayrıntıları açılır. İki görev arasında 10 dakika beklemen gerekir."]},
+{on:"tab:q",at:tutQ("#view .qnew"),h:"Kendi görevini ekle",p:["Yapmak istediğin işi yaz, zorluğunu ve ödülünü oyun belirlesin.","Günde 3 yeni görev ekleyebilirsin."]},
+{on:"tab:q",at:tutQ("#close"),go:tutShut,h:"Pencereyi kapat",p:["✕'e dokun. Pencereyi sağa kaydırarak da kapatabilirsin."]},
 {on:"home",at:tutQ("#dlb"),h:"Ne yapsam dersen",p:["📋 düğmesi bugün yapabileceklerini ve seni bekleyen ödülleri listeler."]},
-{on:"home",h:"Hazırsın!",p:["⛏️ Macera › İş: malzeme toplar.","🔨 Han › Zanaat ve Demirci: eşya üretir, güçlendirir.","🎯 Etkinlik: günlük hediye, çark ve patron.","Şimdi gerçek bir iş yap ve ilk görevini tamamla. Bu eğitimi Bilgi › Ayarlar'dan yeniden açabilirsin."],b:"Maceraya başla"}];
+{on:"home",h:"Hazırsın!",p:["Temelleri öğrendin. Bir yere ilk girdiğinde orası sana kendini anlatır: iş, zanaat, demirci, yetenek ağacı, yoldaşlar ve diğerleri.","Hepsini Bilgi › Rehber'den istediğin zaman açabilirsin.","Şimdi gerçek bir iş yap ve ilk görevini tamamla."],b:"Maceraya başla"}];
+/* Yer rehberi: her mekanik, oyuncu oraya ilk girdiğinde anlatılır. data.les[id] = görüldü, data.nles = kendiliğinden açılmasın.
+   Adımlar TUTS ile aynı yapıda. Hedefi ekranda olmayan adım atlanır. Yeni bir mekanik eklenince buraya da eklenmeli */
+function tutAll(q){return function(){var L=[].slice.call(document.querySelectorAll(q)),R=null;L.forEach(function(x){var b=x.getBoundingClientRect();if(!R)R={left:b.left,right:b.right,top:b.top,bottom:b.bottom};else{R.left=Math.min(R.left,b.left);R.right=Math.max(R.right,b.right);R.top=Math.min(R.top,b.top);R.bottom=Math.max(R.bottom,b.bottom)}});return R}}
+function vq(q){return tutQ("#view "+q)}
+var LES={
+q:{e:"📜",n:"Görevler",d:"Alışkanlıklar, fırsatlar ve günün görevleri",s:[
+{on:"tab:q",at:vq(".qnew"),h:"Üç çeşit görev",p:["Görev eklerken zamanını seç: her gün, belirli günler ya da son tarihli.","Son tarihi kaçırırsan biraz XP kaybedersin ve ödül yarıya düşer."]},
+{on:"tab:q",at:vq(".dqs"),h:"Günün görevleri",p:["Oyun içi üç küçük hedef. Bitince “Ödülü al”a dokun, gece yarısı yenilenir."]},
+{on:"tab:q",at:vq(".kc.ktq"),h:"⚡ Fırsat görevi",p:["Süresi dolmadan yaparsan iki kat ödül verir."]},
+{on:"tab:q",at:vq(".kb"),h:"Kartlarla neler yapılır?",p:["Yanlışlıkla bitirdiysen kartı geri sürükle. Basılı tutunca ayrıntılar açılır, tekrar günlerini de oradan değiştirirsin."]}]},
+job:{e:"⛏️",n:"İş",d:"Sen yokken malzeme toplar",s:[
+{on:"menu:job",at:tutAll('.sub[data-g="job"][data-j]'),h:"Dört meslek",p:["⛏️ Maden, 🪓 Odun, 🧵 Dericilik ve 🌿 Bitki. Her biri farklı malzeme verir, çalıştıkça mesleğin seviye atlar."]},
+{on:"menu:dur",at:tutAll('.sub[data-g="dur"][data-h]'),h:"Süreyi seç",p:["Oyun kapalıyken de çalışır. 12 saatlik işlerde düşük ihtimalle yoldaş yumurtası çıkar.","İş sürerken görev tamamlayamaz ve zindana giremezsin. Alttaki çubuktan işi bırakabilirsin."]},
+{on:"menu:job",h:"İş bitince",p:["Kahramanının yanında bir sandık belirir. Dokunup topladıklarını al.","Malzemeler Zanaat'ta ve Demirci'de işine yarar."]}]},
+zd:{e:"💀",n:"Zindan",d:"Katlar, bölgeler ve patronlar",s:[
+{on:"tab:zd",at:vq(".rgb"),h:"Bölgeler",p:["Her 5 kat bir bölgedir. Yeni bölgeler gerçek görev tamamladıkça açılır.","Dokununca hikâyesini okursun."]},
+{on:"tab:zd",at:vq(".fltr"),h:"Katlar",p:["Bir katı geçince sıradaki açılır, eskilere dönebilirsin. 👑 işaretli 5. katlarda patron bekler."]},
+{on:"tab:zd",at:vq(".flcard"),h:"Savaştan önce bak",p:["Kazanma şansın, canavarlar ve düşebilecek ödüller burada. Şansın düşükse önce eşyanı güçlendir."]},
+{on:"tab:zd",h:"✦ Yeniden doğuş",p:[function(){return RBF+". katı geçince zindana baştan başlayıp kalıcı bir lütuf seçebilirsin. Seviyen, eşyaların ve altının sende kalır."}]}]},
+sty:{e:"📖",n:"Hikâye",d:"Bölgelerin öyküsü",s:[
+{on:"tab:sty",at:vq(".rgb"),h:"Yarın Kralı'nın peşinde",p:["Her bölgenin bir öyküsü ve bir patronu var. Patronu yenince öykünün sonu açılır."]}]},
+s:{e:"🏪",n:"Dükkan",d:"Eşya, iksir ve kitap",s:[
+{on:"tab:s",pre:tutShop,at:vq(".it"),h:"Almadan önce dene",p:["Eşyanın resmine dokunursan kahramanının üstünde görürsün."]},
+{on:"tab:s",at:vq(".shseg"),h:"İksir ve kitap",p:["🧪 İksir enerjini hemen doldurur. 📕 Kitaplar savaş yeteneği öğretir."]}]},
+i:{e:"🎒",n:"Çanta",d:"Eşya takma, setler, malzemeler",s:[
+{on:"tab:i",at:vq(".slr"),h:"Yedi yuva",p:["Her yuvaya bir eşya takarsın. Yuvaya dokununca oraya uyanlar açılır, ▲ işareti daha iyi olanı gösterir."]},
+{on:"tab:i",h:"🔗 Setler",p:["Aynı setten 3 parça takınca ek özellik kazanırsın. Setin adı eşyanın ayrıntısında yazar."]},
+{on:"tab:i",at:vq(".matd"),h:"Malzemelerin",p:["İşlerden ve zindandan topladıkların burada."]}]},
+cr:{e:"🔨",n:"Zanaat",d:"Malzemeden eşya üretme",s:[
+{on:"tab:cr",at:vq(".mats"),h:"Malzemelerin",p:["Macera › İş'ten ve zindandan gelir."]},
+{on:"tab:cr",at:vq(".grid .it"),h:"Tarifler",p:["Malzemen yetince “Üret”e dokun. “Eksikleri gör” hangi malzemenin nereden çıktığını söyler.","Bu eşyalar dükkânda satılmaz."]}]},
+sm:{e:"⚒️",n:"Demirci",d:"Yükseltme, tılsımlar ve değerli taşlar",ok:function(){return !!document.querySelector("#view .anv")},s:[
+{on:"tab:sm",if:function(){return !document.querySelector("#view .anv")},h:"Önce bir eşya",p:["Burada eşyalarını +5'e kadar güçlendirirsin. Eşyan olunca yeniden uğra."],b:"Anladım"},
+{on:"tab:sm",at:vq(".cost"),h:"Eşyanı yükselt",p:["Altın ve malzeme karşılığında her + bütün özelliklerini 1 artırır."]},
+{on:"tab:sm",at:vq(".chm"),h:"Dikkat: eşya yanabilir",p:["+3'ten sonra başarısız olursan eşya yanar. 🛡️ Deri pulu yanmayı önler, 🍀 şans tılsımı şansını artırır. İkisi de zindandan düşer."]},
+{on:"tab:sm",at:vq(".gms"),h:"💎 Değerli taşlar",p:["Zindandan düşen taşları yuvalara tak, özellik kazan. Aynı taştan 3 tanesi birleşip bir üst taşa dönüşür."]}]},
+box:{e:"🎁",n:"Sandık",d:"Zindandan düşen sandıklar",s:[
+{on:"tab:box",at:vq(".boxc"),h:"Sandıklar",p:["Canavarlardan düşer, güçlü canavar daha iyisini bırakır. İçinden ne çıkabileceğini görmek için sandığa dokun."]}]},
+mkt:{e:"⛺",n:"Pazar",d:"Gezici satıcılar ve takas",s:[
+{on:"mkt",at:tutQ(".mkj"),h:"Pazarda dolaş",p:["Bu yuvarlağı sürükleyerek yürü. Etrafa bakmak için ekranı sürükle."]},
+{on:"mkt",h:"Satıcılar",p:["Bir satıcıya dokunup mallarını gör. ⇄ Takas ile kullanmadığın eşyanı verip farkını ödersin.","Mallar 12 saatte bir değişir."]}]},
+ch:{e:"👤",n:"Görünüm",d:"Ten, saç ve göz rengi",s:[
+{on:"tab:ch",at:vq(".cvc"),h:"Görünümünü seç",p:["Bir renge dokununca hemen uygulanır. 🔒 kilitli renkler başarımlarla açılır."]}]},
+tr:{e:"🌳",n:"Yetenek ağacı",d:"Her seviyede bir kalıcı güç",s:[
+{on:"tab:tr",at:vq(".tpts"),h:"Ağaç puanı",p:["Her seviye atlayışta 1 puan kazanırsın."]},
+{on:"tab:tr",at:vq(".tvp"),h:"Dalını seç",p:["Ortadan başla, açık bir düğümün komşusuna dokun. Döndürmek için sürükle, yakınlaşmak için iki parmağını kullan.","Dallar dört özelliğini ve dört mesleği güçlendirir."]},
+{on:"tab:tr",at:vq(".tinf"),h:"Düğümü aç",p:["Seçtiğin düğümün ne verdiği burada yazar. Fikrini değiştirirsen ağacı altınla sıfırlayabilirsin."]}]},
+sk:{e:"✨",n:"Yetenekler",d:"Kitaplar ve savaş yetenekleri",s:[
+{on:"tab:sk",at:vq(".bkr"),h:"Kitap oku",p:["Yetenekler kitaplardan öğrenilir. İlk kitap dükkânda, 5. seviyede okunur."]},
+{on:"tab:sk",at:vq(".sks"),h:"Dört yuva",p:["Öğrendiğin yetenekleri buraya tak. Savaşta alttaki düğmelerden kullanırsın. Pasifler hep açıktır."]}]},
+pet:{e:"🐾",n:"Yoldaşlar",d:"Yumurta, besleme ve savaş yeteneği",s:[
+{on:"tab:pet",h:"Yumurtadan yoldaşa",p:["12 saatlik işlerden düşük ihtimalle yumurta çıkar. Kuluçka süresi dolunca “Kır”a dokun. Bazı yoldaşlar dükkânda ya da başarımlarda."]},
+{on:"tab:pet",at:vq(".grid .it"),h:"Yanında savaşır",p:["Kuşandığın yoldaş savaşta birkaç turda bir kendi yeteneğini kullanır.","🌿 Bitki işinden gelen otlarla besle, seviyesi arttıkça güçlenir. Ana ekranda dokunup sevebilirsin."]}]},
+day:{e:"📅",n:"Günlük hediye ve seri",d:"Her gün gelmenin karşılığı",s:[
+{on:"tab:day",at:vq(".dlt"),h:"Yedi günlük hediye",p:["Her gün bir hediye alırsın, 7. gün en büyüğü."]},
+{on:"tab:day",at:vq(".stk"),h:"🔥 Görev serisi",p:["Üst üste her gün görev yaptıkça XP çarpanın büyür, en fazla 2 kat.","🛡️ Seri kalkanı haftada bir kaçırdığın günü kurtarır."]}]},
+whl:{e:"🎡",n:"Şans çarkı",d:"Günde bir bedava çevirme",s:[
+{on:"tab:whl",at:vq('[data-a="spin"]'),h:"Şansını dene",p:["Günde bir kez bedava. Sonrakiler 100 altın."]}]},
+sea:{e:"🏅",n:"Sezon",d:"Her ay yeni tema, 30 basamak",s:[
+{on:"tab:sea",at:vq(".seah"),h:"Aylık sezon",p:["Görevlerden kazandığın XP kadar basamak çıkarsın. Her ay bir özelliğin görevleri fazladan puan verir."]},
+{on:"tab:sea",at:vq(".szx"),h:"Bu aya özel ödüller",p:["15. ve 30. basamaktaki ödüller yalnızca bu ay alınabilir. Ulaştığın basamaklarda “Al”a dokunmayı unutma."]}]},
+bos:{e:"👑",n:"Haftalık patron",d:"Haftada bir büyük savaş",s:[
+{on:"tab:bos",at:vq(".bst"),h:"Haftanın patronu",p:["Haftada bir kez yenebilirsin, 3 enerji ister. Zayıf yanı hangi özelliğin işe yarayacağını gösterir."]}]},
+ach:{e:"🏆",n:"Başarımlar",d:"Ödüller ve gizli kozmetikler",s:[
+{on:"tab:ach",at:vq(".ach"),h:"Başarımlar",p:["Oynadıkça açılır. Açılanın ödülünü “Al”a dokunarak toplarsın. Özel renkler ve bazı yoldaşlar yalnızca burada."]}]}};
+function lesMaybe(id){setTimeout(function(){if(TUT||battle||data.nles||data.tut===1||!data.named||!LES[id]||data.les&&data.les[id]||document.querySelector(".rwo,.lvo,.sty,.nmw,.tryo,.qwz,.qdo")||(id!=="mkt"&&$("mko"))||!tutIs(LES[id].s[0].on)||LES[id].ok&&!LES[id].ok())return;tutStart(id)},450)}
+function lesN(){return Object.keys(LES).filter(function(k){return data.les&&data.les[k]}).length}
+function drawReh(v){var K=Object.keys(LES);v.appendChild(phead("🧭","Rehber","Oyundaki her şeyin kısa anlatımı. Bir konuya dokun, seni oraya götürüp göstersin.",lesN()+" / "+K.length,"okundu"));
+var b0=el("button","btn p wide","🎓 Baştan başlayan eğitimi oyna");b0.type="button";b0.dataset.a="tut";v.appendChild(b0);
+K.forEach(function(k){var L=LES[k],ok=data.les&&data.les[k],b=el("button","ecob lesr");b.type="button";b.dataset.a="les";b.dataset.v=k;b.appendChild(el("span",null,L.e));var t=el("div");t.appendChild(el("b",null,L.n));t.appendChild(el("small",null,L.d));b.appendChild(t);b.appendChild(el("em",ok?"ok":null,ok?"✓":"Yeni"));v.appendChild(b)});
+v.appendChild(setBtn("💡","İpuçları "+(data.nles?"kapalı":"açık"),"Bir yere ilk girdiğinde orayı kendiliğinden anlatır.","nles",!data.nles))}
 function tutShop(){data.flt=Object.assign({},data.flt,{sx:"it",ss:"all",sa:"all"});drawView()}
-function tutIs(on){if(!on)return true;var p=on.split(":"),op=!tutShut();if(p[0]==="tab")return op&&tab===p[1];return !op&&tutMenu()===(p[0]==="menu")&&(p[0]==="home"||(subOn||"")===(p[1]||""))}
-function tutTo(on){var p=on.split(":");if(p[0]==="tab"){if(tutMenu())bubOpen(false);openPanel(p[1]);return}if(!tutShut())closePanel();if(p[0]==="home"){bubOpen(false);return}subOn=p[1]||false;bubOpen(true)}
-function tutStart(){if(TUT||battle)return;var o=el("div","tut");o.id="tut";var h=el("div","tuth none"),c=el("div","tutc"),s=[];for(var i=0;i<4;i++){s.push(el("div","tuts"));o.appendChild(s[i])}c.setAttribute("role","dialog");c.setAttribute("aria-live","polite");o.appendChild(h);o.appendChild(c);document.body.appendChild(o);TUT={o:o,h:h,c:c,s:s,i:-1,k:"",bad:0};tutNext();requestAnimationFrame(tutTick)}
-function tutEnd(){if(!TUT)return;TUT.o.remove();TUT=null;data.tut=2;save();if(tutMenu())bubOpen(false)}
-function tutNext(){var T=TUT,S;do{T.i++;S=TUTS[T.i]}while(S&&S.if&&!S.if());if(!S){tutEnd();return}
+function tutIs(on){if(!on)return true;if(on==="mkt")return !!$("mko");if($("mko"))return false;var p=on.split(":"),op=!tutShut();if(p[0]==="tab")return op&&tab===p[1];return !op&&tutMenu()===(p[0]==="menu")&&(p[0]==="home"||(subOn||"")===(p[1]||""))}
+function tutTo(on){if(on==="mkt"){if(!tutShut())closePanel();bubOpen(false);openMarket();return}var mx=$("mko")&&document.querySelector(".mkx");if(mx)mx.click();var p=on.split(":");if(p[0]==="tab"){if(tutMenu())bubOpen(false);openPanel(p[1]);return}if(!tutShut())closePanel();if(p[0]==="home"){bubOpen(false);return}subOn=p[1]||false;bubOpen(true)}
+function tutStart(les,back){if(TUT||battle)return;var o=el("div","tut"+(les?" les":""));o.id="tut";var h=el("div","tuth none"),c=el("div","tutc"),s=[];for(var i=0;i<4;i++){s.push(el("div","tuts"));o.appendChild(s[i])}c.setAttribute("role","dialog");c.setAttribute("aria-live","polite");o.appendChild(h);o.appendChild(c);document.body.appendChild(o);TUT={o:o,h:h,c:c,s:s,i:-1,k:"",bad:0,les:les,back:back,L:les?LES[les].s:TUTS};tutNext();requestAnimationFrame(tutTick)}
+function tutEnd(){var T=TUT;if(!T)return;T.o.remove();TUT=null;if(T.les){var K=LES[T.les];if(!K.ok||K.ok()){data.les=data.les||{};data.les[T.les]=1;save()}var on=T.back?"tab:reh":T.L[0].on;if(!tutIs(on))tutTo(on);return}data.tut=2;save();if(tutMenu())bubOpen(false)}
+function tutNext(){var T=TUT,S;do{T.i++;S=T.L[T.i];if(S&&T.les&&!tutIs(S.on))tutTo(S.on)}while(S&&(S.if&&!S.if()||T.les&&S.at&&!S.at()));if(!S){tutEnd();return}
 T.S=S;T.k="";T.bad=0;T.t=Date.now();T.scr=0;T.o.classList.toggle("off",!!S.hide);T.o.classList.toggle("go",!!S.go);if(S.hide)return;if(!tutIs(S.on))tutTo(S.on);if(S.pre)S.pre();
 var c=T.c;c.innerHTML="";c.appendChild(el("h2",null,typeof S.h==="function"?S.h():S.h));S.p.forEach(function(x){c.appendChild(el("p",null,typeof x==="function"?x():x))});
-var b=el("div","tutb"),bi=el("i");bi.style.width=Math.round((T.i+1)/TUTS.length*100)+"%";b.appendChild(bi);c.appendChild(b);var n=el("div","tutn");c.appendChild(n);
+var b=el("div","tutb"),bi=el("i");bi.style.width=Math.round((T.i+1)/T.L.length*100)+"%";b.appendChild(bi);c.appendChild(b);var n=el("div","tutn");c.appendChild(n);
 function btn(cl,t,f){var x=el("button",cl,t);x.type="button";x.onclick=function(){if(TUT===T&&T.S===S&&Date.now()-T.t>250)f()};n.appendChild(x)}
-if(T.i<TUTS.length-1)btn("","Eğitimi atla",tutEnd);else n.appendChild(el("span"));
-if(!S.go)btn("p",S.b||"İleri ›",function(){if(S.end)S.end();tutNext()});else if(S.no)btn("s",S.no,tutNext);else n.appendChild(el("span","tutt","👆 Sıra sende"))}
+if(T.i<T.L.length-1)btn("",T.les?"Geç":"Eğitimi atla",tutEnd);else n.appendChild(el("span"));
+if(!S.go)btn("p",S.b||(T.i<T.L.length-1?"İleri ›":"Anladım"),function(){if(S.end)S.end();tutNext()});else if(S.no)btn("s",S.no,tutNext);else n.appendChild(el("span","tutt","👆 Sıra sende"))}
 function tutTick(){var T=TUT;if(!T)return;requestAnimationFrame(tutTick);var S=T.S;if(S.go&&S.go()){tutNext();return}if(S.hide)return;
 var now=Date.now();if(tutIs(S.on))T.bad=0;else if(!T.bad)T.bad=now;else if(now-T.bad>900){T.bad=0;tutTo(S.on);if(S.pre)S.pre()}
 var W=T.o.clientWidth,H=T.o.clientHeight,t=S.at&&S.at(),R=null;
