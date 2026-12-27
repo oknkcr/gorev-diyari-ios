@@ -9,8 +9,8 @@ function tmL(){var a=data.eq.pet;if(!a)return[];return(data.tm||[]).filter(funct
 function tmAll(){var a=data.eq.pet;return a?[a].concat(tmL()):[]}
 function tmSyn(A){A=A||tmAll();var o=[],c={a:0,g:0,c:0},k;if(A.length===3){A.forEach(function(id){c[TMR[PSK[id].f]]++});if(c.a&&c.g&&c.c)o.push(TMU.abc);else for(k in c)if(c[k]>1)o.push(TMU[k+c[k]])}
 TMF.forEach(function(F){if(F[1].filter(function(id){return A.indexOf(id)>=0}).length>1)o.push(["💞",F[0],F[1].map(function(id){return B(id).n}).join(F[1].length>2?" / ":" + "),F[2]])});return o}
-var TMX={dmg:"hasar",hp:"can",crit:"kritik şans",critM:"kritik hasarı",dr:"daha az hasar",ls:"can çalma",cdr:"bekleme azalması",skill:"yetenek gücü"};
-function tmFx(f){return Object.keys(f).map(function(k){return(k==="dr"?"%":"+%")+String(Math.round(f[k]*1000)/10).replace(".",",")+" "+TMX[k]}).join(", ")}
+var TMX={dmg:"hasar",hp:EN?"health":"can",crit:"kritik şans",critM:"kritik hasarı",dr:"daha az hasar",ls:"can çalma",cdr:"bekleme azalması",skill:"yetenek gücü"};
+function tmFx(f){return Object.keys(f).map(function(k){var n=Math.round(f[k]*1000)/10;return(k==="dr"?"":"+")+(EN?n+"%":"%"+String(n).replace(".",","))+" "+TMX[k]}).join(", ")}
 ekOn("stats",function(o){tmSyn().forEach(function(S){for(var k in S[3])o[k]+=S[3][k]})});
 var petSk0=petSk;petSk=function(){var S=petSk0(),L=tmL();if(S&&L.length)S.tm=L.map(function(id,i){var Q=PSK[id];return Object.assign({},Q,{id:id,k:petK(id)*TMK,cd:tmCd(Q),of:i+1})});return S};
 EK.view.tkm=function(v){var A=tmAll(),L=tmL(),S=tmSyn(),g=el("div","tmg"),i;v.appendChild(phead("🐾","Yoldaş takımı","Lider her zamanki gibi savaşır. Yanındaki iki yoldaş kendi yeteneğini %50 güçle kullanır. Uyumlu yoldaşlar bütün takıma güç verir.",A.length+" / 3","yoldaş"));

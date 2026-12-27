@@ -1409,7 +1409,7 @@ function afRoll(it){var K=Object.keys(AFK),L=[];while(L.length<AFC[it.r]){var k=
 function afs(it){if(!it||it.s==="pet"||!it.r||data.owned.indexOf(it.id)<0)return[];data.afx=data.afx||{};return data.afx[it.id]||(data.afx[it.id]=afRoll(it))}
 function afTxt(a){return ST[a[0]]?ST[a[0]].e+" "+ST[a[0]].n+" +"+a[1]:AFN[a[0]]+" +%"+a[1]}
 function afSum(k){var n=0;for(var s in data.eq){var it=B(data.eq[s]);if(!it)continue;afs(it).forEach(function(a){if(a[0]===k)n+=a[1]/100});if(it.fx&&it.fx[k])n+=it.fx[k]}return n}
-function fxTxt(it){var N={dmg:"hasar",crit:"kritik şansı",skill:"yetenek gücü",ls:"can çalma",hp:"can"},a=[];for(var k in it.fx)a.push("+%"+Math.round(it.fx[k]*100)+" "+N[k]);return "✦ "+a.join(", ")}
+function fxTxt(it){var N={dmg:"hasar",crit:"kritik şansı",skill:"yetenek gücü",ls:"can çalma",hp:EN?"health":"can"},a=[];for(var k in it.fx)a.push("+%"+Math.round(it.fx[k]*100)+" "+N[k]);return "✦ "+a.join(", ")}
 function afEl(it){var L=afs(it),d=el("div","afl");if(it.fx)d.appendChild(el("i","afx",fxTxt(it)));L.forEach(function(a){d.appendChild(el("i",null,afTxt(a)))});return d}
 function afCost(it){return{g:120*(it.r+1),q:it.r+1}}
 function afSec(it){var w=el("div");if(!AFC[it.r])return w;w.appendChild(el("div","sec2","✦ Ek özellikler"));w.appendChild(afEl(it));var c=afCost(it),b=el("button","btn","🎲 Yeniden dök · 🪙 "+c.g+" · 💎 "+c.q+" kristal");b.type="button";b.dataset.a="afr";b.dataset.v=it.id;b.disabled=data.gold<c.g||(data.mat.crystal||0)<c.q;w.appendChild(b);return w}
