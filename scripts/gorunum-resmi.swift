@@ -15,7 +15,7 @@ struct Resim {
                     SmallWidgetView(summary: full).padding().frame(width: 158, height: 158).background(WidgetColors.background)
                     SmallWidgetView(summary: empty).padding().frame(width: 158, height: 158).background(WidgetColors.background)
                 }
-                MediumWidgetView(summary: full).padding().frame(width: 338, height: 158).background(WidgetColors.background)
+                MediumWidgetView(summary: full) { $1 }.padding().frame(width: 338, height: 158).background(WidgetColors.background)
                 LockWidgetView(summary: full).frame(width: 160, height: 72).foregroundStyle(.white)
             }
             WatchList(streak: 12, quests: quests, waitUntil: nil, working: false, hasState: true) { _ in }

@@ -5,11 +5,17 @@ struct DaySummary {
     var streak: Int
     var level: Int
     var quests: [DayState.Quest]
+    /// Yeni görev işaretlenebilecek an. Şimdi işaretlenebiliyorsa boş.
+    var waitUntil: Date?
+    var working: Bool
 
     init(state: DayState?, date: Date) {
         streak = state?.streak ?? 0
         level = state?.level ?? 1
         quests = state?.quests(on: date) ?? []
+        working = state?.work ?? false
+        let next = Date(timeIntervalSince1970: (state?.next ?? 0) / 1000)
+        waitUntil = next > date ? next : nil
     }
 
     var done: Int { quests.filter(\.d).count }
@@ -65,8 +71,21 @@ struct SmallWidgetView: View {
     }
 }
 
+/// `button`, satırı dokununca görevi tamamlayan düğmeye çevirir (iOS 17). Verilmezse satır yalnızca yazıdır.
 struct MediumWidgetView: View {
     var summary: DaySummary
+    var button: ((DayState.Quest, AnyView) -> AnyView)?
+
+    private var canTap: Bool { button != nil && !summary.working && summary.waitUntil == nil }
+
+    private func row(_ quest: DayState.Quest) -> AnyView {
+        let text = Text("\(quest.e) \(quest.n)").font(.subheadline).lineLimit(1)
+        guard canTap, let button else { return AnyView(text) }
+        return button(quest, AnyView(HStack(spacing: 6) {
+            Image(systemName: "circle").foregroundStyle(WidgetColors.gold)
+            text
+        }.contentShape(Rectangle())))
+    }
 
     var body: some View {
         HStack(spacing: 16) {
@@ -77,9 +96,13 @@ struct MediumWidgetView: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text(summary.title).font(.system(.headline, design: .rounded)).foregroundStyle(WidgetColors.gold)
                 ForEach(summary.open.prefix(3)) { quest in
-                    Text("\(quest.e) \(quest.n)").font(.subheadline).lineLimit(1)
+                    row(quest)
                 }
-                if summary.open.count > 3 {
+                if button != nil, !summary.open.isEmpty, summary.working {
+                    Text("Kahramanın çalışıyor").font(.caption).opacity(0.7)
+                } else if button != nil, !summary.open.isEmpty, let time = summary.waitUntil {
+                    Text("⏳ Sıradaki görev \(time, style: .time)").font(.caption).opacity(0.7)
+                } else if summary.open.count > 3 {
                     Text("ve \(summary.open.count - 3) görev daha").font(.caption).opacity(0.7)
                 }
                 if summary.open.isEmpty { Text("Seviye \(summary.level)").font(.subheadline).opacity(0.8) }

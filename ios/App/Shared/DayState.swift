@@ -1,5 +1,15 @@
 import Foundation
 
+/// Oyun kapalıyken tamamlanan görev. Oyun açılınca watchMarks() ile işler.
+struct Mark: Codable, Equatable {
+    /// Oyundaki QCD: iki görev arası 10 dakika.
+    static let wait: TimeInterval = 600
+    var id: String
+    var day: String
+    /// Milisaniye.
+    var at: Double
+}
+
 /// Oyunun telefon dışına (ana ekran bileşeni ve Apple Watch) gönderdiği günlük özet.
 /// Alan adları oyun/index.html içindeki deviceState() ile aynı olmalı.
 struct DayState: Codable, Equatable {
@@ -26,6 +36,28 @@ struct DayState: Codable, Equatable {
     /// Oyunun işlediği son saat işareti (milisaniye).
     var ack: Double
     var quests: [Quest]
+
+    /// Dışarıda işaretlenen görevler bitmiş sayılır, sıradaki görevin bekleme süresi uzar.
+    func applying(_ marks: [Mark], on date: Date) -> DayState {
+        let today = Self.key(date)
+        var state = self
+        for mark in marks {
+            guard let i = state.quests.firstIndex(where: { $0.id == mark.id }) else { continue }
+            if state.quests[i].r && mark.day != today { continue }
+            if state.day != today && state.quests[i].r { state = state.opened(on: date) }
+            state.quests[i].d = true
+            state.next = max(state.next, mark.at + Mark.wait * 1000)
+        }
+        return state
+    }
+
+    /// Yeni günün özeti: alışkanlıklar yeniden açık.
+    private func opened(on date: Date) -> DayState {
+        var state = self
+        state.day = Self.key(date)
+        for i in state.quests.indices where state.quests[i].r { state.quests[i].d = false }
+        return state
+    }
 
     static func decode(_ text: String?) -> DayState? {
         guard let data = text?.data(using: .utf8) else { return nil }

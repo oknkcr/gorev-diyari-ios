@@ -3,7 +3,7 @@ import GameKit
 import WatchConnectivity
 import WidgetKit
 
-/// Oyunun günlük özetini bileşene ve saate taşır, saatte işaretlenen görevleri oyuna verir, Game Center'ı açar.
+/// Oyunun günlük özetini bileşene ve saate taşır, saatte ve bileşende işaretlenen görevleri oyuna verir, Game Center'ı açar.
 @objc(DevicePlugin)
 final class DevicePlugin: CAPPlugin, CAPBridgedPlugin, WCSessionDelegate {
     let identifier = "DevicePlugin"
@@ -28,7 +28,7 @@ final class DevicePlugin: CAPPlugin, CAPBridgedPlugin, WCSessionDelegate {
 
     @objc func sync(_ call: CAPPluginCall) {
         latest = call.getString("json") ?? ""
-        SharedStore.write(latest)
+        SharedStore.write(latest, to: .day)
         WidgetCenter.shared.reloadAllTimelines()
         sendToWatch()
         call.resolve()
@@ -46,9 +46,11 @@ final class DevicePlugin: CAPPlugin, CAPBridgedPlugin, WCSessionDelegate {
         let marks = UserDefaults.standard.array(forKey: queueKey) as? [[String: Any]] ?? []
         UserDefaults.standard.removeObject(forKey: queueKey)
         lock.unlock()
+        let widgetMarks = SharedStore.readMarks()
+        if !widgetMarks.isEmpty { SharedStore.writeMarks([]) }
         let list: JSArray = marks.map { mark -> JSValue in
             ["id": mark["id"] as? String ?? "", "day": mark["day"] as? String ?? "", "at": mark["at"] as? Double ?? 0] as JSObject
-        }
+        } + widgetMarks.map { ["id": $0.id, "day": $0.day, "at": $0.at] as JSObject }
         call.resolve(["marks": list])
     }
 

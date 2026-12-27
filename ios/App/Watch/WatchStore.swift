@@ -3,7 +3,6 @@ import WatchConnectivity
 
 /// Telefondan gelen günlük özeti tutar, saatte işaretlenen görevleri telefona yollar.
 final class WatchStore: NSObject, ObservableObject, WCSessionDelegate {
-    static let wait: TimeInterval = 600 // Oyundaki QCD: iki görev arası 10 dakika.
     @Published private(set) var state: DayState?
     /// Telefonun henüz işlemediği işaretler: görev kimliği ve işaretlendiği an.
     @Published private(set) var marks: [String: Date] = [:]
@@ -29,7 +28,7 @@ final class WatchStore: NSObject, ObservableObject, WCSessionDelegate {
     /// Yeni görev işaretlenebilecek an.
     var nextTime: Date {
         let phone = Date(timeIntervalSince1970: (state?.next ?? 0) / 1000)
-        return max(phone, marks.values.max()?.addingTimeInterval(Self.wait) ?? .distantPast)
+        return max(phone, marks.values.max()?.addingTimeInterval(Mark.wait) ?? .distantPast)
     }
 
     func complete(_ quest: DayState.Quest) {
