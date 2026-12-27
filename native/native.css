@@ -11,17 +11,12 @@ body{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .toast.show{transform:translate(-50%,0)}
 .bhud{top:calc(12px + var(--sat));transform:translate(-50%,calc(-150% - var(--sat)))}
 body.battle .bhud{transform:translate(-50%,0)}
-/* İş çubuğu, hep en altta duran hedef çubuğunun (.hdf, yüksekliği --gh) üstünde açılır. */
-.wbar{bottom:calc(24px + var(--gh,50px) + var(--sab));transform:translate(-50%,calc(100% + 40px + var(--gh,50px) + var(--sab)))}
-.wbar.on{transform:translate(-50%,0)}
-.hdf{bottom:calc(14px + var(--sab))}
 .bsk{bottom:calc(16px + var(--sab));transform:translate(-50%,calc(180% + var(--sab)))}
 body.battle .bsk{transform:translate(-50%,0)}
 body.battle.done .bsk{transform:translate(-50%,calc(180% + var(--sab)))}
 
 /* Saat ve pil her temada açık renk; panelin üstüne koyu şerit konur. */
 .panel{border-top:var(--sat) solid #1d1233}
-#view{padding-bottom:calc(20px + var(--sab))}
 
 .mkt{padding-top:calc(14px + var(--sat))}
 .mkx{top:calc(12px + var(--sat))}
