@@ -155,6 +155,19 @@ async function exportSave() {
   await Share.share({ title: "Görev Diyarı yedeği", files: [uri] }).catch(report("paylaşım kapandı"));
 }
 
+// Oyunun hazırladığı resmi (data:image/png;base64,...) paylaşım penceresiyle gönderir.
+async function shareImage(dataUrl, name) {
+  try {
+    const { uri } = await Filesystem.writeFile({
+      path: name, data: dataUrl.split(",")[1], directory: Directory.Cache,
+    });
+    await Share.share({ files: [uri] }).catch(report("paylaşım kapandı"));
+  } catch (error) {
+    report("resim yazılamadı")(error);
+    window.toast("Kart hazırlanamadı");
+  }
+}
+
 async function importSave(text) {
   savesLocked = true;
   clearTimeout(mirrorTimer);
@@ -245,6 +258,7 @@ async function boot() {
   await restoreSave().catch(report("kayıt geri yüklenemedi"));
   if (isNative) {
     installHaptics();
+    window.shareImage = shareImage;
     await installNotifications().catch(report("bildirim izni okunamadı"));
   }
   await loadGame();
