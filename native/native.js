@@ -1,5 +1,5 @@
 // Oyun ile iOS arasındaki köprü. Oyunun kendi kodu (oyun/index.html) değiştirilmez.
-import { Capacitor } from "@capacitor/core";
+import { Capacitor, registerPlugin } from "@capacitor/core";
 import { App } from "@capacitor/app";
 import { Directory, Encoding, Filesystem } from "@capacitor/filesystem";
 import { Haptics, ImpactStyle } from "@capacitor/haptics";
@@ -259,6 +259,8 @@ async function boot() {
   if (isNative) {
     installHaptics();
     window.shareImage = shareImage;
+    const steps = registerPlugin("Steps"); // ios/App/App/CapacitorView.swift
+    window.readSteps = () => steps.today();
     await installNotifications().catch(report("bildirim izni okunamadı"));
   }
   await loadGame();
