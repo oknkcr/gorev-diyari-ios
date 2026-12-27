@@ -24,10 +24,10 @@ var w=el("div","ertq");w.appendChild(el("b",null,ST[q.st].e+" "+q.n));w.appendCh
 var r=el("div","tags");r.appendChild(el("i","gd","🪙 "+R.g));r.appendChild(el("i","xp","+"+R.x+" XP"));if(R.bx)r.appendChild(el("i","rr",BOX[R.bx].e+" "+BOX[R.bx].n));c.appendChild(r);
 var b=el("div","qwn");b.appendChild(ekBtn("","🎯 Odaklan","ertf",q.id));b.appendChild(ekBtn("p","⚔️ Yaptım, bitir","tog",q.id));c.appendChild(b);v.appendChild(c)})};
 EK.act.ertf=function(){focAsk();return true};
-EK.menu.adv=(EK.menu.adv||[]).concat({v:"ert",e:"👹",n:"Erteleme"});
+EK.menu.q=(EK.menu.q||[]).concat({v:"ert",e:"👹",n:"Erteleme"});
 /* Görev ekranında kısa uyarı ve kartlarda canavar işareti */
 ekOn("drawn",function(t,v){if(t!=="q")return;var M=ertL();if(!M.length)return;var b=el("button","ertw"),d=el("div"),A=v.querySelector(".qtl");b.type="button";b.dataset.a="tab";b.dataset.v="ert";b.appendChild(ertPic(M[0].q,M[0].L,"sm"));d.appendChild(el("b",null,M.length>1?M.length+" erteleme canavarı büyüyor":ERM[M[0].q.st].n+" büyüyor · Sv "+M[0].L));d.appendChild(el("small",null,"En büyüğü: "+M[0].q.n));b.appendChild(d);b.appendChild(el("em",null,"›"));if(A)A.after(b);else v.appendChild(b);
-M.forEach(function(o){var c=v.querySelector('[data-id="'+o.q.id+'"]');if(c&&!c.querySelector(".ertk"))c.appendChild(el("i","ertk","👹 Sv "+o.L))})});
+M.forEach(function(o){var c=v.querySelector('[data-id="'+o.q.id+'"]')||v.querySelector('.qlb[data-v="q:'+o.q.id+'"] .qlm');if(c&&!c.querySelector(".ertk"))c.appendChild(el("i","ertk","👹 Sv "+o.L))})});
 ekOn("goal",function(L){var M=ertL()[0];if(M)L.push({e:"👹",t:ERM[M.q.st].n+" büyüyor: "+M.q.n,p:.8,go:"ert",w:.02*M.L})});
 ekOn("done",function(q,got){if(!got)return;var L=ertLv(q);if(!L)return;var R=ertRw(q,L),D=ertD();data.gold+=R.g;data.xp+=R.x;inc("gold",R.g);inc("xp",R.x);inc("ert");data.days[today()]=(data.days[today()]||0)+R.x;if(R.bx){data.box=data.box||{};data.box[R.bx]=(data.box[R.bx]||0)+1;R.b0=D.bx[q.id]||"";D.bx[q.id]=today()}got.em=R;addLog("👹 "+ERM[q.st].n+" (Sv "+L+") yenildi: "+q.n);popQ.unshift(function(){ertWin(q,R)})});
 /* Geri alma: canavar ödülü de döner. Harcandıysa geri alınamaz */

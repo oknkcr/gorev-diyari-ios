@@ -1,0 +1,5 @@
+.hrth{display:flex;justify-content:space-between;gap:6px;margin:0 2px 9px;font:700 13px system-ui,sans-serif}
+.hrtw{margin:0 -4px 12px;padding:6px 0;border-radius:18px;overflow:hidden;background:#12101f;box-shadow:inset 0 0 0 1.5px rgba(255,214,120,.35)}.hrts{display:block;width:100%;height:auto;touch-action:pan-y}
+.hx polygon{stroke:rgba(255,255,255,.1);stroke-width:1.2}.hx:not(.op) polygon{fill:#231f38}.hx.can polygon{fill:#4b4272;stroke:var(--rc);stroke-width:1.8}.hx.can.lk polygon{fill:#2d2847;stroke-dasharray:4 3}.hx.sp polygon{stroke:#ffd54a;stroke-width:2}
+.hx text,.me text{text-anchor:middle;pointer-events:none}.hx .q{fill:#ffe9b0;font-weight:800;font-family:system-ui,sans-serif}.hx.can,.hx.sp{cursor:pointer}.hx .dl{fill:#ff3d6b;stroke:#fff;stroke-width:1.2}
+.me{pointer-events:none}.me path{filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
