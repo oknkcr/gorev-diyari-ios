@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { dueNotifications, hapticPlan, parseSave } from "../native/logic.js";
+import { cloudPlan, dueNotifications, hapticPlan, liveTimer, parseSave } from "../native/logic.js";
 
 const valid = { xp: 10, gold: 5, quests: [], owned: [], eq: {} };
 
@@ -30,4 +30,22 @@ test("dueNotifications yalnızca gelecekteki olayları planlar", () => {
   assert.deepEqual(dueNotifications({ en: 10, enT: now }, now), []);
   const reminders = [{ title: "a", body: "b", at: now - 1 }, { title: "c", body: "d", at: now + 1 }];
   assert.deepEqual(dueNotifications({ en: 10, enT: now }, now, reminders), [{ id: 1, title: "c", body: "d", at: now + 1 }]);
+});
+
+test("liveTimer odağı işten önce gösterir, süresi dolanı göstermez", () => {
+  const work = { j: "mine", h: 2, hm: 1000, t0: 1000 };
+  assert.equal(liveTimer({ foc: { t0: 0, m: 1 }, work }, 5).end, 60000);
+  const job = liveTimer({ work }, 1500, { mine: { n: "Maden", e: "⛏️" } });
+  assert.deepEqual([job.title, job.start, job.end], ["Maden işi", 1000, 3000]);
+  assert.equal(liveTimer({ work }, 3000), null);
+  assert.equal(liveTimer({}, 0), null);
+});
+
+test("cloudPlan başka telefonun ya da daha ileri bir kaydın üstüne sormadan yazmaz", () => {
+  const mine = { dev: "a", xp: 100, sum: "1" };
+  assert.equal(cloudPlan(null, mine), "write");
+  assert.equal(cloudPlan({ dev: "a", xp: 90, sum: "0" }, mine), "write");
+  assert.equal(cloudPlan({ dev: "a", xp: 100, sum: "1" }, mine), "same");
+  assert.equal(cloudPlan({ dev: "b", xp: 1, sum: "0" }, mine), "ask");
+  assert.equal(cloudPlan({ dev: "a", xp: 900, sum: "0" }, mine), "ask");
 });

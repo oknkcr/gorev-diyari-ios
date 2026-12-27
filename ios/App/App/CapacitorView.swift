@@ -14,6 +14,9 @@ final class GameViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(StepsPlugin())
         bridge?.registerPluginInstance(DevicePlugin())
+        bridge?.registerPluginInstance(LivePlugin())
+        bridge?.registerPluginInstance(CloudPlugin())
+        bridge?.registerPluginInstance(CalendarPlugin())
     }
 }
 

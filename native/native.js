@@ -7,7 +7,7 @@ import { LocalNotifications } from "@capacitor/local-notifications";
 import { Preferences } from "@capacitor/preferences";
 import { Share } from "@capacitor/share";
 import { SplashScreen } from "@capacitor/splash-screen";
-import { dueNotifications, hapticPlan, parseSave } from "./logic.js";
+import { cloudPlan, dueNotifications, hapticPlan, liveTimer, parseSave } from "./logic.js";
 
 const SAVE_KEY = "gorev-diyari-v1"; // Oyundaki KEY ile aynı olmalı.
 const isNative = Capacitor.isNativePlatform();
@@ -95,7 +95,7 @@ let lastPlan = ""; // Son planlanan liste. Değişmediyse iOS'a yeniden gönderi
 function planSoon() {
   if (!isNative) return;
   clearTimeout(planTimer);
-  planTimer = setTimeout(() => { planNotifications(); syncDevice(); }, 300);
+  planTimer = setTimeout(() => { planNotifications(); syncDevice(); syncLive(); cloudSoon(); }, 300);
 }
 
 function planNotifications() {
@@ -142,6 +142,135 @@ function syncDevice() {
 async function takeWatchMarks() {
   const { marks } = await Device.takeMarks();
   if (marks.length) window.watchMarks(marks);
+}
+
+/* ---- Kilit ekranında canlı sayaç: ios/App/App/LivePlugin.swift ---- */
+const Live = registerPlugin("Live");
+let lastLive = null;
+function syncLive() {
+  if (!window.data) return;
+  const timer = liveTimer(window.data, Date.now(), window.JOBS);
+  const key = timer ? timer.key + "-" + timer.end : "";
+  if (key === lastLive) return;
+  lastLive = key;
+  (timer ? Live.show(timer) : Live.hide()).catch(report("sayaç"));
+}
+
+/* ---- iCloud kopyası: ios/App/App/CloudPlugin.swift. Kopya başka bir telefonunsa oyuncuya sorulmadan üstüne yazılmaz ---- */
+const Cloud = registerPlugin("Cloud");
+const DEVICE_KEY = "gorev-diyari-cihaz";
+const CLOUD_WAIT = 60000;
+let cloudTimer = 0;
+let cloudDevice = "";
+let cloudState = { ready: false, info: null, ask: false };
+let cloudAsked = false;
+let refreshCloudRow = () => {};
+
+const readInfo = (text) => { try { return JSON.parse(text) || null; } catch { return null; } };
+
+async function installCloud() {
+  let { value } = await Preferences.get({ key: DEVICE_KEY });
+  if (!value) {
+    value = crypto.randomUUID();
+    await Preferences.set({ key: DEVICE_KEY, value });
+  }
+  cloudDevice = value;
+  await Cloud.addListener("cloud", () => cloudSync().catch(report("iCloud")));
+  await cloudSync();
+}
+
+function cloudSoon() {
+  if (!cloudDevice || cloudTimer) return;
+  cloudTimer = setTimeout(() => { cloudTimer = 0; cloudSync().catch(report("iCloud")); }, CLOUD_WAIT);
+}
+
+// Kayıt değişti mi diye bakmak için kısa özet.
+function checksum(text) {
+  let hash = 0;
+  for (let i = 0; i < text.length; i++) hash = (hash * 31 + text.charCodeAt(i)) | 0;
+  return text.length + "." + hash;
+}
+
+async function cloudSync(force = false) {
+  if (!cloudDevice || savesLocked) return;
+  const { ready, info: raw } = await Cloud.info();
+  const info = readInfo(raw);
+  cloudState = { ready, info, ask: false };
+  const text = localStorage.getItem(SAVE_KEY);
+  const data = parseSave(text);
+  if (ready && data) {
+    const mine = { dev: cloudDevice, xp: data.xp, sum: checksum(text) };
+    const plan = force ? "write" : cloudPlan(info, mine);
+    if (plan === "write") {
+      const next = { ...mine, at: Date.now(), name: data.name || "" };
+      await Cloud.write({ text, info: JSON.stringify(next) });
+      cloudState.info = next;
+    } else if (plan === "ask") {
+      cloudState.ask = true;
+      offerCloud(data);
+    }
+  }
+  refreshCloudRow();
+}
+
+const describe = (info) =>
+  (info.name || "Kahraman") + ", seviye " + window.lvlInfo(info.xp).l + ", " +
+  new Date(info.at).toLocaleString("tr-TR", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+
+async function takeCloud() {
+  try {
+    const { text } = await Cloud.read();
+    const data = parseSave(text);
+    if (!data) throw new Error("kopya bozuk");
+    // Kopyayı bu telefon devralır, yeniden sorulmasın.
+    await Cloud.write({ text, info: JSON.stringify({ dev: cloudDevice, xp: data.xp, sum: checksum(text), at: Date.now(), name: data.name || "" }) });
+    await importSave(text);
+  } catch (error) {
+    report("iCloud kopyası okunamadı")(error);
+    window.toast("iCloud kopyası okunamadı, bu telefondaki kaydın duruyor");
+  }
+}
+
+function cloudSheet() {
+  const { info } = cloudState;
+  if (!info || !window.sheet) return;
+  const box = window.sheet("☁️", "iCloud'da bir kayıt var", describe(info) + ". Hangisiyle devam edelim? Seçmediğin kaydın yerine diğeri geçer.");
+  const add = (label, primary, action) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = primary ? "btn p big" : "btn big";
+    button.textContent = label;
+    button.addEventListener("click", () => { box.cl(); action(); });
+    box.bx.append(button);
+  };
+  add("☁️ iCloud'daki kaydı yükle", true, takeCloud);
+  add("📱 Bu telefondakiyle devam et", false, () => cloudSync(true).catch(report("iCloud")));
+  add("Sonra karar veririm", false, () => {});
+}
+
+// Kendiliğinden yalnızca bir kez ve yeni başlamış bir oyunda sorar. Diğer durumda Ayarlar'da bekler.
+function offerCloud(data) {
+  if (cloudAsked || data.xp > cloudState.info.xp / 2) return;
+  cloudAsked = true;
+  setTimeout(() => { if (cloudState.ask) cloudSheet(); }, 1200);
+}
+
+function cloudRow() {
+  const cloud = row("☁️", "iCloud yedeği", "");
+  refreshCloudRow = () => {
+    const { ready, info, ask } = cloudState;
+    cloud.small.textContent = !ready ? "Şu an kullanılamıyor. iPhone Ayarlar'da iCloud'un açık olduğundan emin ol."
+      : ask ? "Başka bir kayıt bulundu: " + describe(info) + ". Seçmek için dokun."
+      : info ? "Açık. Son kopya: " + describe(info) + ". Telefon değiştirince kaydın geri gelir."
+      : "Oyun kaydın iCloud hesabına kendiliğinden kopyalanır.";
+  };
+  cloud.button.addEventListener("click", async () => {
+    if (cloudState.ask) return cloudSheet();
+    await cloudSync().catch(report("iCloud"));
+    window.toast(cloudState.ready ? "☁️ Kaydın iCloud'a kopyalandı" : "iCloud şu an kullanılamıyor");
+  });
+  refreshCloudRow();
+  return cloud;
 }
 
 // Açılışta ve uygulamaya dönünce: izin iPhone Ayarlar'dan değişmiş olabilir.
@@ -287,8 +416,11 @@ function backupSection(view) {
   });
   const info = document.createElement("small");
   info.className = "yedek-bilgi";
-  info.textContent = "Uygulamayı silersen kayıt da silinir. Silmeden önce yedek al.";
+  info.textContent = isNative
+    ? "Uygulamayı silmeden ya da telefon değiştirmeden önce dosya yedeği almak en güvenlisidir."
+    : "Uygulamayı silersen kayıt da silinir. Silmeden önce yedek al.";
   view.append(title, save.button, load.button, input, info, resetRow().button);
+  if (isNative) title.after(cloudRow().button);
 }
 
 function extendSettings() {
@@ -319,6 +451,8 @@ async function boot() {
     const steps = registerPlugin("Steps"); // ios/App/App/CapacitorView.swift
     window.readSteps = () => steps.today();
     window.shareText = (text) => Share.share({ text }).catch(report("paylaşım kapandı"));
+    const agenda = registerPlugin("Agenda"); // ios/App/App/CalendarPlugin.swift
+    window.readAgenda = () => agenda.events();
     window.openScores = () => Device.openScores({ scores: window.gcScores() });
     await installNotifications().catch(report("bildirim izni okunamadı"));
   }
@@ -327,13 +461,21 @@ async function boot() {
   document.addEventListener("visibilitychange", () => { if (document.hidden) flushMirror(); });
   if (!isNative) return;
   refreshNotifications();
-  await App.addListener("pause", () => { flushMirror(); planNotifications(); });
+  await App.addListener("pause", () => {
+    flushMirror();
+    planNotifications();
+    cloudSync().catch(report("iCloud"));
+  });
   await App.addListener("resume", () => {
     refreshNotifications();
     syncDevice();
+    lastLive = null;
+    syncLive();
     takeWatchMarks().catch(report("saat"));
   });
   syncDevice();
+  syncLive();
+  installCloud().catch(report("iCloud"));
   await Device.addListener("marks", () => takeWatchMarks().catch(report("saat")));
   await takeWatchMarks().catch(report("saat"));
 }

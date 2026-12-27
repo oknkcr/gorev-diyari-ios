@@ -39,3 +39,21 @@ export function dueNotifications(data, now, reminders = []) {
   for (const { title, body, at } of reminders) add(title, body, at);
   return list;
 }
+
+// Kilit ekranındaki sayaç. Odak süresi işten önce gelir, ikisi de yoksa null.
+export function liveTimer(data, now, jobs = {}) {
+  const { foc, work } = data;
+  const timer = (key, emoji, title, done, start, end) =>
+    end > now ? { key: key + start, emoji, title, done, start, end } : null;
+  if (foc) return timer("odak", "🎯", "Odak süresi", "Ödülün seni bekliyor", foc.t0, foc.t0 + foc.m * 60000);
+  if (!work) return null;
+  const job = jobs[work.j] || { n: "İş", e: "🛠️" };
+  return timer("is", job.e, job.n + " işi", "Malzemelerin hazır", work.t0, work.t0 + work.h * (work.hm || HOUR));
+}
+
+// iCloud kopyasına yazılsın mı? "ask": kopya başka telefonun ya da buradakinden çok daha ileride, oyuncu seçer.
+export function cloudPlan(info, mine) {
+  if (!info) return "write";
+  if (info.dev !== mine.dev || mine.xp < info.xp / 2) return "ask";
+  return info.sum === mine.sum ? "same" : "write";
+}

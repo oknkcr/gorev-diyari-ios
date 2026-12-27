@@ -102,6 +102,13 @@ private extension View {
 }
 
 @main
+struct GorevBundle: WidgetBundle {
+    var body: some Widget {
+        GorevWidget()
+        if #available(iOS 16.2, *) { SayacWidget() }
+    }
+}
+
 struct GorevWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "gun", provider: DayProvider()) { DayWidgetView(entry: $0) }
