@@ -36,6 +36,7 @@ Storage.prototype.setItem = function (key, value) {
     if (savesLocked) return;
     pendingSave = String(value);
     if (!mirrorTimer) mirrorTimer = setTimeout(flushMirror, 1000);
+    planSoon();
   }
   rawSetItem.call(this, key, value);
 };
@@ -59,7 +60,9 @@ function installHaptics() {
   });
 }
 
-/* ---- Bildirimler: iOS arka planda oyunu durdurur, bu yüzden bitiş saatleri önceden planlanır ---- */
+/* ---- Bildirimler: iOS arka planda oyunu hemen durdurur ve o an yapılan planlama yarım kalabilir.
+   Bu yüzden bitiş saatleri oyun açıkken, her kayıttan sonra planlanır. Oyun açıkken gelen bildirim
+   ekranda çıkmaz (capacitor.config.json, presentationOptions), oyun kendi mesajını gösterir. ---- */
 let permission = "default";
 const toWebPermission = (display) =>
   display === "granted" ? "granted" : display === "denied" ? "denied" : "default";
@@ -70,41 +73,62 @@ async function installNotifications() {
   Object.defineProperty(NativeNotification, "permission", { get: () => permission });
   NativeNotification.requestPermission = async () => {
     const { display } = await LocalNotifications.requestPermissions();
-    return (permission = toWebPermission(display));
+    permission = toWebPermission(display);
+    planNotifications();
+    return permission;
   };
   window.Notification = NativeNotification;
+  await readPermission();
+}
+
+async function readPermission() {
   const { display } = await LocalNotifications.checkPermissions();
   permission = toWebPermission(display);
 }
 
-// Hızlı aç-kapa sırasında planlama ve iptal birbirini geçmesin diye sıraya alınır.
+// Planlamalar birbirini geçmesin diye sıraya alınır.
 let notifyQueue = Promise.resolve();
 const queueNotify = (job) => (notifyQueue = notifyQueue.then(job).catch(report("bildirim")));
 
-const scheduleNotifications = () =>
-  queueNotify(async () => {
-    await cancelPending();
+let planTimer = 0;
+let lastPlan = ""; // Son planlanan liste. Değişmediyse iOS'a yeniden gönderilmez.
+function planSoon() {
+  if (!isNative) return;
+  clearTimeout(planTimer);
+  planTimer = setTimeout(planNotifications, 300);
+}
+
+function planNotifications() {
+  clearTimeout(planTimer);
+  return queueNotify(async () => {
     if (permission !== "granted" || !window.data) return;
-    const list = dueNotifications(window.data, Date.now(), window.reminderPlan(Date.now()));
+    const now = Date.now();
+    const list = dueNotifications(window.data, now, window.reminderPlan(now));
+    const plan = JSON.stringify(list);
+    if (plan === lastPlan) return;
+    lastPlan = "";
+    // Aynı id yeniden planlanınca eskisinin yerine geçer, yalnızca artanlar iptal edilir.
     if (list.length)
       await LocalNotifications.schedule({
         notifications: list.map(({ id, title, body, at }) => ({
-          id, title, body, schedule: { at: new Date(at), allowWhileIdle: true },
+          id, title, body, sound: "default", schedule: { at: new Date(at) },
         })),
       });
+    const { notifications } = await LocalNotifications.getPending();
+    const extra = notifications.filter(({ id }) => id > list.length).map(({ id }) => ({ id }));
+    if (extra.length) await LocalNotifications.cancel({ notifications: extra });
+    lastPlan = plan;
   });
-
-async function cancelPending() {
-  const { notifications } = await LocalNotifications.getPending();
-  if (notifications.length)
-    await LocalNotifications.cancel({ notifications: notifications.map(({ id }) => ({ id })) });
 }
 
-const clearNotifications = () =>
+// Açılışta ve uygulamaya dönünce: izin iPhone Ayarlar'dan değişmiş olabilir.
+function refreshNotifications() {
   queueNotify(async () => {
-    await cancelPending();
     await LocalNotifications.removeAllDeliveredNotifications();
+    await readPermission();
   });
+  planNotifications();
+}
 
 /* ---- Ayarlar sayfasına kayıt yedeği bölümü ---- */
 async function exportSave() {
@@ -227,9 +251,9 @@ async function boot() {
   extendSettings();
   document.addEventListener("visibilitychange", () => { if (document.hidden) flushMirror(); });
   if (!isNative) return;
-  clearNotifications();
-  await App.addListener("pause", () => { flushMirror(); scheduleNotifications(); });
-  await App.addListener("resume", clearNotifications);
+  refreshNotifications();
+  await App.addListener("pause", () => { flushMirror(); planNotifications(); });
+  await App.addListener("resume", refreshNotifications);
 }
 
 boot().catch(report("açılış")).finally(() => { if (isNative) SplashScreen.hide(); });

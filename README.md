@@ -35,8 +35,9 @@
 - [ ] Klavye açılınca görev adı alanı görünür kalıyor
 - [ ] Uygulama tamamen kapatılıp açılınca kayıt duruyor
 - [ ] Yedek al Dosyalar'a kaydediyor, Yedekten yükle o dosyayı açıyor
-- [ ] İş sürerken uygulama arka plana atılınca, iş bitiminde bildirim geliyor
-- [ ] Titreşimler rahatsız etmiyor
+- [ ] İş sürerken uygulama arka plana atılınca ya da tamamen kapatılınca, iş bitiminde sesli bildirim geliyor
+- [ ] Enerji 10'a dolunca bildirim geliyor
+- [ ] Düğmeye basınca titreşim hissediliyor, listeyi kaydırırken titremiyor
 - [ ] Uçak modunda çalışıyor
 - [ ] Görev yapılmayan günde akşam hatırlatması seçilen saatte geliyor
 - [ ] Ses ve müzik duyuluyor, sessiz modda susuyor, başka uygulamanın müziğini kesmiyor, uygulamaya dönünce sürüyor
