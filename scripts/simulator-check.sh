@@ -13,17 +13,26 @@ UDID=$(xcrun simctl list devices available -j | python3 -c '
 import json, re, sys
 phones = [d for v in json.load(sys.stdin)["devices"].values() for d in v if re.fullmatch(r"iPhone \d+( Pro)?", d["name"])]
 print(max(phones, key=lambda d: d["name"])["udid"])')
-xcrun simctl bootstatus "$UDID" -b >/dev/null
+# Yoğun saatlerde bulut makinesi çok yavaştır ve simctl hiç yanıt vermeyebilir. Bu yüzden her komutun süresi sınırlıdır.
+sim() { perl -e 'alarm shift; exec @ARGV' "$@"; } # $1: saniye, kalanı komut
+sim 600 xcrun simctl bootstatus "$UDID" -b >/dev/null
 xcrun simctl install "$UDID" "$APP"
 
 # Uygulamanın ayarları kendi klasöründedir, bu yüzden dosya yoluyla okunur.
 prefs() { echo "$(xcrun simctl get_app_container "$UDID" "$ID" data)/Library/Preferences/$ID"; }
 read_save() { xcrun simctl spawn "$UDID" defaults read "$(prefs)" "$KEY"; }
 start() { # $1: kayıtta beklenen metin, $2: görüntü adı
-  xcrun simctl launch --stdout="$LOG" --stderr="$LOG" "$UDID" "$ID"
+  local deneme
+  for deneme in 1 2 3; do
+    sim 150 xcrun simctl launch --terminate-running-process --stdout="$LOG" --stderr="$LOG" "$UDID" "$ID" && break
+    [ "$deneme" != 3 ] || { echo "Simülatör uygulamayı başlatmadı"; exit 1; }
+    echo "Simülatör yanıt vermedi, yeniden başlatılıyor"
+    sim 120 xcrun simctl shutdown "$UDID" || true
+    sim 600 xcrun simctl bootstatus "$UDID" -b >/dev/null
+  done
   local found=
   # Bulut simülatörü ilk açılışta çok yavaş olabilir, bu yüzden sabit süre yerine kayıt beklenir.
-  for i in $(seq 40); do
+  for i in $(seq 100); do
     sleep 3
     if read_save 2>/dev/null | grep -F "$1" >/dev/null; then found=$i; break; fi
   done
