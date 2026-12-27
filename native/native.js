@@ -320,7 +320,11 @@ async function boot() {
     window.readSteps = () => steps.today();
     window.shareText = (text) => Share.share({ text }).catch(report("paylaşım kapandı"));
     window.openScores = () => Device.openScores({ scores: window.gcScores() });
-    await installNotifications().catch(report("bildirim izni okunamadı"));
+    // iOS bildirim servisi yanıt vermezse oyun yine açılır. Geç gelen yanıt da izni günceller.
+    await Promise.race([
+      installNotifications().catch(report("bildirim izni okunamadı")),
+      new Promise((resolve) => setTimeout(resolve, 2000)),
+    ]);
   }
   await loadGame();
   extendSettings();
