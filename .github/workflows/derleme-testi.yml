@@ -8,7 +8,7 @@ on:
     branches: [main]
     paths: [ios/**, native/**, oyun/**, scripts/**, package-lock.json, capacitor.config.json, .github/workflows/derleme-testi.yml]
 concurrency:
-  group: derleme-testi
+  group: derleme-testi-${{ github.ref }}
   cancel-in-progress: true
 permissions:
   contents: write # Ekran görüntüleri "ekran" dalına yazılır.
