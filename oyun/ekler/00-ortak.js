@@ -7,3 +7,8 @@ function ekBar(p,c){var d=el("div","ekbar"),i=el("i");i.style.width=clamp(p*100,
 function ekKeep(f){var v=$("view"),y=v.scrollTop;f();drawView();v.scrollTop=y}
 function qById(id){return data.quests.filter(function(q){return q.id===id})[0]}
 function pushRw(t,L,rar){popQ.push(function(){rwShow(t,L,function(){if(document.body.classList.contains("open"))drawView()},rar)})}
+/* Her ekran çizildikten sonra haber verir: ekOn("drawn", function(sekme, v){...}) */
+drawView=(function(f){return function(){f();ekRun("drawn",tab,$("view"))}})(drawView);
+/* Yeni başarımlar buildAch bittikten sonra eklenir: ekAch(id, bölüm, simge, ad, açıklama, sayaç, hedef, altın) */
+var ekA=[];function ekAch(id,cat,e,n,d,get,goal,g){ekA.push([id,cat,e,n,d,get,goal,g])}
+buildAch=(function(f){return function(){f();ekA.forEach(function(q){var a={id:q[0],cat:q[1],e:q[2],n:q[3],d:q[4],get:q[5],goal:q[6],k:ACH.length,rw:{g:q[7],x:Math.round(q[7]*.5)}};ACH.push(a);ACHI[a.id]=a})}})(buildAch);
