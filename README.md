@@ -7,6 +7,8 @@
 | Yer | İçerik |
 |---|---|
 | `oyun/index.html` | Oyun. Yayındaki 1798144690-4bac sürümünden türedi, üzerine hata düzeltmeleri yapıldı |
+| `oyun/ekler/` | Sonradan eklenen bölümler. `scripts/build.js` ada göre sırayla oyunun içine koyar. Oyuna `EK` listesinden bağlanırlar (`00-ortak.js`) |
+| `oyun/dil/en.json` | İngilizce sözlük: Türkçe metin → İngilizcesi |
 | `native/` | iOS köprüsü: kayıt kopyası, yedek alma ve yükleme, titreşim, bildirim, çentik payı |
 | `ios/` | Xcode projesi |
 | `ios/App/Widget` | Ana ekran ve kilit ekranı bileşeni |
@@ -20,6 +22,12 @@
 1. Değişiklikleri `oyun/index.html` içinde yap. Web sürümünü olduğu gibi üzerine yazma: buradaki düzeltmeler web sürümünde yok, silinirler.
    Savaş formülünü (`heroAct`, `petAct`, `monAct`) değiştirirsen kazanma şansını hesaplayan `simFight` işlevini de değiştir.
 2. `npm ci`, `npm test`, `npm run sync` çalıştır (Node 24 gerekir). Oyunun yapısı köprüyü bozacak kadar değiştiyse `sync` hata verip durur.
+
+## İki dil
+
+Oyun Türkçe yazılır. Derlemede `scripts/dil.js` metinleri sözlükten çevirip `game.en.js` ve `native.en.js` üretir. Hangisinin açılacağını `native/start.js` seçer: kayıttaki `data.dil`, kayıt yoksa telefonun dili. Oyuncu Bilgi › Ayarlar'dan değiştirir.
+
+Yeni bir Türkçe metin yazınca İngilizcesini `oyun/dil/en.json` dosyasına ekle, unutulursa `npm test` söyler. `"Bugün "+n+" görev"` gibi birleştirmelerin anahtarı `Bugün {0} görev` olur. Bileşen ve saat yazıları Swift içinde `say("Türkçe", "İngilizce")` ile yazılır.
 
 ## Yayına kadar kalan adımlar
 
@@ -36,7 +44,16 @@
 
 Kod hazır, tablolar App Store Connect'te elle açılır: uygulamanın sayfasında Game Center bölümüne girip üç klasik sıralama tablosu (Classic Leaderboard) ekle. Puan biçimi tam sayı, sıralama yüksekten düşüğe, puan türü en iyi puan. Kimlikler: `gorevdiyari.gorev`, `gorevdiyari.seri`, `gorevdiyari.kat`. Tablolar açılana kadar oyundaki düğme "henüz açılmadı" der.
 
+## iCloud yedeği
+
+Kayıt iCloud anahtar-değer deposuna kopyalanır. Bunun için [Identifiers](https://developer.apple.com/account/resources/identifiers/list) sayfasında uygulama kimliğinin iCloud yetkisi açık olmalı.
+
 ## Gerçek iPhone'da denenecekler
+
+- [ ] Odak ya da iş başlayınca kilit ekranında ve Dynamic Island'da sayaç çıkıyor, bitince kapanıyor
+- [ ] Ayarlar'da iCloud yedeği "Açık" görünüyor, oyun silinip yeniden kurulunca kayıt geri gelebiliyor
+- [ ] Takvimdeki etkinlikler göreve dönüşüyor
+- [ ] Dil İngilizce yapılınca oyun, bildirimler, bileşen ve saat İngilizce oluyor
 
 - [ ] Ana ekran bileşeni ekleniyor, görev bitince sayısı değişiyor
 - [ ] Saatte tamamlanan görev, iPhone'da oyun açılınca ödül veriyor
@@ -55,5 +72,5 @@ Kod hazır, tablolar App Store Connect'te elle açılır: uygulamanın sayfasın
 ## Bilinen sınırlar
 
 - Yalnızca iPhone ve dikey ekran, iOS 16 ve üstü.
-- Uygulama silinirse kayıt da silinir. Yedek elle alınır, cihazlar arası eşitleme yoktur.
+- Uygulama silinirse kayıt da silinir. iCloud kopyası ya da elle alınan yedek varsa geri yüklenir. İki cihazda aynı anda oynanmaz, seçilen kayıt diğerinin yerine geçer.
 - Web sürümündeki ilerleme kendiliğinden gelmez, çünkü web oyununda yedek alma yok.
