@@ -47,6 +47,24 @@ jobs:
             -archivePath build/App.xcarchive \
             CURRENT_PROJECT_VERSION=${{ github.run_number }} CODE_SIGNING_ALLOWED=NO
           plutil -p build/App.xcarchive/Products/Applications/App.app/Info.plist | grep -E 'CFBundleIdentifier|CFBundleVersion|CFBundleShortVersion'
+      # İmzasız arşivde yetkiler (entitlements) yer almaz. Dışa aktarım onları buradaki geçici imzadan okur.
+      - name: Yetkileri arşive yaz
+        if: inputs.yukle
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          set -euo pipefail
+          app=build/App.xcarchive/Products/Applications/App.app
+          yetki() { # $1: .entitlements dosyası, $2: imzalanacak paket
+            sed "s/\$(AppIdentifierPrefix)/$APPLE_TEAM_ID./" "ios/App/$1" > "$RUNNER_TEMP/yetki.plist"
+            codesign --force --sign - --entitlements "$RUNNER_TEMP/yetki.plist" "$2"
+          }
+          for parca in "$app"/Frameworks/* "$app"/Watch/*.app; do
+            if [ -e "$parca" ]; then codesign --force --sign - "$parca"; fi
+          done
+          yetki Widget/Widget.entitlements "$app/PlugIns/GorevWidget.appex"
+          yetki App/App.entitlements "$app"
+          ls "$app/Watch" "$app/PlugIns"
       - name: İmzala ve yükle
         if: inputs.yukle
         env:

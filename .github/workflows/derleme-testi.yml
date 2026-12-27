@@ -28,9 +28,15 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild build -project ios/App/App.xcodeproj -scheme App \
-            -configuration Debug -sdk iphonesimulator \
+            -configuration Debug \
             -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath build CODE_SIGNING_ALLOWED=NO
+      - name: Bileşenin ve saat listesinin resmini çiz
+        run: |
+          mkdir -p ekran build
+          swiftc -parse-as-library -o build/resim scripts/gorunum-resmi.swift \
+            ios/App/Shared/DayState.swift ios/App/Widget/WidgetViews.swift ios/App/Watch/WatchViews.swift
+          build/resim ekran/3-bilesen-ve-saat.png
       - name: iPhone simülatöründe aç
         run: scripts/simulator-check.sh
       - name: Ekran görüntülerini "ekran" dalına koy

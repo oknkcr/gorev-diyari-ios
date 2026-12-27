@@ -95,7 +95,7 @@ let lastPlan = ""; // Son planlanan liste. Değişmediyse iOS'a yeniden gönderi
 function planSoon() {
   if (!isNative) return;
   clearTimeout(planTimer);
-  planTimer = setTimeout(planNotifications, 300);
+  planTimer = setTimeout(() => { planNotifications(); syncDevice(); }, 300);
 }
 
 function planNotifications() {
@@ -119,6 +119,29 @@ function planNotifications() {
     if (extra.length) await LocalNotifications.cancel({ notifications: extra });
     lastPlan = plan;
   });
+}
+
+/* ---- Ana ekran bileşeni, Apple Watch ve Game Center: ios/App/App/DevicePlugin.swift ---- */
+const Device = registerPlugin("Device");
+let lastState = "";
+let lastScores = "";
+function syncDevice() {
+  if (!window.data || !window.deviceState) return;
+  const json = JSON.stringify(window.deviceState());
+  if (json !== lastState) {
+    lastState = json;
+    Device.sync({ json }).catch(report("bileşen"));
+  }
+  if (!window.data.gc) return; // Oyuncu sıralamayı hiç açmadı.
+  const scores = window.gcScores();
+  if (JSON.stringify(scores) === lastScores) return;
+  lastScores = JSON.stringify(scores);
+  Device.submitScores({ scores }).catch(report("sıralama"));
+}
+
+async function takeWatchMarks() {
+  const { marks } = await Device.takeMarks();
+  if (marks.length) window.watchMarks(marks);
 }
 
 // Açılışta ve uygulamaya dönünce: izin iPhone Ayarlar'dan değişmiş olabilir.
@@ -261,6 +284,7 @@ async function boot() {
     window.shareImage = shareImage;
     const steps = registerPlugin("Steps"); // ios/App/App/CapacitorView.swift
     window.readSteps = () => steps.today();
+    window.openScores = () => Device.openScores({ scores: window.gcScores() });
     await installNotifications().catch(report("bildirim izni okunamadı"));
   }
   await loadGame();
@@ -269,7 +293,14 @@ async function boot() {
   if (!isNative) return;
   refreshNotifications();
   await App.addListener("pause", () => { flushMirror(); planNotifications(); });
-  await App.addListener("resume", refreshNotifications);
+  await App.addListener("resume", () => {
+    refreshNotifications();
+    syncDevice();
+    takeWatchMarks().catch(report("saat"));
+  });
+  syncDevice();
+  await Device.addListener("marks", () => takeWatchMarks().catch(report("saat")));
+  await takeWatchMarks().catch(report("saat"));
 }
 
 boot().catch(report("açılış")).finally(() => { if (isNative) SplashScreen.hide(); });
