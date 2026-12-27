@@ -4,7 +4,7 @@ function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
 function seedR(key){var h=2166136261,i;for(i=0;i<key.length;i++){h^=key.charCodeAt(i);h=Math.imul(h,16777619)}return function(){h+=0x6D2B79F5;var t=Math.imul(h^h>>>15,h|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
 function ekBtn(cl,t,a,v,off){var b=el("button","btn"+(cl?" "+cl:""),t);b.type="button";if(a)b.dataset.a=a;if(v!==undefined)b.dataset.v=v;b.disabled=!!off;return b}
 function ekBar(p,c){var d=el("div","ekbar"),i=el("i");i.style.width=clamp(p*100,0,100).toFixed(1)+"%";if(c)i.style.background=c;d.appendChild(i);return d}
-function ekKeep(f){var v=$("view"),y=v.scrollTop;f();drawView();v.scrollTop=y}
+function ekKeep(f){var v=$("view"),y=v.scrollTop;if(f)f();drawView();v.scrollTop=y}
 function qById(id){return data.quests.filter(function(q){return q.id===id})[0]}
 function pushRw(t,L,rar){popQ.push(function(){rwShow(t,L,function(){if(document.body.classList.contains("open"))drawView()},rar)})}
 /* Her ekran çizildikten sonra haber verir: ekOn("drawn", function(sekme, v){...}) */
