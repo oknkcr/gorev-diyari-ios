@@ -208,6 +208,22 @@ async function importSave(text) {
   }
 }
 
+// Kaydı hem localStorage'dan hem iOS deposundan siler, yoksa açılışta eski kayıt geri gelir.
+async function resetGame() {
+  savesLocked = true;
+  clearTimeout(mirrorTimer);
+  pendingSave = null;
+  try {
+    await Preferences.remove({ key: SAVE_KEY });
+    localStorage.removeItem(SAVE_KEY);
+    location.reload();
+  } catch (error) {
+    savesLocked = false;
+    report("oyun sıfırlanamadı")(error);
+    window.toast("Oyun sıfırlanamadı, kaydın duruyor");
+  }
+}
+
 function row(icon, title, note) {
   const button = document.createElement("button");
   button.type = "button";
@@ -222,6 +238,24 @@ function row(icon, title, note) {
   box.append(heading, small);
   button.append(badge, box);
   return { button, heading, small };
+}
+
+function resetRow() {
+  const title = "Oyunu sıfırla";
+  const note = "Her şeyi siler ve oyunu ilk açılıştaki gibi baştan başlatır.";
+  const reset = row("🗑️", title, note);
+  let armed = 0;
+  reset.button.addEventListener("click", () => {
+    if (armed) return resetGame();
+    reset.heading.textContent = "Onayla: her şeyi sil";
+    reset.small.textContent = "Geri alınamaz. Kaydını saklamak istersen önce yukarıdan yedek al. Silmek için tekrar dokun.";
+    armed = setTimeout(() => {
+      armed = 0;
+      reset.heading.textContent = title;
+      reset.small.textContent = note;
+    }, 6000);
+  });
+  return reset;
 }
 
 function backupSection(view) {
@@ -254,7 +288,7 @@ function backupSection(view) {
   const info = document.createElement("small");
   info.className = "yedek-bilgi";
   info.textContent = "Uygulamayı silersen kayıt da silinir. Silmeden önce yedek al.";
-  view.append(title, save.button, load.button, input, info);
+  view.append(title, save.button, load.button, input, info, resetRow().button);
 }
 
 function extendSettings() {
