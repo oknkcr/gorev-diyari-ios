@@ -1,7 +1,7 @@
 // Cihaz gerektirmeyen saf mantık. test/logic.test.js ile sınanır.
 const HOUR = 3600000;
 const ENERGY_MAX = 10; // Oyundaki enTimer ile aynı.
-const ENERGY_STEP = HOUR / 2;
+const ENERGY_STEP = HOUR / 2; // Binek ya da yoldaş hızlandırıyorsa oyun data.enS yazar.
 
 export function parseSave(text) {
   if (!text) return null;
@@ -35,7 +35,7 @@ export function dueNotifications(data, now, reminders = []) {
   for (const egg of data.eggs || [])
     if (!egg.nt) add("🐣 Yumurtan çatlamaya hazır", "Yeni yoldaşın seni bekliyor.", egg.end);
   if (data.en < ENERGY_MAX && data.enT)
-    add("🔋 Enerjin doldu", "Zindana girmeye hazırsın.", data.enT + (ENERGY_MAX - data.en) * ENERGY_STEP);
+    add("🔋 Enerjin doldu", "Zindana girmeye hazırsın.", data.enT + (ENERGY_MAX - data.en) * (data.enS || ENERGY_STEP));
   for (const { title, body, at } of reminders) add(title, body, at);
   return list;
 }
