@@ -15,7 +15,8 @@ struct GorevWatchApp: App {
                         quests: store.quests(at: timeline.date),
                         waitUntil: next > timeline.date ? next : nil,
                         working: store.state?.work ?? false,
-                        hasState: store.state != nil
+                        hasState: store.state != nil,
+                        english: store.state?.l == "en"
                     ) { quest in
                         store.complete(quest)
                         WKInterfaceDevice.current().play(.success)

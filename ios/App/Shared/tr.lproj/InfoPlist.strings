@@ -1,0 +1,5 @@
+/* Telefonun dili Türkçeyse uygulamanın adı ve izin soruları */
+CFBundleDisplayName = "Görev Diyarı";
+NSCalendarsFullAccessUsageDescription = "Seçtiğin takvim etkinliklerini göreve çevirmek için.";
+NSCalendarsUsageDescription = "Seçtiğin takvim etkinliklerini göreve çevirmek için.";
+NSMotionUsageDescription = "Bugün attığın adımları sayıp oyunda ödüle çevirmek için.";

@@ -15,4 +15,7 @@ struct SayacAttributes: ActivityAttributes {
     var title: String
     /// Süre dolunca yazılan cümle.
     var done: String
+    /// Sayacın altında yazan oyun adı ve kısa "bitti" yazısı, oyunun dilinde.
+    var game: String
+    var over: String
 }

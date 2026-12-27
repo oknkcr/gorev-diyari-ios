@@ -7,9 +7,11 @@ import { LocalNotifications } from "@capacitor/local-notifications";
 import { Preferences } from "@capacitor/preferences";
 import { Share } from "@capacitor/share";
 import { SplashScreen } from "@capacitor/splash-screen";
-import { cloudPlan, dueNotifications, hapticPlan, liveTimer, parseSave } from "./logic.js";
+import { cloudPlan, dueNotifications, gameLanguage, hapticPlan, liveTimer, parseSave } from "./logic.js";
 
 const SAVE_KEY = "gorev-diyari-v1"; // Oyundaki KEY ile aynı olmalı.
+// scripts/build.js bu dosyayı iki kez paketler: Türkçe ve sözlükten çevrilmiş İngilizce.
+const DIL = "tr";
 const isNative = Capacitor.isNativePlatform();
 const report = (where) => (error) => console.error("[native] " + where, error);
 
@@ -150,10 +152,10 @@ let lastLive = null;
 function syncLive() {
   if (!window.data) return;
   const timer = liveTimer(window.data, Date.now(), window.JOBS);
-  const key = timer ? timer.key + "-" + timer.end : "";
+  const key = timer ? timer.key + "-" + timer.end + DIL : "";
   if (key === lastLive) return;
   lastLive = key;
-  (timer ? Live.show(timer) : Live.hide()).catch(report("sayaç"));
+  (timer ? Live.show({ ...timer, game: "Görev Diyarı", over: "Bitti" }) : Live.hide()).catch(report("sayaç"));
 }
 
 /* ---- iCloud kopyası: ios/App/App/CloudPlugin.swift. Kopya başka bir telefonunsa oyuncuya sorulmadan üstüne yazılmaz ---- */
@@ -436,7 +438,7 @@ function extendSettings() {
 function loadGame() {
   return new Promise((resolve, reject) => {
     const script = document.createElement("script");
-    script.src = "game.js";
+    script.src = DIL === "en" ? "game.en.js" : "game.js";
     script.onload = resolve;
     script.onerror = reject;
     document.body.appendChild(script);
@@ -445,6 +447,8 @@ function loadGame() {
 
 async function boot() {
   await restoreSave().catch(report("kayıt geri yüklenemedi"));
+  // iOS deposundan geri gelen kayıt başka dildeyse sayfa o dilin paketiyle yeniden açılır.
+  if (gameLanguage(localStorage.getItem(SAVE_KEY), navigator.language) !== DIL) return location.reload();
   if (isNative) {
     installHaptics();
     window.shareImage = shareImage;
