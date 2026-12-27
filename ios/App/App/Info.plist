@@ -24,8 +24,14 @@
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Seçtiğin takvim etkinliklerini göreve çevirmek için.</string>
+	<key>NSCalendarsUsageDescription</key>
+	<string>Seçtiğin takvim etkinliklerini göreve çevirmek için.</string>
 	<key>NSMotionUsageDescription</key>
 	<string>Bugün attığın adımları sayıp oyunda ödüle çevirmek için.</string>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

@@ -33,6 +33,12 @@
 		DA3381937B2B29A712A7E232 /* DayState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 304832033D0F79BC0DBE56D8 /* DayState.swift */; };
 		E44926C88DFD291F78D71D47 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 14F5DDB13525D4979C5B77CA /* PrivacyInfo.xcprivacy */; };
 		EBA8F487AA82C3CA381F4E53 /* GorevWatch.app in Embed Watch */ = {isa = PBXBuildFile; fileRef = 78FD0E0A59C832E1EE3E2230 /* GorevWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		4333EA972F587767668493C7 /* Sayac.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C51F4411F543D8762ED7035 /* Sayac.swift */; };
+		7DC8AB9555EC672C80E0F6FA /* Sayac.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C51F4411F543D8762ED7035 /* Sayac.swift */; };
+		377D74496CC05C44928EAFFE /* SayacView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B108A92B9B63FD9DB2FDDFDC /* SayacView.swift */; };
+		E1530CBB157693FBA4748306 /* LivePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F8B2DCF781F368AC8912A7B /* LivePlugin.swift */; };
+		3A2A069C77499F0938FB4A70 /* CloudPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8AEF266C40B98B70694B8D6 /* CloudPlugin.swift */; };
+		42714B426348B412CC4DCFF6 /* CalendarPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFF059F17E56125ABCBA4A00 /* CalendarPlugin.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -105,6 +111,11 @@
 		ECF795E6F1C494D9276ED7D3 /* Widget.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = Widget.entitlements; sourceTree = "<group>"; };
 		F5DA8944E16BA99699CE2476 /* GorevWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = GorevWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		FBDDC5EE4A33511523774D60 /* App.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
+		2C51F4411F543D8762ED7035 /* Sayac.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Sayac.swift; sourceTree = "<group>"; };
+		B108A92B9B63FD9DB2FDDFDC /* SayacView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SayacView.swift; sourceTree = "<group>"; };
+		4F8B2DCF781F368AC8912A7B /* LivePlugin.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LivePlugin.swift; sourceTree = "<group>"; };
+		D8AEF266C40B98B70694B8D6 /* CloudPlugin.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CloudPlugin.swift; sourceTree = "<group>"; };
+		FFF059F17E56125ABCBA4A00 /* CalendarPlugin.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CalendarPlugin.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -138,6 +149,7 @@
 			children = (
 				304832033D0F79BC0DBE56D8 /* DayState.swift */,
 				A748E8DDF0183E66010F56EB /* SharedStore.swift */,
+				2C51F4411F543D8762ED7035 /* Sayac.swift */,
 			);
 			name = Shared;
 			path = Shared;
@@ -179,6 +191,9 @@
 				2FAD9762203C412B000D30F8 /* config.xml */,
 				50B271D01FEDC1A000F3C39B /* public */,
 				8BAF0FED12EDFD02000FB89E /* DevicePlugin.swift */,
+				FFF059F17E56125ABCBA4A00 /* CalendarPlugin.swift */,
+				D8AEF266C40B98B70694B8D6 /* CloudPlugin.swift */,
+				4F8B2DCF781F368AC8912A7B /* LivePlugin.swift */,
 				FBDDC5EE4A33511523774D60 /* App.entitlements */,
 			);
 			path = App;
@@ -189,6 +204,7 @@
 			children = (
 				D81EB74AEB0EAF09E9660507 /* GorevWidget.swift */,
 				27FE7930281F097DDE00E311 /* WidgetViews.swift */,
+				B108A92B9B63FD9DB2FDDFDC /* SayacView.swift */,
 				43FB53ABCC8B362544B84CCB /* Info.plist */,
 				ECF795E6F1C494D9276ED7D3 /* Widget.entitlements */,
 			);
@@ -357,6 +373,10 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				42714B426348B412CC4DCFF6 /* CalendarPlugin.swift in Sources */,
+				3A2A069C77499F0938FB4A70 /* CloudPlugin.swift in Sources */,
+				E1530CBB157693FBA4748306 /* LivePlugin.swift in Sources */,
+				4333EA972F587767668493C7 /* Sayac.swift in Sources */,
 				9575E845302683A8004C1ED7 /* App.swift in Sources */,
 				504EC3081FED79650016851F /* AppDelegate.swift in Sources */,
 				9575E847302683C1004C1ED7 /* CapacitorView.swift in Sources */,
@@ -371,6 +391,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				377D74496CC05C44928EAFFE /* SayacView.swift in Sources */,
+				7DC8AB9555EC672C80E0F6FA /* Sayac.swift in Sources */,
 				DA3381937B2B29A712A7E232 /* DayState.swift in Sources */,
 				2E5B8F7638A0E1156D19A33A /* SharedStore.swift in Sources */,
 				6D1C5F578470E3AF21DF8927 /* GorevWidget.swift in Sources */,
