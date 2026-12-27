@@ -19,6 +19,7 @@
   },
   "devDependencies": {
     "@capacitor/cli": "^9.2.1",
+    "acorn": "^8.19.2",
     "esbuild": "^0.28.2"
   },
   "scripts": {

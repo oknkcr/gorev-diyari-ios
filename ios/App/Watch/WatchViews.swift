@@ -7,21 +7,26 @@ struct WatchList: View {
     var waitUntil: Date?
     var working: Bool
     var hasState: Bool
+    var english = false
     var complete: (DayState.Quest) -> Void
+
+    /// Oyundan henüz bilgi gelmediyse saatin dili geçerlidir.
+    private var startsInTurkish: Bool { Locale.preferredLanguages.first?.hasPrefix("tr") ?? true }
+    private func say(_ turkish: String, _ other: String) -> String { english ? other : turkish }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             if !hasState {
-                Text("Görevlerin gelsin diye iPhone'da Görev Diyarı'nı bir kez aç.").font(.footnote)
+                Text(startsInTurkish ? "Görevlerin gelsin diye iPhone'da Görev Diyarı'nı bir kez aç." : "Open Realm of Duty once on your iPhone to get your quests.").font(.footnote)
             } else {
-                Text("🔥 \(streak) gün · \(quests.filter(\.d).count)/\(quests.count)")
+                Text("🔥 \(streak) \(say("gün", "days")) · \(quests.filter(\.d).count)/\(quests.count)")
                     .font(.system(.headline, design: .rounded)).foregroundStyle(.yellow)
                 if working {
-                    Text("Kahramanın çalışıyor. İşi bitince görev tamamlayabilirsin.").font(.footnote)
+                    Text(say("Kahramanın çalışıyor. İşi bitince görev tamamlayabilirsin.", "Your hero is working. You can complete quests when the job ends.")).font(.footnote)
                 } else if let waitUntil {
-                    Text("Sıradaki görev için \(Text(timerInterval: Date()...max(Date(), waitUntil), countsDown: true))").font(.footnote)
+                    Text("\(say("Sıradaki görev için", "Next quest in")) \(Text(timerInterval: Date()...max(Date(), waitUntil), countsDown: true))").font(.footnote)
                 }
-                if quests.isEmpty { Text("Bugün için görev yok.").font(.footnote) }
+                if quests.isEmpty { Text(say("Bugün için görev yok.", "No quests for today.")).font(.footnote) }
                 ForEach(quests) { quest in
                     Button { complete(quest) } label: {
                         HStack {
@@ -33,7 +38,7 @@ struct WatchList: View {
                     }
                     .disabled(quest.d || working || waitUntil != nil)
                 }
-                Text("Ödülünü almak için bugün iPhone'da oyunu aç.").font(.caption2).foregroundStyle(.secondary)
+                Text(say("Ödülünü almak için bugün iPhone'da oyunu aç.", "Open the game on your iPhone today to get your reward.")).font(.caption2).foregroundStyle(.secondary)
             }
         }
     }

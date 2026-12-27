@@ -8,12 +8,14 @@ struct DaySummary {
     /// Yeni görev işaretlenebilecek an. Şimdi işaretlenebiliyorsa boş.
     var waitUntil: Date?
     var working: Bool
+    var english: Bool
 
     init(state: DayState?, date: Date) {
         streak = state?.streak ?? 0
         level = state?.level ?? 1
         quests = state?.quests(on: date) ?? []
         working = state?.work ?? false
+        english = state?.l == "en"
         let next = Date(timeIntervalSince1970: (state?.next ?? 0) / 1000)
         waitUntil = next > date ? next : nil
     }
@@ -22,9 +24,12 @@ struct DaySummary {
     var open: [DayState.Quest] { quests.filter { !$0.d } }
     var progress: Double { quests.isEmpty ? 0 : Double(done) / Double(quests.count) }
     var title: String {
-        if quests.isEmpty { return "Bir görev ekle" }
-        return open.isEmpty ? "Bugün tamam!" : "\(open.count) görev kaldı"
+        if quests.isEmpty { return say("Bir görev ekle", "Add a quest") }
+        if open.isEmpty { return say("Bugün tamam!", "All done today!") }
+        return say("\(open.count) görev kaldı", open.count == 1 ? "1 quest left" : "\(open.count) quests left")
     }
+    var levelText: String { say("Seviye \(level)", "Level \(level)") }
+    func say(_ turkish: String, _ other: String) -> String { english ? other : turkish }
 }
 
 enum WidgetColors {
@@ -64,7 +69,7 @@ struct SmallWidgetView: View {
             }
             Spacer(minLength: 0)
             Text(summary.title).font(.system(.subheadline, design: .rounded).bold())
-            Text(summary.open.first.map { "\($0.e) \($0.n)" } ?? "Seviye \(summary.level)")
+            Text(summary.open.first.map { "\($0.e) \($0.n)" } ?? summary.levelText)
                 .font(.caption).opacity(0.8).lineLimit(1)
         }
         .foregroundStyle(.white)
@@ -91,7 +96,7 @@ struct MediumWidgetView: View {
         HStack(spacing: 16) {
             VStack(spacing: 8) {
                 ProgressRing(summary: summary, width: 9).frame(width: 70, height: 70)
-                Text("🔥 \(summary.streak) gün").font(.system(.caption, design: .rounded).bold())
+                Text(summary.say("🔥 \(summary.streak) gün", "🔥 \(summary.streak) days")).font(.system(.caption, design: .rounded).bold())
             }
             VStack(alignment: .leading, spacing: 6) {
                 Text(summary.title).font(.system(.headline, design: .rounded)).foregroundStyle(WidgetColors.gold)
@@ -99,13 +104,13 @@ struct MediumWidgetView: View {
                     row(quest)
                 }
                 if button != nil, !summary.open.isEmpty, summary.working {
-                    Text("Kahramanın çalışıyor").font(.caption).opacity(0.7)
+                    Text(summary.say("Kahramanın çalışıyor", "Your hero is working")).font(.caption).opacity(0.7)
                 } else if button != nil, !summary.open.isEmpty, let time = summary.waitUntil {
-                    Text("⏳ Sıradaki görev \(time, style: .time)").font(.caption).opacity(0.7)
+                    (Text(summary.say("⏳ Sıradaki görev ", "⏳ Next quest at ")) + Text(time, style: .time)).font(.caption).opacity(0.7)
                 } else if summary.open.count > 3 {
-                    Text("ve \(summary.open.count - 3) görev daha").font(.caption).opacity(0.7)
+                    Text(summary.say("ve \(summary.open.count - 3) görev daha", "and \(summary.open.count - 3) more")).font(.caption).opacity(0.7)
                 }
-                if summary.open.isEmpty { Text("Seviye \(summary.level)").font(.subheadline).opacity(0.8) }
+                if summary.open.isEmpty { Text(summary.levelText).font(.subheadline).opacity(0.8) }
             }
             Spacer(minLength: 0)
         }

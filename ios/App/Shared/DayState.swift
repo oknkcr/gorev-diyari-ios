@@ -25,6 +25,8 @@ struct DayState: Codable, Equatable {
         var w: [Int]?
     }
 
+    /// Oyunun dili: "tr" ya da "en". Eski özetlerde yoktur.
+    var l: String?
     var day: String
     var name: String
     var level: Int
@@ -36,6 +38,9 @@ struct DayState: Codable, Equatable {
     /// Oyunun işlediği son saat işareti (milisaniye).
     var ack: Double
     var quests: [Quest]
+
+    /// Bileşenin ve saatin yazıları oyunun diline uyar.
+    func say(_ turkish: String, _ english: String) -> String { l == "en" ? english : turkish }
 
     /// Dışarıda işaretlenen görevler bitmiş sayılır, sıradaki görevin bekleme süresi uzar.
     func applying(_ marks: [Mark], on date: Date) -> DayState {

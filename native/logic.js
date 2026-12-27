@@ -13,6 +13,13 @@ export function parseSave(text) {
   return data;
 }
 
+// Kayıttaki dil. Kayıt varsa ama dili yazmıyorsa Türkçe, kayıt yoksa telefonun dili.
+export function gameLanguage(text, device) {
+  const data = parseSave(text);
+  if (data) return data.dil === "en" ? "en" : "tr";
+  return /^tr\b/i.test(device || "tr") ? "tr" : "en";
+}
+
 // navigator.vibrate deseni [titre, bekle, titre, ...] -> zamanlanmış dokunuşlar
 export function hapticPlan(pattern) {
   const list = Array.isArray(pattern) ? pattern : [pattern];

@@ -64,7 +64,7 @@ struct DayWidgetView: View {
         let summary = DaySummary(state: entry.state, date: entry.date)
         switch family {
         case .accessoryCircular:
-            Gauge(value: summary.progress) { Text("Görev") } currentValueLabel: {
+            Gauge(value: summary.progress) { Text(verbatim: "✅") } currentValueLabel: {
                 Text("\(summary.done)/\(summary.quests.count)")
             }
             .gaugeStyle(.accessoryCircularCapacity).clearBackground()

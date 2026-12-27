@@ -1,0 +1,5 @@
+/* The app's name and permission questions on phones set to English */
+CFBundleDisplayName = "Realm of Duty";
+NSCalendarsFullAccessUsageDescription = "To turn the calendar events you choose into quests.";
+NSCalendarsUsageDescription = "To turn the calendar events you choose into quests.";
+NSMotionUsageDescription = "To count today's steps and turn them into rewards in the game.";

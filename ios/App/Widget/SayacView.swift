@@ -35,7 +35,7 @@ private struct SayacTime: View {
 
     var body: some View {
         if context.isStale {
-            Text("Bitti").foregroundStyle(WidgetColors.gold)
+            Text(context.attributes.over).foregroundStyle(WidgetColors.gold)
         } else {
             Text(timerInterval: context.state.start...context.state.end, countsDown: true)
                 .monospacedDigit()
@@ -69,7 +69,7 @@ private struct SayacLockView: View {
                 Text(context.attributes.emoji).font(.largeTitle)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(context.attributes.title).font(.system(.headline, design: .rounded)).lineLimit(1)
-                    Text(context.isStale ? context.attributes.done : "Görev Diyarı").font(.caption).opacity(0.75).lineLimit(1)
+                    Text(context.isStale ? context.attributes.done : context.attributes.game).font(.caption).opacity(0.75).lineLimit(1)
                 }
                 Spacer(minLength: 0)
                 SayacTime(context: context).font(.system(.title, design: .rounded).bold()).frame(maxWidth: 130, alignment: .trailing)

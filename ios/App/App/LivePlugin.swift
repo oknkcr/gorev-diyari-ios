@@ -21,7 +21,8 @@ final class LivePlugin: CAPPlugin, CAPBridgedPlugin {
         guard end > start, end > Date() else { return call.resolve(["state": "off"]) }
         let attributes = SayacAttributes(
             key: call.getString("key") ?? "", emoji: call.getString("emoji") ?? "⏳",
-            title: call.getString("title") ?? "", done: call.getString("done") ?? "")
+            title: call.getString("title") ?? "", done: call.getString("done") ?? "",
+            game: call.getString("game") ?? "", over: call.getString("over") ?? "")
         let content = ActivityContent(state: SayacAttributes.ContentState(start: start, end: end), staleDate: end)
         Task {
             var open = false

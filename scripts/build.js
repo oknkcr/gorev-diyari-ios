@@ -1,5 +1,6 @@
 // oyun/index.html dosyasını iOS uygulamasının kullandığı www/ klasörüne çevirir.
 import { build } from "esbuild";
+import { toEnglish } from "./dil.js";
 import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 
 const root = new URL("../", import.meta.url);
@@ -24,9 +25,11 @@ const readAll = async (ext) =>
 const gameWithExtras = replaceOnce(rawGame, "/*EKLER*/", await readAll(".js"));
 const game = replaceOnce(gameWithExtras, "Bu tarayıcı pil seviyesini paylaşmıyor", "Pil seviyesi okunamıyor");
 
+const dictionary = JSON.parse(await readFile(at("oyun/dil/en.json"), "utf8"));
+
 const csp = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'";
 // Stil bağlantısı oyunun gövdedeki <style> bloklarından sonra gelmeli, yoksa ezilir.
-let html = replaceOnce(source, scriptTag, '<link rel="stylesheet" href="native.css">\n<script src="native.js"></script>');
+let html = replaceOnce(source, scriptTag, '<link rel="stylesheet" href="native.css">\n<script src="start.js"></script>');
 html = replaceOnce(html, "viewport-fit=cover", "viewport-fit=cover, maximum-scale=1");
 html = replaceOnce(html, "</head>", `<meta http-equiv="Content-Security-Policy" content="${csp}">\n</head>`);
 
@@ -34,10 +37,17 @@ await rm(at("www"), { recursive: true, force: true });
 await mkdir(at("www"));
 await writeFile(at("www/index.html"), html);
 await writeFile(at("www/game.js"), game);
+await writeFile(at("www/game.en.js"), toEnglish(game, dictionary));
 await writeFile(at("www/native.css"), (await readAll(".css")) + "\n" + (await readFile(at("native/native.css"), "utf8")));
-await build({
-  entryPoints: [at("native/native.js").pathname],
-  outfile: at("www/native.js").pathname,
-  bundle: true, minify: true, format: "iife", target: "safari16",
+const bundle = (entry, name, plugins = []) => build({
+  entryPoints: [at("native/" + entry).pathname],
+  outfile: at("www/" + name).pathname,
+  bundle: true, minify: true, format: "iife", target: "safari16", plugins,
 });
+const english = {
+  name: "ingilizce",
+  setup: (b) => b.onLoad({ filter: /[\\/]native[\\/]\w+\.js$/ }, async ({ path }) =>
+    ({ contents: toEnglish(await readFile(path, "utf8"), dictionary, "module") })),
+};
+await Promise.all([bundle("start.js", "start.js"), bundle("native.js", "native.js"), bundle("native.js", "native.en.js", [english])]);
 console.log("www/ hazır");
