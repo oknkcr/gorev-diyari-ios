@@ -284,6 +284,7 @@ async function boot() {
     window.shareImage = shareImage;
     const steps = registerPlugin("Steps"); // ios/App/App/CapacitorView.swift
     window.readSteps = () => steps.today();
+    window.shareText = (text) => Share.share({ text }).catch(report("paylaşım kapandı"));
     window.openScores = () => Device.openScores({ scores: window.gcScores() });
     await installNotifications().catch(report("bildirim izni okunamadı"));
   }
