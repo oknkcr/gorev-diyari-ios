@@ -445,12 +445,29 @@ function loadGame() {
   });
 }
 
+// Çentik ve ana ekran çubuğunun ölçüsünü iOS'tan alır. Neden gerektiği native.css içinde yazar.
+async function installInsets() {
+  const { top, bottom } = await Device.insets();
+  const root = document.documentElement;
+  const probe = document.createElement("div");
+  probe.style.cssText = "position:fixed;visibility:hidden;padding-top:env(safe-area-inset-top,0px)";
+  document.body.append(probe);
+  const web = parseFloat(getComputedStyle(probe).paddingTop) || 0;
+  probe.remove();
+  root.style.setProperty("--ust", `${top}px`);
+  root.style.setProperty("--alt", `${bottom}px`);
+  const used = parseFloat(getComputedStyle(document.querySelector(".panel")).borderTopWidth) || 0;
+  console.info(`olcu ios=${top}/${bottom} env=${web} panel=${used}`); // scripts/simulator-check.sh okur
+  window.dispatchEvent(new Event("resize"));
+}
+
 async function boot() {
   await restoreSave().catch(report("kayıt geri yüklenemedi"));
   // iOS deposundan geri gelen kayıt başka dildeyse sayfa o dilin paketiyle yeniden açılır.
   if (gameLanguage(localStorage.getItem(SAVE_KEY), navigator.language) !== DIL) return location.reload();
   if (isNative) {
     installHaptics();
+    installInsets().catch(report("ekran ölçüsü"));
     window.shareImage = shareImage;
     const steps = registerPlugin("Steps"); // ios/App/App/CapacitorView.swift
     window.readSteps = () => steps.today();
@@ -476,6 +493,7 @@ async function boot() {
   });
   await App.addListener("resume", () => {
     refreshNotifications();
+    installInsets().catch(report("ekran ölçüsü"));
     syncDevice();
     lastLive = null;
     syncLive();

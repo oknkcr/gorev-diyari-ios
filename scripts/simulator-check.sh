@@ -39,6 +39,9 @@ start() { # $1: kayıtta beklenen metin, $2: görüntü adı
   sleep 5
   xcrun simctl io "$UDID" screenshot "$OUT/$2.png"
   [ -n "$found" ] || { echo "Kayıtta yok: $1"; read_save || true; exit 1; }
+  # Panel çentiğin altından başlamalı. Ölçü native.js içindeki installInsets'ten gelir.
+  grep -o 'olcu ios=.*' "$LOG" || { echo "Ekran ölçüsü günlükte yok"; exit 1; }
+  ! grep -E 'olcu .*panel=0([^0-9.]|$)' "$LOG" >/dev/null || { echo "Panel saatin altında kalıyor"; exit 1; }
   echo "Kayıt yaklaşık $((found * 3)) saniyede göründü"
 }
 

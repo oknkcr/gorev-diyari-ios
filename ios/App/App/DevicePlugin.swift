@@ -13,6 +13,7 @@ final class DevicePlugin: CAPPlugin, CAPBridgedPlugin, WCSessionDelegate {
         CAPPluginMethod(name: "takeMarks", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "submitScores", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "openScores", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "insets", returnType: CAPPluginReturnPromise),
     ]
     private let queueKey = "saatIsaretleri"
     private let lock = NSLock()
@@ -22,6 +23,21 @@ final class DevicePlugin: CAPPlugin, CAPBridgedPlugin, WCSessionDelegate {
         guard WCSession.isSupported() else { return }
         WCSession.default.delegate = self
         WCSession.default.activate()
+    }
+
+    /// Çentiğin ve ana ekran çubuğunun oyun ekranını örten yüksekliği (nokta).
+    @objc func insets(_ call: CAPPluginCall) {
+        DispatchQueue.main.async { [weak self] in
+            guard let view = self?.bridge?.webView, let window = view.window else {
+                call.reject("Pencere hazır değil")
+                return
+            }
+            let frame = view.convert(view.bounds, to: window)
+            call.resolve([
+                "top": max(0, window.safeAreaInsets.top - frame.minY),
+                "bottom": max(0, window.safeAreaInsets.bottom - (window.bounds.maxY - frame.maxY)),
+            ])
+        }
     }
 
     // MARK: Bileşen ve saat
