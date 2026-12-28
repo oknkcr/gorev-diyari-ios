@@ -6,8 +6,6 @@ body{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 
 .hud{padding-top:calc(14px + var(--sat))}
 .hb{top:calc(14px + var(--sat))}
-.dlb{top:calc(12px + var(--sat))}
-.dlp{top:calc(68px + var(--sat));max-height:min(calc(100vh - 100px - var(--sat) - var(--sab)),560px)}
 .toast{top:calc(12px + var(--sat));transform:translate(-50%,calc(-160% - var(--sat)))}
 .toast.show{transform:translate(-50%,0)}
 .bhud{top:calc(12px + var(--sat));transform:translate(-50%,calc(-150% - var(--sat)))}

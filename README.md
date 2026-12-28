@@ -25,7 +25,7 @@
 
 ## İki dil
 
-Oyun Türkçe yazılır. Derlemede `scripts/dil.js` metinleri sözlükten çevirip `game.en.js` ve `native.en.js` üretir. Hangisinin açılacağını `native/start.js` seçer: kayıttaki `data.dil`, kayıt yoksa telefonun dili. Oyuncu Bilgi › Ayarlar'dan değiştirir.
+Oyun Türkçe yazılır. Derlemede `scripts/dil.js` metinleri sözlükten çevirip `game.en.js` ve `native.en.js` üretir. Hangisinin açılacağını `native/start.js` seçer: kayıttaki `data.dil`, kayıt yoksa telefonun dili. Oyuncu ⚙️ › Ayarlar'dan değiştirir.
 
 Yeni bir Türkçe metin yazınca İngilizcesini `oyun/dil/en.json` dosyasına ekle, unutulursa `npm test` söyler. `"Bugün "+n+" görev"` gibi birleştirmelerin anahtarı `Bugün {0} görev` olur. Bileşen ve saat yazıları Swift içinde `say("Türkçe", "İngilizce")` ile yazılır.
 

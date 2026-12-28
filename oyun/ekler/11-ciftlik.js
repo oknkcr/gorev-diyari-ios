@@ -37,7 +37,7 @@ EK.act.cfs=function(v){var a=v.split(":"),D=cfD(),q=crp(a[0]),n=Math.min(D.s[a[0
 /* Yağmurda biten görev ekinleri bir adım daha büyütür. Geri alınca o adım da geri gider */
 ekOn("done",function(q,got){if(typeof wthNow!=="function"||["yag","fir"].indexOf(wthNow())<0)return;var L=[];cfD().p.forEach(function(o,i){if(o&&!cfOk(o)){o.b=(o.b||0)+1;L.push(i+":"+o.c+":"+o.q)}});if(got&&L.length)got.yg=L});
 ekOn("undo",function(q){var L=q.got&&q.got.yg;if(L)L.forEach(function(k){k=k.split(":");var o=cfD().p[k[0]];if(o&&o.c===k[1]&&o.q===+k[2])o.b=Math.max(0,(o.b||0)-1)})});
-EK.menu.han=(EK.menu.han||[]).concat({v:"cft",e:"🌾",n:"Çiftlik"});EK.dot.cft=function(){return cfRdy()>0};
+EK.menu.han=(EK.menu.han||[]).concat({v:"cft",e:"🌾",n:"Çiftlik"});EK.dot.cft=function(){return cfRdy()>0};ekOn("note",function(add){if(cfRdy())add("cft","🌾",cfRdy()+" ekin hasada hazır","Topla","cft")});
 ekOn("goal",function(L){var r=cfRdy(),D=cfD();if(r)L.push({e:"🧺",t:r+" ekin toplanmaya hazır",p:1,go:"cft",w:.2});else{var b=null;D.p.forEach(function(o){if(o){var k=crp(o.c)[3]-cfG(o);if(!b||k<b[0])b=[k,o]}});if(b&&b[0]<3)L.push({e:crp(b[1].c)[2],t:crp(b[1].c)[1]+" "+b[0]+" görev sonra hazır",p:cfG(b[1])/crp(b[1].c)[3],go:"cft",w:.05})}});
 [[1,"Yeşil parmak",50],[50,"Çiftçi",400],[200,"Toprağın dostu",1500]].forEach(function(q){ekAch("har_"+q[0],"Koleksiyon","🌾",q[1],q[0]+" ekin topla",function(){return C("har")},q[0],q[2])});
 LES.cft={e:"🌾",n:"Çiftlik",d:"Görev bitirdikçe büyüyen tarlalar",s:[{on:"tab:cft",at:vq(".scn"),h:"Tohumu ek, işini yap",p:["Boş tarlaya dokunup tohum seç. Ekin zamanla değil, bitirdiğin gerçek görevlerle büyür.","Hazır olunca topla; ürünleri mutfakta güç veren yemeklere çevir ya da sat."]}]};

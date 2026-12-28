@@ -23,7 +23,7 @@ function muGame(q){var o=el("div","mug"),b=el("div","mub"),z=el("i"),k=el("u"),w
 o.addEventListener("pointerdown",function(e){e.preventDefault();if(dn||performance.now()-t0<350)return;dn=1;cancelAnimationFrame(rf);var x=pos(),pf=x>=zx-.012&&x<=zx+w+.012;k.style.left=x*100+"%";o.classList.add(pf?"ok":"no");sfx(pf?"rare":"tap");setTimeout(function(){o.remove();muDone(q,pf)},650)})}
 function muDone(q,pf){if(!rcOk(q))return;var I=q[3],k,m;for(k in I.c)cfD().s[k]-=I.c[k];if(I.f)data.fk-=I.f;for(k in I.m)data.mat[k]-=I.m[k];m=rcMin(q,pf);var on=bufOn()===q,ex=on?data.buf.t-Date.now():0;data.rc=data.rc||{};var s0=rcStar(q[0]);data.rc[q[0]]=(data.rc[q[0]]||0)+1;data.buf={id:q[0],d:m*6e4,t:Date.now()+Math.min(m*6e4+ex,24*36e5)};inc("cook");if(pf)inc("cookp");save();if(tab==="mut")ekKeep();muChip();var L=[{e:q[1],t:q[2]+" · "+dkT(m),r:pf?4:2}];if(pf)L.push({e:"👌",t:"Tam kıvamında, etkisi uzadı",r:3});if(rcStar(q[0])>s0)L.push({e:"⭐",t:"Bu tarifte ustalaştın",r:4});rwShow("🍳 Afiyet olsun",L)}
 /* Ana ekranda etkili yemek */
-function ekChips(){var b=$("ekch");if(!b){b=el("div","ekch");b.id="ekch";$("stats").parentNode.appendChild(b)}return b}
+function ekChips(){var b=$("ekch");if(!b){b=el("div","ekch");b.id="ekch";$("nts").parentNode.insertBefore(b,$("nts"))}return b}
 function ekChip(id,t,a,v,lb){var b=$(id),B0=ekChips();if(!t){if(b)b.remove();return}if(!b){b=el("button");b.type="button";b.id=id;b.dataset.a=a;b.dataset.v=v;B0.appendChild(b)}if(b.textContent!==t)b.textContent=t;b.setAttribute("aria-label",lb||t)}
 function muChip(){var q=bufOn();ekChip("chMu",q?q[1]+" "+left(data.buf.t-Date.now()):"","tab","mut",q?q[2]+" etkisi sürüyor":"");var l=$("mul");if(l&&q)l.textContent=left(data.buf.t-Date.now())}
 setInterval(muChip,20000);setTimeout(muChip,0);

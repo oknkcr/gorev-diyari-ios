@@ -2,7 +2,7 @@
    native/start.js karar verir. Seçim kayıtta durur: data.dil ("tr" ya da "en") ---- */
 data.dil=DIL;
 if(EN){document.documentElement.lang="en";document.title="Realm of Duty";
-[["#stage","Your hero: drag to turn, tap to pick a move"],["#tall","All screens in this section"],["#close","Close the window"],["#wx","Quit the job"],["#hn","Hero's name"]].forEach(function(q){var e=document.querySelector(q[0]);if(e)e.setAttribute("aria-label",q[1])});
+[["#stage","Your hero: drag to turn, tap to pick a move"],["#gear","Settings, guide and records"],["#close","Close the window"],["#wx","Quit the job"],["#hn","Hero's name"]].forEach(function(q){var e=document.querySelector(q[0]);if(e)e.setAttribute("aria-label",q[1])});
 (function(){var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;while(n=w.nextNode()){if(n.nodeValue==="SEVİYE")n.nodeValue="LEVEL";else if(n.nodeValue==="👆 Dokun")n.nodeValue="👆 Tap"}})()}
 EK.act.dil=function(v){if(v===DIL)return true;data.dil=v;save();location.reload();return true};
 /* Düğmeler kendi dilinde yazar, yanlış dilde kalan oyuncu da okuyabilsin */
