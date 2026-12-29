@@ -24,6 +24,7 @@
   },
   "scripts": {
     "build": "node scripts/build.js",
+    "esyalar": "node scripts/esyalar.js",
     "sync": "npm run build && cap sync ios",
     "test": "node --test"
   }

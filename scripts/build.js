@@ -23,11 +23,16 @@ const extras = (await readdir(at("oyun/ekler"))).sort();
 const readAll = async (ext) =>
   (await Promise.all(extras.filter((f) => f.endsWith(ext)).map((f) => readFile(at("oyun/ekler/" + f), "utf8")))).join("\n");
 const gameWithExtras = replaceOnce(rawGame, "/*EKLER*/", await readAll(".js"));
-const game = replaceOnce(gameWithExtras, "Bu tarayıcı pil seviyesini paylaşmıyor", "Pil seviyesi okunamıyor");
+const offlineGame = replaceOnce(gameWithExtras, "Bu tarayıcı pil seviyesini paylaşmıyor", "Pil seviyesi okunamıyor");
+
+// Online sunucunun adresi ve herkese açık anahtarı. Boşsa online bölüm "yakında" der. Denemede ONLINE_URL ve ONLINE_KEY ile değişir.
+const online = JSON.parse(await readFile(at("sunucu/baglanti.json"), "utf8"));
+const server = { u: process.env.ONLINE_URL ?? online.url, k: process.env.ONLINE_KEY ?? online.key };
+const game = replaceOnce(offlineGame, 'var ONS={u:"",k:""}', "var ONS=" + JSON.stringify(server));
 
 const dictionary = JSON.parse(await readFile(at("oyun/dil/en.json"), "utf8"));
 
-const csp = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'";
+const csp = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'" + (server.u ? " " + new URL(server.u).origin : "") + "; base-uri 'none'; form-action 'none'";
 // Stil bağlantısı oyunun gövdedeki <style> bloklarından sonra gelmeli, yoksa ezilir.
 let html = replaceOnce(source, scriptTag, '<link rel="stylesheet" href="native.css">\n<script src="start.js"></script>');
 html = replaceOnce(html, "viewport-fit=cover", "viewport-fit=cover, maximum-scale=1");
