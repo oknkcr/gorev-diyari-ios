@@ -1,4 +1,9 @@
 {
+"Bu bölümün ekranları": "Screens in this section",
+"{0} bildirim daha": "{0} more notices",
+"Zindan, patronlar ve hikâyen burada.": "The dungeon, bosses and your story are here.",
+"Görev listeni aç": "Open your quest list",
+"Takvimin ve büyük hedeflerin de burada.": "Your calendar and big goals are here too.",
 "Hediyeler": "Gifts",
 "Kat {0} · 2 enerji harcar": "Floor {0} · costs 2 energy",
 "🔔 Seni bekleyenler": "🔔 Waiting for you",
@@ -12,7 +17,7 @@
 "Ayarlar, rehber ve kayıtlar": "Settings, guide and records",
 "En iyisini tak": "Wear the best",
 "En iyisi": "Best",
-"Hazır olan ödüller de ana ekranda bildirim olarak çıkar.": "Rewards that are ready also show up on the home screen as notices.",
+"Hazır olan ödüller de üstte küçük bir bildirim olarak çıkar.": "Rewards that are ready also show up as a small notice at the top.",
 "{0} ekin hasada hazır": "{0} crops ready to harvest",
 "Bugünün yolu": "Today's path",
 "Adımları sırayla yap, sonunda günün sandığını aç. Yol her gece yenilenir.": "Do the steps in order, then open the chest of the day. The path resets every night.",
