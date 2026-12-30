@@ -82,12 +82,12 @@ function hmPos(q){if(fuLy(q)==="w")return q.z===-1?[-100+q.x*40,-119]:[-119,-100
 /* Odanın kutuları. H düz veridir: kendi evin ya da başka oyuncunun evi. o = {me: ten ve saç, sel: seçili eşya, put: konacak eşya} */
 function hmM(id,H,o){o=o||{};var out=id==="bah",n=H.s||6,L=n*40,c0=-120+L/2,W=WLC[H.w]||WLC[0],F0=out?(wthNow()==="kar"?"#e9f3fa":"#6fae54"):FLC[H.fl]||FLC[0],m=[[c0,-4,c0,L,8,L,F0]],i,j,h,dk="rgba(0,0,0,.17)",lt="rgba(255,255,255,.2)",wp=H.wp||0,fp=H.fp||0,nt=scnNight(),wd=nt?"#2a3a7a":"#8fd0ff";
 function both(u,y,w,ht,c,t){m.push([u,y,-119.6,w,ht,t||.8,c],[-119.6,y,u,t||.8,ht,w,c])}
-if(out){m.push([c0,-11,c0,L,7,L,"#7a5a3a"]);for(i=0;i<n;i++){both(-100+i*40,11,5,24,"#a8784a",4);both(-100+i*40,24,8,3,"#8a5f38",5)}both(c0,9,L,3.4,"#8a5f38",3);both(c0,17,L,3.4,"#8a5f38",3);var R=seedR("bahçe"+n);for(i=0;i<n*4;i++){var gx=-112+R()*(L-16),gz=-112+R()*(L-16);m.push([gx,1.6,gz,2,3.4,2,"#4f9a3a"],[gx,3.8,gz,3,2,3,["#ffd54a","#ff8ad8","#ffffff"][i%3]])}for(i=0;i<n;i++)m.push([c0-20+(i%2)*4,.5,-100+i*40,26,1,30,"#c9b48e"])}
+if(out){m.push([c0,-11,c0,L,7,L,"#7a5a3a"]);for(i=0;i<n;i++){both(-100+i*40,11,5,24,"#a8784a",4);both(-100+i*40,24,8,3,"#8a5f38",5)}both(c0,9,L,3.4,"#8a5f38",3);both(c0,17,L,3.4,"#8a5f38",3);var R=seedR("bahce"+n);for(i=0;i<n*4;i++){var gx=-112+R()*(L-16),gz=-112+R()*(L-16);m.push([gx,1.6,gz,2,3.4,2,"#4f9a3a"],[gx,3.8,gz,3,2,3,["#ffd54a","#ff8ad8","#ffffff"][i%3]])}for(i=0;i<n;i++)m.push([c0-20+(i%2)*4,.5,-100+i*40,26,1,30,"#c9b48e"])}
 else{m.push([c0,45,-122,L+8,106,4,W[0]],[-122,45,c0,4,106,L,W[1]]);
 if(wp===1)for(i=0;i<n;i++)both(-100+i*40,50,15,96,lt);
 if(wp===2){both(c0,22,L,44,"#8a5a3a",1.4);both(c0,45,L,3,"#6b4420",2.6);for(i=0;i<n*2;i++)both(-110+i*20,22,1.2,42,"#6b4420",1.8)}
 if(wp===3)for(j=0;j<7;j++)for(i=0;i<n;i++)both(-110+i*40+(j%2)*20,8+j*14,35,11,"rgba(150,60,40,.38)");
-if(wp===4){R=seedR("yıldız");for(i=0;i<n*5;i++){h=2+R()*3;both(-116+R()*(L-8),36+R()*56,h,h,"#ffe9a8")}}
+if(wp===4){R=seedR("yildiz");for(i=0;i<n*5;i++){h=2+R()*3;both(-116+R()*(L-8),36+R()*56,h,h,"#ffe9a8")}}
 both(c0,3,L,6,wp===2?"#5a3a1e":"#fff6e0",2);both(c0,96,L,3,wp===2?"#5a3a1e":"#fff6e0",2);
 if(fp===0)for(i=1;i<n;i++)m.push([-120+i*40,.3,c0,1,.8,L-2,dk],[c0,.3,-120+i*40,L-2,.8,1,dk]);
 if(fp===1)for(i=1;i<n*2;i++)m.push([c0,.3,-120+i*20,L-2,.8,1,dk]);if(fp===1)for(i=0;i<n*2;i++)m.push([-100+((i*7)%(n*2))*20,.3,-110+i*20,1,.8,19,dk]);
