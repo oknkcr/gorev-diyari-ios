@@ -116,6 +116,34 @@ test("sunucu kuralları", { skip: !db && "DENEME_DB yok" }, async (t) => {
     assert.notEqual(c.bak("chat").list.at(-1).id, last.id);
   });
 
+  await t.test("malzeme ve ev eşyası adetle satılır", () => {
+    const d = make("Derya"), e = make("Efe"), m = { id: "m:iron", n: 20 };
+    d.yap("open", { name: "Maden" });
+    for (const item of [{ id: "m:yok", n: 1 }, { id: "m:iron" }, { id: "m:iron", n: 0 }, { id: "m:iron", n: 1000 }, { id: "m:iron", n: "x" }]) assert.equal(d.yap("put", { item, price: 5 }).e, "E_ITEM", JSON.stringify(item));
+    assert.equal(d.yap("put", { item: m, price: 12 * 20 * 25 + 1 }).e, "E_PRICE");
+    assert.deepEqual(d.yap("put", { item: { ...m, a: "çöp" }, price: 300 }), { ok: 1 });
+    const g = d.bak("area").stalls.find((s) => s.p === d.id).goods[0];
+    assert.deepEqual(g.item, { id: "m:iron", n: 20 });
+    e.yap("buy", { id: g.id, gold: 300 }); assert.deepEqual(e.bak("sync").inbox[0].item, m); assert.deepEqual(d.kutu(), ["300:sold"]);
+    assert.deepEqual(d.yap("auc", { item: m, min: 5, h: 12 }), { ok: 1 });
+    assert.deepEqual(d.yap("trade", { to: e.id, items: [m, h1], gold: 0 }), { ok: 1 });
+  });
+
+  await t.test("köy: herkes gezer, yazı taşınmaz, engellenen göremez", () => {
+    const d = make("Kerem"), e = make("Lale");
+    const koy = (p, v) => call(`select oyun_koy(${lit(p.id)}, ${lit(p.key)}, ${lit(v)}::jsonb)`);
+    for (const v of [[1], { n: "merhaba dünya" }, { n: "<b>" }, { n: "a".repeat(25) }, { n: "x".repeat(9).concat("/") }, { p: Array(9000).fill(1) }]) assert.equal(koy(d, v).e, "E_NUM");
+    assert.equal(koy({ id: d.id, key: "yanlis" }, {}).e, "E_KEY");
+    const v = { l: { ev: 3 }, p: [{ f: "masa", x: 1, z: -2.5, r: true }], c: "#f1c79b", w: null };
+    assert.deepEqual(koy(d, v), { ok: 1 });
+    assert.deepEqual(e.bak("koy", { who: d.id }).v, v);
+    assert.equal(e.bak("who", { who: d.id }).koy, true); assert.equal(d.bak("who", { who: e.id }).koy, false);
+    assert.ok(e.bak("koyler").list.some((q) => q.id === d.id));
+    d.yap("block", { who: e.id });
+    assert.equal(e.bak("koy", { who: d.id }).e, "E_GONE"); assert.ok(!e.bak("koyler").list.some((q) => q.id === d.id));
+    assert.match(call("select to_jsonb(p) from oyun.villages p").e, /permission denied/);
+  });
+
   await t.test("tezgâh 3 gün sonra kapanır, hesap silinir", () => {
     a.yap("put", { item: h1, price: 5 });
     sql(`update oyun.players set seen_at = now() - interval '4 days' where id = '${a.id}'`); c.bak("sync");

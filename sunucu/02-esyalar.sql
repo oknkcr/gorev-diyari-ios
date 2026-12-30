@@ -95,5 +95,18 @@ insert into oyun.items(id, r, val) values
  ('rw3',3,1000),
  ('rw4',3,1200),
  ('rw5',4,1400),
- ('rw6',4,1600)
+ ('rw6',4,1600),
+ ('m:stone',0,6),
+ ('m:iron',1,12),
+ ('m:goldore',2,35),
+ ('m:crystal',2,50),
+ ('m:log',0,6),
+ ('m:oak',1,12),
+ ('m:twig',2,35),
+ ('m:hide',0,6),
+ ('m:thick',1,12),
+ ('m:scale',2,40),
+ ('m:herb',0,6),
+ ('m:flower',1,12),
+ ('m:spirit',2,35)
 on conflict (id) do update set r = excluded.r, val = excluded.val;

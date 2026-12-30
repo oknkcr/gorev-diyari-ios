@@ -10,7 +10,7 @@ const blank = new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimiti
 const context = vm.createContext(new Proxy({ console, document: blank, navigator: blank, localStorage: { getItem: () => null, setItem() {} } }, {}));
 Object.assign(context, { window: context, addEventListener() {}, requestAnimationFrame() {}, setTimeout() {}, setInterval() {}, clearTimeout() {}, matchMedia: () => blank, getComputedStyle: () => blank, innerWidth: 390, innerHeight: 844, performance, crypto, location: blank, Image: blank });
 try { vm.runInContext(game, context); } catch (error) { if (!context.IT) throw error; }
-const items = vm.runInContext('IT.filter(function(i){return i.s!=="pet"&&!i.ach&&!i.leg}).map(function(i){return[i.id,i.r,i.c||[40,120,350,900,2200][i.r]]})', context);
+const items = vm.runInContext('onList()', context);
 if (items.length < 90) throw new Error("Eşya listesi eksik okundu: " + items.length);
 const rows = items.map(([id, r, val]) => ` ('${id}',${r},${val})`).join(",\n");
 await writeFile(new URL("sunucu/02-esyalar.sql", root), `-- Takas edilebilen eşyalar: kimlik, nadirlik, değer. scripts/esyalar.js yazar, elle değiştirme.
