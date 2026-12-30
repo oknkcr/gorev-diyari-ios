@@ -1,7 +1,8 @@
 -- Görev Diyarı online sunucusu (Supabase / PostgreSQL 15+). Baştan çalıştırılabilir: var olan veriyi silmez.
--- Bütün tablolar "oyun" şemasındadır ve dışarıya kapalıdır. Oyun yalnızca en alttaki iki işlevi çağırır:
+-- Bütün tablolar "oyun" şemasındadır ve dışarıya kapalıdır. Oyun yalnızca en alttaki üç işlevi çağırır:
 --   oyun_yap(kimlik, anahtar, işlem no, tür, bilgi)  değiştiren her şey. Aynı işlem no iki kez gelirse ikinci kez yapılmaz.
 --   oyun_bak(kimlik, anahtar, tür, bilgi)            okuma.
+--   oyun_koy(kimlik, anahtar, veri)                  oyuncunun köyünü ve evini saklar.
 -- Oyuncunun parolası yoktur: telefon rastgele bir anahtar üretir, sunucu yalnızca özetini saklar.
 -- Bilinçli hatalar "E_" ile başlar, telefon bunları görünce altını ve eşyayı geri verir.
 create schema if not exists oyun;
@@ -55,6 +56,8 @@ create index if not exists reports_target on oyun.reports(target);
 create index if not exists reports_msg on oyun.reports(msg);
 create table if not exists oyun.blocks(player uuid not null references oyun.players on delete cascade, other uuid not null references oyun.players on delete cascade, primary key(player, other));
 create index if not exists blocks_other on oyun.blocks(other);
+-- Oyuncunun köyü ve evi: telefonun gönderdiği düz veri, başkaları gezerken okunur.
+create table if not exists oyun.villages(player uuid primary key references oyun.players on delete cascade, v jsonb not null, at timestamptz not null default now());
 do $$ declare t text; begin
   for t in select tablename from pg_tables where schemaname = 'oyun' loop execute format('alter table oyun.%I enable row level security', t); end loop; end $$;
 
@@ -74,9 +77,11 @@ declare s text := left(btrim(regexp_replace(coalesce(t, ''), '[[:cntrl:][:space:
   end loop; return s; end $$;
 
 -- Eşyanın oyunda gerçekten olabilecek bir eşya olduğunu denetler ve yalnızca bilinen alanları saklar: {id, u: artı, a: [[özellik, değer]]}
+-- Malzeme (m:...) ve ev eşyası (f:...) adetlidir: {id, n}
 create or replace function oyun.item(i jsonb) returns jsonb language plpgsql stable set search_path = '' as $$
 declare t oyun.items; u int; a jsonb; x jsonb; seen text[] := '{}'; lo int; hi int; begin
   select * into t from oyun.items where id = i->>'id'; if not found then raise exception 'E_ITEM'; end if;
+  if t.id like '_:%' then u := (i->>'n')::int; if u is null or u not between 1 and 999 then raise exception 'E_ITEM'; end if; return jsonb_build_object('id', t.id, 'n', u); end if;
   u := coalesce((i->>'u')::int, 0); a := coalesce(i->'a', '[]');
   if u not between 0 and 7 or jsonb_typeof(a) <> 'array' or jsonb_array_length(a) <> (array[0,1,1,2,2])[t.r + 1] then raise exception 'E_ITEM'; end if;
   for x in select * from jsonb_array_elements(a) loop
@@ -101,7 +106,7 @@ exception when invalid_text_representation then raise exception 'E_NUM'; end $$;
 
 -- Eşyanın en yüksek fiyatı değerinin 25 katıdır: hile altınının taşınmasını zorlaştırır.
 create or replace function oyun.price(i jsonb, p int) returns int language plpgsql stable set search_path = '' as $$
-begin if p > (select ceil(val * (1 + (i->>'u')::int * .2) * 25) from oyun.items where id = i->>'id') then raise exception 'E_PRICE'; end if; return p; end $$;
+begin if p > (select ceil(val * coalesce((i->>'n')::int, 1 + (i->>'u')::int * .2) * 25) from oyun.items where id = i->>'id') then raise exception 'E_PRICE'; end if; return p; end $$;
 
 create or replace function oyun.give(p uuid, i jsonb, g int, y text, w text) returns void language sql set search_path = '' as $$
   insert into oyun.inbox(player, item, gold, why, who) select p, i, coalesce(g, 0), y, w where i is not null or coalesce(g, 0) > 0 $$;
@@ -244,6 +249,15 @@ declare me oyun.players; r jsonb := '{"ok":1}'; it jsonb; n int; g oyun.goods; x
   insert into oyun.ops(op, player, res) values(oyun_yap.op, p, r); return r;
 exception when invalid_text_representation or not_null_violation or foreign_key_violation or numeric_value_out_of_range then raise exception 'E_NUM'; end $$;
 
+-- Köyünü gönderir. Başkalarına yazı taşımasın diye yalnızca sayı ve kısa kimlikler kabul edilir.
+create or replace function public.oyun_koy(p uuid, k text, v jsonb) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare s text := v::text; begin
+  perform oyun.auth(p, k);
+  if v is null or jsonb_typeof(v) <> 'object' or octet_length(s) > 16000 or s ~ '[^][A-Za-z0-9_#:.,{}" -]' or s ~ '"[^"]{25,}"' then raise exception 'E_NUM'; end if;
+  insert into oyun.villages as z(player, v) values(p, v) on conflict (player) do update set v = excluded.v, at = now() where z.at < now() - interval '20 seconds';
+  return '{"ok":1}'; end $$;
+
 create or replace function public.oyun_bak(p uuid, k text, tur text, b jsonb default '{}') returns jsonb
 language plpgsql security definer set search_path = '' as $$
 #variable_conflict use_column
@@ -277,8 +291,14 @@ declare me oyun.players; r jsonb; n int; v text; begin
     select jsonb_build_object('list', coalesce(jsonb_agg(z order by z.id), '[]')) into r from (select m.id, m.player as p, o.name as who, o.lv, m.txt, m.item, m.at from oyun.msgs m join oyun.players o on o.id = m.player
       where m.ch = n and m.id > coalesce((b->>'after')::bigint, 0) and not m.hidden and not o.banned and not exists(select 1 from oyun.blocks y where y.player = p and y.other = m.player) order by m.id desc limit 50) z;
   elsif tur = 'who' then
-    select jsonb_build_object('id', o.id, 'name', o.name, 'lv', o.lv, 'pow', o.pow, 'q', o.q, 'streak', o.streak, 'area', (select area from oyun.stalls where player = o.id),
+    select jsonb_build_object('id', o.id, 'name', o.name, 'lv', o.lv, 'pow', o.pow, 'q', o.q, 'streak', o.streak, 'area', (select area from oyun.stalls where player = o.id), 'koy', exists(select 1 from oyun.villages where player = o.id),
       'blk', exists(select 1 from oyun.blocks y where y.player = p and y.other = o.id)) into r from oyun.players o where o.id = (b->>'who')::uuid; if r is null then raise exception 'E_GONE'; end if;
+  elsif tur = 'koyler' then
+    select jsonb_build_object('list', coalesce(jsonb_agg(z), '[]')) into r from (select o.id, o.name, o.lv from oyun.villages y join oyun.players o on o.id = y.player
+      where not o.banned and not oyun.blocked(p, o.id) order by o.id = p desc, o.seen_at desc limit 60) z;
+  elsif tur = 'koy' then
+    select jsonb_build_object('id', o.id, 'name', o.name, 'lv', o.lv, 'v', y.v) into r from oyun.villages y join oyun.players o on o.id = y.player
+      where o.id = (b->>'who')::uuid and not o.banned and not oyun.blocked(p, o.id); if r is null then raise exception 'E_GONE'; end if;
   elsif tur = 'blocks' then
     select jsonb_build_object('list', coalesce(jsonb_agg(jsonb_build_object('id', o.id, 'name', o.name)), '[]')) into r from oyun.blocks y join oyun.players o on o.id = y.other where y.player = p;
   else raise exception 'E_KIND'; end if;
@@ -286,6 +306,6 @@ declare me oyun.players; r jsonb; n int; v text; begin
 exception when invalid_text_representation or numeric_value_out_of_range then raise exception 'E_NUM'; end $$;
 
 revoke all on all functions in schema oyun from public;
-revoke all on function public.oyun_yap(uuid, text, uuid, text, jsonb), public.oyun_bak(uuid, text, text, jsonb) from public;
-do $$ begin if exists(select 1 from pg_roles where rolname = 'authenticated') then revoke all on function public.oyun_yap(uuid, text, uuid, text, jsonb), public.oyun_bak(uuid, text, text, jsonb) from authenticated; end if; end $$;
-grant execute on function public.oyun_yap(uuid, text, uuid, text, jsonb), public.oyun_bak(uuid, text, text, jsonb) to anon;
+revoke all on function public.oyun_yap(uuid, text, uuid, text, jsonb), public.oyun_bak(uuid, text, text, jsonb), public.oyun_koy(uuid, text, jsonb) from public;
+do $$ begin if exists(select 1 from pg_roles where rolname = 'authenticated') then revoke all on function public.oyun_yap(uuid, text, uuid, text, jsonb), public.oyun_bak(uuid, text, text, jsonb), public.oyun_koy(uuid, text, jsonb) from authenticated; end if; end $$;
+grant execute on function public.oyun_yap(uuid, text, uuid, text, jsonb), public.oyun_bak(uuid, text, text, jsonb), public.oyun_koy(uuid, text, jsonb) to anon;
