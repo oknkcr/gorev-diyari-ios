@@ -2,8 +2,6 @@ import Foundation
 
 /// Oyun kapalıyken tamamlanan görev. Oyun açılınca watchMarks() ile işler.
 struct Mark: Codable, Equatable {
-    /// Oyundaki QCD: iki görev arası 10 dakika.
-    static let wait: TimeInterval = 600
     var id: String
     var day: String
     /// Milisaniye.
@@ -23,6 +21,8 @@ struct DayState: Codable, Equatable {
         var r: Bool
         /// Alışkanlığın günleri (0 = Pazar). Boşsa her gün.
         var w: [Int]?
+        /// Odak süresi doldu mu. Dolmadan işaretlenen görev ödül vermez.
+        var f: Bool?
     }
 
     /// Oyunun dili: "tr" ya da "en". Eski özetlerde yoktur.
@@ -31,8 +31,6 @@ struct DayState: Codable, Equatable {
     var name: String
     var level: Int
     var streak: Int
-    /// Yeni görev tamamlanabilecek an (milisaniye).
-    var next: Double
     /// Kahraman çalışıyorsa görev tamamlanamaz.
     var work: Bool
     /// Oyunun işlediği son saat işareti (milisaniye).
@@ -42,7 +40,7 @@ struct DayState: Codable, Equatable {
     /// Bileşenin ve saatin yazıları oyunun diline uyar.
     func say(_ turkish: String, _ english: String) -> String { l == "en" ? english : turkish }
 
-    /// Dışarıda işaretlenen görevler bitmiş sayılır, sıradaki görevin bekleme süresi uzar.
+    /// Dışarıda işaretlenen görevler bitmiş sayılır.
     func applying(_ marks: [Mark], on date: Date) -> DayState {
         let today = Self.key(date)
         var state = self
@@ -51,7 +49,6 @@ struct DayState: Codable, Equatable {
             if state.quests[i].r && mark.day != today { continue }
             if state.day != today && state.quests[i].r { state = state.opened(on: date) }
             state.quests[i].d = true
-            state.next = max(state.next, mark.at + Mark.wait * 1000)
         }
         return state
     }
@@ -60,7 +57,10 @@ struct DayState: Codable, Equatable {
     private func opened(on date: Date) -> DayState {
         var state = self
         state.day = Self.key(date)
-        for i in state.quests.indices where state.quests[i].r { state.quests[i].d = false }
+        for i in state.quests.indices where state.quests[i].r {
+            state.quests[i].d = false
+            state.quests[i].f = false
+        }
         return state
     }
 
@@ -84,6 +84,7 @@ struct DayState: Codable, Equatable {
             if !quest.r && quest.d { return nil }
             var open = quest
             open.d = false
+            if quest.r { open.f = false }
             return open
         }
     }

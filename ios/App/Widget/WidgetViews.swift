@@ -5,8 +5,6 @@ struct DaySummary {
     var streak: Int
     var level: Int
     var quests: [DayState.Quest]
-    /// Yeni görev işaretlenebilecek an. Şimdi işaretlenebiliyorsa boş.
-    var waitUntil: Date?
     var working: Bool
     var english: Bool
 
@@ -16,8 +14,6 @@ struct DaySummary {
         quests = state?.quests(on: date) ?? []
         working = state?.work ?? false
         english = state?.l == "en"
-        let next = Date(timeIntervalSince1970: (state?.next ?? 0) / 1000)
-        waitUntil = next > date ? next : nil
     }
 
     var done: Int { quests.filter(\.d).count }
@@ -81,13 +77,13 @@ struct MediumWidgetView: View {
     var summary: DaySummary
     var button: ((DayState.Quest, AnyView) -> AnyView)?
 
-    private var canTap: Bool { button != nil && !summary.working && summary.waitUntil == nil }
+    private var canTap: Bool { button != nil && !summary.working }
 
     private func row(_ quest: DayState.Quest) -> AnyView {
         let text = Text("\(quest.e) \(quest.n)").font(.subheadline).lineLimit(1)
         guard canTap, let button else { return AnyView(text) }
         return button(quest, AnyView(HStack(spacing: 6) {
-            Image(systemName: "circle").foregroundStyle(WidgetColors.gold)
+            Image(systemName: quest.f == false ? "timer" : "circle").foregroundStyle(WidgetColors.gold)
             text
         }.contentShape(Rectangle())))
     }
@@ -105,8 +101,6 @@ struct MediumWidgetView: View {
                 }
                 if button != nil, !summary.open.isEmpty, summary.working {
                     Text(summary.say("Kahramanın çalışıyor", "Your hero is working")).font(.caption).opacity(0.7)
-                } else if button != nil, !summary.open.isEmpty, let time = summary.waitUntil {
-                    (Text(summary.say("⏳ Sıradaki görev ", "⏳ Next quest at ")) + Text(time, style: .time)).font(.caption).opacity(0.7)
                 } else if summary.open.count > 3 {
                     Text(summary.say("ve \(summary.open.count - 3) görev daha", "and \(summary.open.count - 3) more")).font(.caption).opacity(0.7)
                 }

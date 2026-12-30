@@ -23,7 +23,7 @@ M.forEach(function(o){var q=o.q,L=o.L,E=ERM[q.st],R=ertRw(q,L),c=el("div","ertc"
 var w=el("div","ertq");w.appendChild(el("b",null,ST[q.st].e+" "+q.n));w.appendChild(el("small",null,q.due?"Son tarih: "+fmtDue(q.due):(L+1)+" planlı gün atlandı"));c.appendChild(w);
 var r=el("div","tags");r.appendChild(el("i","gd","🪙 "+R.g));r.appendChild(el("i","xp","+"+R.x+" XP"));if(R.bx)r.appendChild(el("i","rr",BOX[R.bx].e+" "+BOX[R.bx].n));c.appendChild(r);
 var b=el("div","qwn");b.appendChild(ekBtn("","🎯 Odaklan","ertf",q.id));b.appendChild(ekBtn("p","⚔️ Yaptım, bitir","tog",q.id));c.appendChild(b);v.appendChild(c)})};
-EK.act.ertf=function(){focAsk();return true};
+EK.act.ertf=function(v){focAsk(v);return true};
 EK.menu.q=(EK.menu.q||[]).concat({v:"ert",e:"👹",n:"Erteleme"});
 /* Görev ekranında kısa uyarı ve kartlarda canavar işareti */
 ekOn("drawn",function(t,v){if(t!=="q")return;var M=ertL();if(!M.length)return;var b=el("button","ertw"),d=el("div"),A=v.querySelector(".qtl");b.type="button";b.dataset.a="tab";b.dataset.v="ert";b.appendChild(ertPic(M[0].q,M[0].L,"sm"));d.appendChild(el("b",null,M.length>1?M.length+" erteleme canavarı büyüyor":ERM[M[0].q.st].n+" büyüyor · Sv "+M[0].L));d.appendChild(el("small",null,"En büyüğü: "+M[0].q.n));b.appendChild(d);b.appendChild(el("em",null,"›"));if(A)A.after(b);else v.appendChild(b);

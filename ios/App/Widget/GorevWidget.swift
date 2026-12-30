@@ -22,7 +22,7 @@ struct CompleteQuestIntent: AppIntent {
         let now = Date()
         var marks = SharedStore.readMarks()
         guard let state = DayState.decode(SharedStore.read(.day))?.applying(marks, on: now),
-              !state.work, state.next <= now.timeIntervalSince1970 * 1000,
+              !state.work,
               state.quests(on: now).contains(where: { $0.id == quest && !$0.d })
         else { return .result() }
         marks.append(Mark(id: quest, day: DayState.key(now), at: (now.timeIntervalSince1970 * 1000).rounded()))
@@ -42,17 +42,13 @@ struct DayProvider: TimelineProvider {
         completion(DayEntry(date: Date(), state: load(Date())))
     }
 
-    /// Oyun her değişiklikte bileşeni yeniler. Sonraki kayıtlar bekleme bitince düğmeleri,
-    /// gece yarısı da alışkanlıkları yeniden açar.
+    /// Oyun her değişiklikte bileşeni yeniler. Gece yarısı alışkanlıklar yeniden açılır.
     func getTimeline(in context: Context, completion: @escaping (Timeline<DayEntry>) -> Void) {
         let now = Date()
         let state = load(now)
         let calendar = Calendar.current
         let midnight = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now)) ?? now.addingTimeInterval(86400)
-        let ready = Date(timeIntervalSince1970: (state?.next ?? 0) / 1000)
-        var dates = [now, midnight]
-        if ready > now, ready < midnight { dates.insert(ready, at: 1) }
-        completion(Timeline(entries: dates.map { DayEntry(date: $0, state: state) }, policy: .atEnd))
+        completion(Timeline(entries: [now, midnight].map { DayEntry(date: $0, state: state) }, policy: .atEnd))
     }
 }
 

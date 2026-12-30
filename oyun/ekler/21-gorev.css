@@ -1,0 +1,8 @@
+/* Odak şartı, görev düzenleme ve hatırlatma */
+.focm.f5{grid-template-columns:repeat(5,1fr)}.focb .focn{margin:0 0 6px;font-size:13.5px;font-weight:600}
+.qlm .qok{color:var(--ok)}.qmv.qgo{background:var(--ok);border-color:var(--ok);color:var(--onok)}
+#foqs{font-weight:700}
+.qdb{display:flex;gap:8px;margin:10px 0}.qdb .btn{flex:1}
+.rmpk{margin-top:14px;text-align:left}.rmpk>b{display:block;margin-bottom:7px;font:700 14px system-ui,sans-serif}
+.rmpo{display:flex;flex-wrap:wrap;gap:7px}.rmpo button{min-height:40px;padding:0 13px;border-radius:11px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 13.5px system-ui,sans-serif;cursor:pointer}.rmpo button.on{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--card))}
+.qed .qwb{max-height:86vh;overflow:auto}.qed .qez{margin-top:10px}.qed .focr{margin-top:12px!important}.qed .btn.sm{margin-top:12px}

@@ -25,15 +25,9 @@ final class WatchStore: NSObject, ObservableObject, WCSessionDelegate {
         }
     }
 
-    /// Yeni görev işaretlenebilecek an.
-    var nextTime: Date {
-        let phone = Date(timeIntervalSince1970: (state?.next ?? 0) / 1000)
-        return max(phone, marks.values.max()?.addingTimeInterval(Mark.wait) ?? .distantPast)
-    }
-
     func complete(_ quest: DayState.Quest) {
         let now = Date()
-        guard !quest.d, state?.work != true, nextTime <= now else { return }
+        guard !quest.d, state?.work != true else { return }
         marks[quest.id] = now
         disk.set(marks, forKey: "isaret")
         WCSession.default.transferUserInfo(["id": quest.id, "day": DayState.key(now), "at": (now.timeIntervalSince1970 * 1000).rounded()])
