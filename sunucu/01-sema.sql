@@ -1,8 +1,9 @@
 -- Görev Diyarı online sunucusu (Supabase / PostgreSQL 15+). Baştan çalıştırılabilir: var olan veriyi silmez.
--- Bütün tablolar "oyun" şemasındadır ve dışarıya kapalıdır. Oyun yalnızca en alttaki üç işlevi çağırır:
+-- Bütün tablolar "oyun" şemasındadır ve dışarıya kapalıdır. Oyun yalnızca en alttaki dört işlevi çağırır:
 --   oyun_yap(kimlik, anahtar, işlem no, tür, bilgi)  değiştiren her şey. Aynı işlem no iki kez gelirse ikinci kez yapılmaz.
 --   oyun_bak(kimlik, anahtar, tür, bilgi)            okuma.
 --   oyun_koy(kimlik, anahtar, veri)                  oyuncunun köyünü ve evini saklar.
+--   oyun_dost(kimlik, anahtar, tür, bilgi)           arkadaş listesi ve görev onayı.
 -- Oyuncunun parolası yoktur: telefon rastgele bir anahtar üretir, sunucu yalnızca özetini saklar.
 -- Bilinçli hatalar "E_" ile başlar, telefon bunları görünce altını ve eşyayı geri verir.
 create schema if not exists oyun;
@@ -58,6 +59,16 @@ create table if not exists oyun.blocks(player uuid not null references oyun.play
 create index if not exists blocks_other on oyun.blocks(other);
 -- Oyuncunun köyü ve evi: telefonun gönderdiği düz veri, başkaları gezerken okunur.
 create table if not exists oyun.villages(player uuid primary key references oyun.players on delete cascade, v jsonb not null, at timestamptz not null default now());
+-- Arkadaşlık: a isteği gönderen, b alan. Satır silinmez, gone = bitti. Kod, birbirini bulmak içindir.
+alter table oyun.players add column if not exists code text unique;
+create table if not exists oyun.friends(a uuid not null references oyun.players on delete cascade, b uuid not null references oyun.players on delete cascade,
+  ok boolean not null default false, gone boolean not null default false, at timestamptz not null default now(), primary key(a, b));
+create index if not exists friends_b on oyun.friends(b);
+-- Görev onayı: b boşsa bütün arkadaşlar cevaplayabilir. st: 0 bekliyor, 1 onaylandı, 2 onaylanmadı. Görevin adı cevaptan sonra boşaltılır.
+create table if not exists oyun.asks(id uuid primary key, p uuid not null references oyun.players on delete cascade, b uuid references oyun.players on delete cascade,
+  txt text not null, st int not null default 0, seen boolean not null default false, by_name text, at timestamptz not null default now());
+create index if not exists asks_p on oyun.asks(p, at desc);
+create index if not exists asks_b on oyun.asks(b);
 do $$ declare t text; begin
   for t in select tablename from pg_tables where schemaname = 'oyun' loop execute format('alter table oyun.%I enable row level security', t); end loop; end $$;
 
@@ -249,6 +260,57 @@ declare me oyun.players; r jsonb := '{"ok":1}'; it jsonb; n int; g oyun.goods; x
   insert into oyun.ops(op, player, res) values(oyun_yap.op, p, r); return r;
 exception when invalid_text_representation or not_null_violation or foreign_key_violation or numeric_value_out_of_range then raise exception 'E_NUM'; end $$;
 
+create or replace function oyun.friend(p uuid, o uuid) returns boolean language sql stable set search_path = '' as $$
+  select exists(select 1 from oyun.friends where ok and not gone and ((a = p and b = o) or (a = o and b = p))) and not oyun.blocked(p, o) $$;
+create or replace function oyun.waiting(who uuid) returns setof oyun.asks language sql stable set search_path = '' as $$
+  select x.* from oyun.asks x where x.st = 0 and x.at > now() - interval '48 hours' and x.p <> who and (x.b = who or x.b is null)
+    and x.p in (select case when f.a = who then f.b else f.a end from oyun.friends f where f.ok and not f.gone and who in (f.a, f.b)) and oyun.friend(who, x.p) $$;
+
+-- Arkadaş listesi ve görev onayı. Bütün istekler yeniden gönderilebilir: ikinci kez bir şey değiştirmez.
+create or replace function public.oyun_dost(p uuid, k text, tur text, b jsonb default '{}') returns jsonb
+language plpgsql security definer set search_path = '' as $$
+#variable_conflict use_variable
+declare me oyun.players; r jsonb := '{"ok":1}'; o uuid; v text; n int; x oyun.asks; begin
+  me := oyun.auth(p, k); perform 1 from oyun.players where id = p for no key update;
+  if tur = 'liste' then
+    if me.code is null then
+      for n in 1..5 loop
+        select string_agg(substr('ABCDEFGHJKLMNPQRSTUVWXYZ23456789', 1 + floor(random() * 32)::int, 1), '') into v from generate_series(1, 7);
+        begin update oyun.players set code = v where id = p; exit; exception when unique_violation then v := null; end;
+      end loop; me.code := v;
+    end if;
+    update oyun.asks set txt = '' where asks.p = me.id and txt <> '' and at < now() - interval '48 hours';
+    return jsonb_build_object('code', me.code, 'now', floor(extract(epoch from now()) * 1000),
+      'list', (select coalesce(jsonb_agg(jsonb_build_object('id', z.id, 'name', z.name, 'lv', z.lv, 'streak', z.streak, 'on', z.seen_at > now() - interval '12 minutes') order by z.seen_at desc), '[]')
+        from oyun.friends f join oyun.players z on z.id = case when f.a = me.id then f.b else f.a end where f.ok and not f.gone and me.id in (f.a, f.b) and not z.banned and not oyun.blocked(me.id, z.id)),
+      'in', (select coalesce(jsonb_agg(jsonb_build_object('id', z.id, 'name', z.name, 'lv', z.lv) order by f.at), '[]') from oyun.friends f join oyun.players z on z.id = f.a where f.b = me.id and not f.ok and not f.gone and not z.banned and not oyun.blocked(me.id, z.id)),
+      'out', (select coalesce(jsonb_agg(jsonb_build_object('id', z.id, 'name', z.name, 'lv', z.lv) order by f.at), '[]') from oyun.friends f join oyun.players z on z.id = f.b where f.a = me.id and not f.ok and not f.gone and not oyun.blocked(me.id, z.id)),
+      'asks', (select coalesce(jsonb_agg(jsonb_build_object('id', w.id, 'p', w.p, 'who', oyun.nm(w.p), 'txt', w.txt, 'at', w.at) order by w.at), '[]') from oyun.waiting(me.id) w));
+  elsif tur = 'ekle' then
+    if (b->>'code') is not null then select id into o from oyun.players where code = upper(regexp_replace(b->>'code', '[^A-Za-z0-9]', '', 'g')) and not banned;
+    else select id into o from oyun.players where id = (b->>'who')::uuid and not banned; end if;
+    if o is null or oyun.blocked(p, o) then raise exception 'E_GONE'; end if; if o = p then raise exception 'E_OWN'; end if;
+    if oyun.friend(p, o) then return r; end if;
+    if (select count(*) from oyun.friends f where not f.gone and (f.a = p or (f.b = p and f.ok))) >= 50 then raise exception 'E_MANY'; end if;
+    update oyun.friends f set ok = true, at = now() where f.a = o and f.b = p and not f.gone; if found then return '{"ok":1,"dost":1}'; end if;
+    insert into oyun.friends as f(a, b) values(p, o) on conflict on constraint friends_pkey do update set gone = false, ok = false, at = now() where f.gone;
+  elsif tur = 'kabul' then update oyun.friends f set ok = true, at = now() where f.a = (b->>'who')::uuid and f.b = p and not f.gone; if not found then raise exception 'E_GONE'; end if;
+  elsif tur = 'sil' then o := (b->>'who')::uuid; update oyun.friends f set gone = true, ok = false where (f.a = p and f.b = o) or (f.a = o and f.b = p);
+  elsif tur = 'sor' then
+    if exists(select 1 from oyun.asks where id = (b->>'id')::uuid and asks.p = me.id) then return r; end if;
+    v := oyun.txt(b->>'txt', 80); if v = '' then raise exception 'E_EMPTY'; end if; o := (b->>'who')::uuid;
+    if o is not null and not oyun.friend(p, o) or o is null and not exists(select 1 from oyun.friends f where f.ok and not f.gone and p in (f.a, f.b)) then raise exception 'E_FRIEND'; end if;
+    if (select count(*) from oyun.asks where asks.p = me.id and at > now() - interval '20 hours') >= 8 then raise exception 'E_ASKS'; end if;
+    insert into oyun.asks(id, p, b, txt) values((b->>'id')::uuid, me.id, o, v);
+  elsif tur = 'cevap' then
+    select * into x from oyun.asks where id = (b->>'id')::uuid for update; if x.id is null then raise exception 'E_GONE'; end if;
+    if x.st > 0 or not exists(select 1 from oyun.waiting(p) w where w.id = x.id) then raise exception 'E_GONE'; end if;
+    update oyun.asks set st = case when b->>'ok' = '1' then 1 else 2 end, by_name = me.name, txt = '' where id = x.id;
+  elsif tur = 'gordu' then update oyun.asks set seen = true where asks.p = me.id and st > 0 and id in (select z::uuid from jsonb_array_elements_text(b->'ids') z);
+  else raise exception 'E_KIND'; end if;
+  return r;
+exception when invalid_text_representation or not_null_violation or foreign_key_violation or unique_violation then raise exception 'E_NUM'; end $$;
+
 -- Köyünü gönderir. Başkalarına yazı taşımasın diye yalnızca sayı ve kısa kimlikler kabul edilir.
 create or replace function public.oyun_koy(p uuid, k text, v jsonb) returns jsonb
 language plpgsql security definer set search_path = '' as $$
@@ -269,7 +331,9 @@ declare me oyun.players; r jsonb; n int; v text; begin
       'inbox', (select coalesce(jsonb_agg(jsonb_build_object('id', id, 'item', item, 'gold', gold, 'why', why, 'who', who) order by id), '[]') from (select * from oyun.inbox where player = p order by id limit 50) z),
       'trades', (select count(*) from oyun.trades where (b = p and bi is null) or (a = p and bi is not null)),
       'area', (select area from oyun.stalls where player = p),
-      'last', (select coalesce(max(id), 0) from oyun.msgs where ch = 0 and not hidden and player <> p));
+      'last', (select coalesce(max(id), 0) from oyun.msgs where ch = 0 and not hidden and player <> p),
+      'dost', (select count(*) from oyun.friends f where f.b = p and not f.ok and not f.gone and not oyun.blocked(p, f.a)), 'sor', (select count(*) from oyun.waiting(p)),
+      'onay', (select coalesce(jsonb_agg(jsonb_build_object('id', x.id, 'st', x.st, 'by', x.by_name)), '[]') from oyun.asks x where x.p = me.id and x.st > 0 and not x.seen));
   elsif tur = 'area' then
     n := coalesce((b->>'n')::int, (select area from oyun.stalls where player = p), (select min(area) from oyun.stalls), 1);
     r := jsonb_build_object('n', n, 'areas', (select coalesce(jsonb_agg(jsonb_build_array(area, c) order by area), '[]') from (select area, count(*) c from oyun.stalls group by area) z),
@@ -292,6 +356,7 @@ declare me oyun.players; r jsonb; n int; v text; begin
       where m.ch = n and m.id > coalesce((b->>'after')::bigint, 0) and not m.hidden and not o.banned and not exists(select 1 from oyun.blocks y where y.player = p and y.other = m.player) order by m.id desc limit 50) z;
   elsif tur = 'who' then
     select jsonb_build_object('id', o.id, 'name', o.name, 'lv', o.lv, 'pow', o.pow, 'q', o.q, 'streak', o.streak, 'area', (select area from oyun.stalls where player = o.id), 'koy', exists(select 1 from oyun.villages where player = o.id),
+      'ark', (select case when f.ok then 3 when f.a = me.id then 1 else 2 end from oyun.friends f where not f.gone and me.id in (f.a, f.b) and o.id in (f.a, f.b) order by f.ok desc limit 1),
       'blk', exists(select 1 from oyun.blocks y where y.player = p and y.other = o.id)) into r from oyun.players o where o.id = (b->>'who')::uuid; if r is null then raise exception 'E_GONE'; end if;
   elsif tur = 'koyler' then
     select jsonb_build_object('list', coalesce(jsonb_agg(z), '[]')) into r from (select o.id, o.name, o.lv from oyun.villages y join oyun.players o on o.id = y.player
@@ -306,6 +371,6 @@ declare me oyun.players; r jsonb; n int; v text; begin
 exception when invalid_text_representation or numeric_value_out_of_range then raise exception 'E_NUM'; end $$;
 
 revoke all on all functions in schema oyun from public;
-revoke all on function public.oyun_yap(uuid, text, uuid, text, jsonb), public.oyun_bak(uuid, text, text, jsonb), public.oyun_koy(uuid, text, jsonb) from public;
-do $$ begin if exists(select 1 from pg_roles where rolname = 'authenticated') then revoke all on function public.oyun_yap(uuid, text, uuid, text, jsonb), public.oyun_bak(uuid, text, text, jsonb), public.oyun_koy(uuid, text, jsonb) from authenticated; end if; end $$;
-grant execute on function public.oyun_yap(uuid, text, uuid, text, jsonb), public.oyun_bak(uuid, text, text, jsonb), public.oyun_koy(uuid, text, jsonb) to anon;
+revoke all on function public.oyun_yap(uuid, text, uuid, text, jsonb), public.oyun_bak(uuid, text, text, jsonb), public.oyun_koy(uuid, text, jsonb), public.oyun_dost(uuid, text, text, jsonb) from public;
+do $$ begin if exists(select 1 from pg_roles where rolname = 'authenticated') then revoke all on function public.oyun_yap(uuid, text, uuid, text, jsonb), public.oyun_bak(uuid, text, text, jsonb), public.oyun_koy(uuid, text, jsonb), public.oyun_dost(uuid, text, text, jsonb) from authenticated; end if; end $$;
+grant execute on function public.oyun_yap(uuid, text, uuid, text, jsonb), public.oyun_bak(uuid, text, text, jsonb), public.oyun_koy(uuid, text, jsonb), public.oyun_dost(uuid, text, text, jsonb) to anon;
