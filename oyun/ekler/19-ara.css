@@ -1,0 +1,10 @@
+/* Arama: ayarlar düğmesinin altındaki büyüteç ve açtığı kutu */
+.arab{position:fixed;right:12px;top:calc(70px + var(--sat,0px));z-index:3;width:48px;height:48px;padding:0;border-radius:15px;border:1.5px solid rgba(255,214,120,.55);background:rgba(20,12,44,.8);color:#fff;font-size:21px;line-height:1;cursor:pointer}
+body.battle .arab,body.focus .arab,body.open .arab,body.fson .arab{opacity:0;pointer-events:none}
+.arao{position:fixed;inset:0;z-index:20;background:rgba(8,4,20,.72);padding:calc(14px + var(--sat,0px)) 12px 12px}
+.arax{max-width:440px;margin:0 auto;max-height:min(560px,calc(100vh - 40px - var(--sat,0px)));display:flex;flex-direction:column;box-sizing:border-box;padding:12px;border-radius:18px;background:var(--panel);border:1px solid var(--line);color:var(--ink)}
+.arah{flex:none;display:flex;gap:8px}.arah input{flex:1;min-width:0;height:44px;box-sizing:border-box;padding:0 13px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:16px system-ui,sans-serif}
+.arah button{flex:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;cursor:pointer}
+.aral{min-height:0;overflow-y:auto;margin-top:10px}.aral .sec2{margin-top:2px}
+.arag{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.arag button{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;padding:11px 4px 9px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 12.5px/1.2 system-ui,sans-serif;cursor:pointer}.arag i{font:normal 26px/1 system-ui,sans-serif}
+.arar{display:flex;align-items:center;gap:11px;width:100%;min-height:50px;margin-bottom:6px;padding:6px 11px;border-radius:13px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-align:left;cursor:pointer}.arar>i{flex:none;width:34px;text-align:center;font:normal 23px/1 system-ui,sans-serif}.arar>div{flex:1;min-width:0}.arar b{display:block;font:700 14.5px/1.25 system-ui,sans-serif}.arar small{display:block;color:var(--muted);font:12.5px/1.3 system-ui,sans-serif}
