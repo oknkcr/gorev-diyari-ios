@@ -287,4 +287,5 @@ exception when invalid_text_representation or numeric_value_out_of_range then ra
 
 revoke all on all functions in schema oyun from public;
 revoke all on function public.oyun_yap(uuid, text, uuid, text, jsonb), public.oyun_bak(uuid, text, text, jsonb) from public;
+do $$ begin if exists(select 1 from pg_roles where rolname = 'authenticated') then revoke all on function public.oyun_yap(uuid, text, uuid, text, jsonb), public.oyun_bak(uuid, text, text, jsonb) from authenticated; end if; end $$;
 grant execute on function public.oyun_yap(uuid, text, uuid, text, jsonb), public.oyun_bak(uuid, text, text, jsonb) to anon;
