@@ -62,4 +62,4 @@ if(q.due){var db=ekBtn("sm","🗑️ Görevi sil");db.onclick=function(){if(!db.
 /* ---- Arkadaş onayı (20-arkadas.js çağırır). K = {id, n, st, got}: aynı XP ve altın bir kez daha. Görev silinmiş olabilir */
 function qAskOk(q){return qDone(q)&&!!q.got&&!q.got.no&&q.got.x>0&&qFocOk(q)}
 function qDouble(K){var x=Math.max(0,Math.round(K.got.x||0)),g=Math.max(0,Math.round(K.got.g||0));data.xp+=x;data.gold+=g;inc("xp",x);inc("gold",g);if(ST[K.st])data.sx[K.st]=(data.sx[K.st]||0)+x;addLog("🤝 Arkadaş onayı: "+K.n+" (+"+x+" XP, +"+g+" altın)");pushRw("🤝 Onaylandı: "+K.n,[{e:"⭐",t:"+"+x+" XP",r:2},{e:"🪙",t:g+" altın",r:2}],2);save();return{x:x,g:g}}
-[[1,"Sözünün eri",40],[25,"Kanıtın gücü",200],[100,"Şüpheye yer yok",700]].forEach(function(q){ekAch("prf_"+q[0],"Görev","✅",q[1],q[0]+" kanıtlı görev bitir",function(){return C("prf")},q[0],q[2])});
+[[1,"Kanıtı cebinde",40],[25,"Kanıtın gücü",200],[100,"Şüpheye yer yok",700]].forEach(function(q){ekAch("prf_"+q[0],"Görev","✅",q[1],q[0]+" kanıtlı görev bitir",function(){return C("prf")},q[0],q[2])});

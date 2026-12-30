@@ -144,6 +144,31 @@ test("sunucu kuralları", { skip: !db && "DENEME_DB yok" }, async (t) => {
     assert.match(call("select to_jsonb(p) from oyun.villages p").e, /permission denied/);
   });
 
+  await t.test("arkadaşlık ve görev onayı", () => {
+    const d = make("Mert"), e = make("Nil"), f = make("Okan");
+    const dost = (p, tur, x = {}) => call(`select oyun_dost(${lit(p.id)}, ${lit(p.key)}, ${lit(tur)}, ${lit(x)}::jsonb)`);
+    const code = dost(e, "liste").code; assert.match(code, /^[A-Z2-9]{7}$/); assert.equal(dost(e, "liste").code, code);
+    const sor = (p, x = {}) => { const id = randomUUID(); return { id, r: dost(p, "sor", { id, txt: "Kitap oku", ...x }) }; };
+    assert.equal(sor(d).r.e, "E_FRIEND"); assert.equal(dost(d, "ekle", { code: "AAAAAAA" }).e, "E_GONE"); assert.equal(dost(e, "ekle", { code }).e, "E_OWN");
+    assert.deepEqual(dost(d, "ekle", { code: code.toLowerCase() }), { ok: 1 }); assert.deepEqual(dost(d, "ekle", { code }), { ok: 1 });
+    assert.equal(e.bak("sync").dost, 1); assert.equal(sor(d).r.e, "E_FRIEND"); assert.equal(dost(d, "kabul", { who: e.id }).e, "E_GONE", "kendi isteğini kabul edemez");
+    assert.equal(d.bak("who", { who: e.id }).ark, 1); assert.equal(e.bak("who", { who: d.id }).ark, 2);
+    dost(e, "kabul", { who: d.id }); assert.equal(dost(d, "liste").list[0].name, "Nil"); assert.equal(e.bak("who", { who: d.id }).ark, 3); assert.equal(f.bak("who", { who: d.id }).ark, null);
+    const q = sor(d); assert.deepEqual(q.r, { ok: 1 }); assert.deepEqual(dost(d, "sor", { id: q.id, txt: "Kitap oku" }), { ok: 1 });
+    assert.equal(e.bak("sync").sor, 1); assert.equal(f.bak("sync").sor, 0); assert.equal(dost(e, "liste").asks[0].txt, "Kitap oku");
+    assert.equal(dost(f, "cevap", { id: q.id, ok: 1 }).e, "E_GONE"); assert.equal(dost(d, "cevap", { id: q.id, ok: 1 }).e, "E_GONE", "kendi görevini onaylayamaz");
+    dost(e, "cevap", { id: q.id, ok: 1 }); assert.equal(dost(e, "cevap", { id: q.id, ok: 0 }).e, "E_GONE");
+    assert.deepEqual(d.bak("sync").onay, [{ id: q.id, st: 1, by: "Nil" }]); assert.equal(sql("select count(*) from oyun.asks where txt <> ''"), "0");
+    dost(e, "gordu", { ids: [q.id] }); assert.equal(d.bak("sync").onay.length, 1); dost(d, "gordu", { ids: [q.id] }); assert.equal(d.bak("sync").onay.length, 0);
+    assert.equal(sor(d, { who: f.id }).r.e, "E_FRIEND"); assert.equal(sor(d, { txt: "siktir" }).r.e, "E_WORD");
+    for (let i = 0; i < 7; i++) assert.deepEqual(sor(d, { who: e.id }).r, { ok: 1 }); assert.equal(sor(d).r.e, "E_ASKS");
+    sql("update oyun.asks set at = now() - interval '49 hours'"); assert.equal(e.bak("sync").sor, 0);
+    dost(e, "ekle", { who: f.id }); assert.equal(dost(f, "ekle", { who: e.id }).dost, 1);
+    dost(e, "sil", { who: d.id }); assert.equal(dost(d, "liste").list.length, 0); assert.equal(sor(d).r.e, "E_FRIEND");
+    dost(e, "ekle", { who: d.id }); assert.equal(dost(d, "liste").in.length, 1); d.yap("block", { who: e.id }); assert.equal(dost(d, "liste").in.length, 0); assert.equal(dost(e, "ekle", { who: d.id }).e, "E_GONE");
+    assert.match(call("select to_jsonb(p) from oyun.asks p").e, /permission denied/); assert.match(call("select * from oyun.waiting('" + e.id + "')").e, /permission denied/);
+  });
+
   await t.test("tezgâh 3 gün sonra kapanır, hesap silinir", () => {
     a.yap("put", { item: h1, price: 5 });
     sql(`update oyun.players set seen_at = now() - interval '4 days' where id = '${a.id}'`); c.bak("sync");

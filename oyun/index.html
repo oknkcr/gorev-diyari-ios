@@ -338,7 +338,7 @@ body.open .toast{top:calc(62px + var(--sat,0px))}
 .tpf.go{animation:tpf .42s ease-out both}
 @keyframes tpr{0%{transform:scale(.2)}100%{transform:scale(1.6)}}
 @keyframes tpf{0%{scale:.96}35%{opacity:1;scale:1.03}100%{opacity:0;scale:1.06}}
-img.gpv{display:block;width:auto;max-width:100%;object-fit:contain;margin-left:auto;margin-right:auto;-webkit-user-drag:none;pointer-events:none}
+img.gpv,canvas.gpv{display:block;width:auto;max-width:100%;object-fit:contain;margin-left:auto;margin-right:auto;-webkit-user-drag:none;pointer-events:none}
 .glc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none}
 body.glon .glc{display:block}body.glon .stage #sc{visibility:hidden}
 button,.it,.slt,.kc,.evc,.dlr{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
@@ -2294,7 +2294,7 @@ gl.viewport(0,0,px,px);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DE
 var TR=[];nodes.forEach(function(n){n.wm=mMul(root,n.m);var tr=n.raw?glTex(n.raw,n.s[0],n.s[1],C).tr:n.col[3]<.99;if(tr)TR.push(n);else glCube(n,C)});if(TR.length){gl.depthMask(false);TR.forEach(function(n){glCube(n,C)});gl.depthMask(true)}
 var GW=nodes.filter(function(n){return n.g});if(GW.length){gl.depthMask(false);gl.blendFunc(gl.ONE,gl.ONE);gl.uniform1f(u.E,2);[[1.2,.22],[3,.09]].forEach(function(sh){gl.uniform1f(u.A,sh[1]);GW.forEach(function(n){gl.uniformMatrix4fv(u.M,false,glF(n.wm));gl.uniform3f(u.S,n.s[0]+sh[0]*2,n.s[1]+sh[0]*2,n.s[2]+sh[0]*2);gl.uniform3f(u.G,n.g[0],n.g[1],n.g[2]);gl.drawArrays(gl.TRIANGLES,0,36)})});gl.depthMask(true);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.uniform1f(u.E,0)}
 var url2;if(it.px)url2=document.createElement("canvas"),url2.width=url2.height=px,url2.getContext("2d").drawImage(C.cv,0,0);else{try{url2=C.cv.toDataURL("image/png")}catch(e){return null}if(!url2||url2.length<200)return null}if(it.px)return{cv:url2,at:function(x,y,z){var w=[0,1,2].map(function(a){return root[a]*x-root[4+a]*y+root[8+a]*z+root[12+a]}),f=PP/(PP-w[2]);return[(S/2+(w[0]-S/2)*f)/S*100,(S/2+(w[1]-S/2)*f)/S*100]}};return GPC[key]={u:url2,g:glow}}
-function preview(it){if(it.s==="pet"&&!it.ev)it=petEv(it);var G=null;try{G=glPrev(it)}catch(e){G=null}if(G){var im=document.createElement("img");im.className="pv gpv";im.src=G.u;im.alt=it.n||"";im.draggable=false;if(G.g)im.style.filter="drop-shadow(0 0 5px "+G.g+")";return im}var d=document.createElement("div");d.innerHTML=itemSVG(it);return d.firstChild}
+function preview(it){if(it.s==="pet"&&!it.ev)it=petEv(it);var G=null;try{G=glPrev(it)}catch(e){G=null}if(G&&G.cv){G.cv.className="pv gpv";return G.cv}if(G){var im=document.createElement("img");im.className="pv gpv";im.src=G.u;im.alt=it.n||"";im.draggable=false;if(G.g)im.style.filter="drop-shadow(0 0 5px "+G.g+")";return im}var d=document.createElement("div");d.innerHTML=itemSVG(it);return d.firstChild}
 /* parallax arka plan katmanları */
 function url(svg){return 'url("data:image/svg+xml,'+encodeURIComponent(svg)+'")'}
 /* Ses ve müzik: dosya yok, hepsi WebAudio ile üretilir. data.snd: {fx,mu} 0 = kapalı */
