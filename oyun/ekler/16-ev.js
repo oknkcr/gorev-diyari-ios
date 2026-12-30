@@ -53,7 +53,7 @@ var FSR={orm:["🌲","Orman takımı"],sry:["👑","Saray takımı"],bhc:["🌷"
 HRM=[{id:"sal",e:"🛋️",n:"Salon"},{id:"yat",e:"🛏️",n:"Yatak odası",g:600,mt:{log:10,stone:10}},{id:"bah",e:"🌳",n:"Bahçe",g:900,mt:{log:15,flower:10},o:1},{id:"mut",e:"🍳",n:"Mutfak",g:1500,mt:{oak:10,stone:20}},{id:"cal",e:"📚",n:"Çalışma odası",g:2500,mt:{oak:15,iron:15}},{id:"kul",e:"🔭",n:"Kule odası",g:4500,mt:{crystal:10,goldore:15,oak:15}}],
 HSZ={6:{to:8,g:800,mt:{log:15,stone:15}},8:{to:10,g:2500,mt:{oak:15,iron:12}}},HMX=40,
 WLC=[["#e8d6b0","#d9c49a"],["#c9d9e8","#b3c8dc"],["#d9c9e8","#c6b2da"],["#cfe3c4","#bbd4ad"],["#e8c4c4","#dab0b0"],["#f2efe8","#e2ddd2"],["#5a6a8a","#4c5a78"],["#7a4a4a","#683e3e"]],FLC=["#a8703f","#6b4a32","#8d939c","#c9a777","#e4dccb","#4a4a5a"],
-WPT=["Düz","Çizgili","Ahşap","Tuğla","Yıldızlı"],FPT=["Kare","Tahta","Damalı","Taş"],
+EVWP=["Düz","Çizgili","Ahşap","Tuğla","Yıldızlı"],FPT=["Kare","Tahta","Damalı","Taş"],
 TNC=["","#c0392b","#2e6da4","#3f8a45","#7a3a8a","#e0a030","#e8e2d6","#33333d"],hmR="sal",hmS="",hmP=-1;
 function hmD(){return data.hm=data.hm||{p:[],w:0,fl:0}}
 function hmO(id){var H=hmD();return id==="sal"?H:H.rm&&H.rm[id]}
@@ -127,7 +127,7 @@ var L=Object.keys(FUR).filter(function(x){return fuFree(x)>0}).sort(function(a,c
 var g=el("div","kolg");L.forEach(function(x){var c=fuFree(x),y=ekBtn("p","Yerleştir"+(c>1?" ("+c+")":""));y.onclick=function(e){e.stopPropagation();hmS=x;hmP=-1;drawView();$("view").scrollTop=0};g.appendChild(fuCard(x,y,"🛋️ "+FUR[x].k+(FUR[x].rt===hmR?" ×1,5":"")+(FUR[x].sr?" "+FSR[FUR[x].sr][0]:"")))});v.appendChild(g);
 if(R.o)return;v.appendChild(el("div","sec2","Duvar ve zemin"));function cols(L2,on,f,lb,sq){var p=el("div","dyg");L2.forEach(function(c,i){var y=el("button",(sq?"sq":"")+(on===i?" on":""));y.type="button";y.style.background=Array.isArray(c)?c[0]:c;y.setAttribute("aria-label",lb+" "+(i+1));y.onclick=function(e){e.stopPropagation();f(i);save();ekKeep()};p.appendChild(y)});v.appendChild(p)}
 function pats(P0,pre,on,f){v.appendChild(chipRow(P0.map(function(t,i){var ok=!i||(H.pt||hmD().pt||{})[pre+i];return[i,(ok?"":"🔒 ")+t,!ok]}),on||0,function(i){var D=hmD();D.pt=D.pt||{};if(i&&!D.pt[pre+i]){hmAsk("🎨",P0[i],"Bu deseni bir kez al, bütün odalarında kullan.",250,{},"Al",function(){D.pt[pre+i]=1;f(i)});return}f(i);save();ekKeep()}))}
-cols(WLC,H.w||0,function(i){H.w=i},"Duvar rengi");pats(WPT,"w",H.wp,function(i){H.wp=i});cols(FLC,H.fl||0,function(i){H.fl=i},"Zemin rengi",1);pats(FPT,"f",H.fp,function(i){H.fp=i})};
+cols(WLC,H.w||0,function(i){H.w=i},"Duvar rengi");pats(EVWP,"w",H.wp,function(i){H.wp=i});cols(FLC,H.fl||0,function(i){H.fl=i},"Zemin rengi",1);pats(FPT,"f",H.fp,function(i){H.fp=i})};
 /* ---- Marangoz: tarifli eşyalar üretilir, hazır mobilyalar satın alınır ---- */
 var MZC=[["hep","🪚 Hepsi",function(F0){return F0.rc}],["ev","🛋️ Oda",function(F0){return F0.rc&&!F0.o&&!F0.ly}],["dv","🖼️ Duvar ve halı",function(F0){return F0.rc&&F0.ly}],["bh","🌷 Bahçe ve köy",function(F0){return F0.rc&&F0.o}],["hz","🪙 Hazır mobilya",function(F0){return F0.g&&!F0.rc}]],mzC="hep";
 function mzOk(F0){return(F0.lv||0)<=vlL("mar")}
