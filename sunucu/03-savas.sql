@@ -50,7 +50,7 @@ declare g oyun.giants; h bigint; begin
 create or replace function public.oyun_savas(p uuid, k text, tur text, b jsonb default '{}') returns jsonb
 language plpgsql security definer set search_path = '' as $$
 #variable_conflict use_variable
-declare me oyun.players; r jsonb := '{"ok":1}'; a oyun.arena; g oyun.giants; h oyun.giant_hits; c oyun.coops; o uuid; op uuid; n int; op_pts int; d bigint; s text; td date := (now() at time zone 'Europe/Istanbul')::date; begin
+declare me oyun.players; r jsonb := '{"ok":1}'; a oyun.arena; g oyun.giants; h oyun.giant_hits; c oyun.coops; o uuid; op uuid; n int; op_pts int; d bigint; mx bigint; s text; td date := (now() at time zone 'Europe/Istanbul')::date; begin
   me := oyun.auth(p, k);
   perform 1 from oyun.players z where z.id = me.id for no key update;
   if tur = 'ben' then
@@ -116,6 +116,11 @@ declare me oyun.players; r jsonb := '{"ok":1}'; a oyun.arena; g oyun.giants; h o
     select * into h from oyun.giant_hits z where z.week = g.week and z.player = me.id for update;
     if h.day = td and h.dn >= 20 then raise exception 'E_MANY'; end if;
     update oyun.giant_hits z set dmg = z.dmg + d, n = z.n + 1, dn = case when z.day = td then z.dn + 1 else 1 end, day = td, last = op where z.week = g.week and z.player = me.id;
+    -- Hafta içinde yeni oyuncular katıldıkça canavar büyür: can, vuranların toplam gücünün altında kalmaz.
+    if h.n = 0 and g.dead_at is null then
+      select sum(oyun.pow_ok(y.pow)) * 12 * 9 into mx from oyun.giant_hits z join oyun.players y on y.id = z.player where z.week = g.week;
+      update oyun.giants z set hp = z.hp + mx - z.mx, mx = mx where z.week = g.week and z.mx < mx and z.dead_at is null;
+    end if;
     update oyun.giants z set hp = greatest(0, z.hp - d), dead_at = case when z.hp - d <= 0 then coalesce(z.dead_at, now()) else z.dead_at end where z.week = g.week returning * into g;
     r := jsonb_build_object('ok', 1, 'hp', g.hp, 'dead', g.dead_at is not null);
   elsif tur = 'ikililer' then

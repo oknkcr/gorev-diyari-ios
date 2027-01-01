@@ -194,6 +194,7 @@ test("sunucu kuralları", { skip: !db && "DENEME_DB yok" }, async (t) => {
     savas(x, "vur", { id, week: g.week, dmg: 500 }); savas(x, "vur", { id, week: g.week, dmg: 500 }); assert.equal(savas(x, "dev").me.dmg, 500);
     savas(x, "vur", { id: randomUUID(), week: g.week, dmg: 9999999 }); assert.equal(savas(x, "dev").me.dmg, 6500, "gücün 60 katı"); savas(y, "vur", { id: randomUUID(), week: g.week, dmg: 10 });
     const r = savas(y, "dev"); assert.equal(r.me.rank, 2); assert.equal(r.all, 2); assert.equal(r.top[0].name, "Lale");
+    sql("update oyun.giants set mx = 1000, hp = 900"); const v = make("Yeni"); v.yap("me", { name: "Yeni", lv: 5, xp: 900, pow: 100, q: 4, streak: 2, look: {} }); savas(v, "vur", { id: randomUUID(), week: g.week, dmg: 50 }); const w = savas(v, "dev"); assert.equal(w.mx, 220 * 108, "katılanlarla büyür"); assert.equal(w.hp, 900 + 220 * 108 - 1000 - 50);
     sql("update oyun.giants set hp = 5"); assert.equal(savas(y, "vur", { id: randomUUID(), week: g.week, dmg: 100 }).dead, true); assert.equal(savas(y, "dev").hp, 0);
     sql(`update oyun.giant_hits set dn = 20 where player = '${x.id}'`); assert.equal(savas(x, "vur", { id: randomUUID(), week: g.week, dmg: 1 }).e, "E_MANY");
     sql("set session_replication_role = replica; update oyun.giants set week = week - 1; update oyun.giant_hits set week = week - 1"); const n = savas(x, "dev"); assert.equal(n.prev.rank, 1); assert.equal(n.prev.dead, true); assert.equal(n.dead, false); assert.equal(n.me, null);
