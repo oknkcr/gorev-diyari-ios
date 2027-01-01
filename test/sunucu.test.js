@@ -177,6 +177,7 @@ test("sunucu kuralları", { skip: !db && "DENEME_DB yok" }, async (t) => {
     for (const bad of [{ n: "merhaba ben uzun bir yazıyım" }, { n: "<b>" }, { n: "abcdefghijklmnopqrstuvwxyzabc" }, null]) assert.equal(savas(x, "ben", { f: bad }).e, "E_NUM");
     savas(x, "ben", { f }); savas(y, "ben", { f });
     const r0 = savas(x, "arena"); assert.equal(r0.pts, 1000); assert.ok(r0.foes.some((q) => q.id === y.id && q.f.p === 50)); assert.ok(!r0.foes.some((q) => q.id === x.id || q.id === z.id)); assert.ok(!JSON.stringify(r0).includes(y.key));
+    assert.equal(savas(x, "kahraman", { who: y.id }).f.p, 50); assert.equal(savas(x, "kahraman", { who: z.id }).e, "E_GONE");
     savas(y, "arena");
     const d1 = randomUUID(); assert.equal(savas(x, "bitir", { id: d1, win: 1 }).e, "E_GONE"); assert.equal(savas(x, "basla", { id: d1, who: x.id }).e, "E_OWN");
     assert.equal(savas(x, "basla", { id: d1, who: y.id }).ok, 1); assert.equal(savas(x, "basla", { id: d1, who: y.id }).ok, 1);
@@ -186,6 +187,15 @@ test("sunucu kuralları", { skip: !db && "DENEME_DB yok" }, async (t) => {
     x.yap("block", { who: y.id }); assert.equal(savas(x, "basla", { id: randomUUID(), who: y.id }).e, "E_GONE"); assert.ok(!savas(y, "arena").foes.some((q) => q.id === x.id));
     sql(`update oyun.arena set n = 20 where player = '${x.id}'`); assert.equal(savas(x, "basla", { id: randomUUID(), who: null }).e, "E_MANY");
     sql(`update oyun.arena set season = oyun.season(1), pts = 1500 where player = '${x.id}'`); const r1 = savas(x, "arena"); assert.equal(r1.pts, 1200); assert.equal(r1.prev.pts, 1500); assert.equal(r1.win, 0);
+  });
+
+  await t.test("günlük ve haftalık lig: puan iki lige birden yazılır, biten dönem ödül için görünür", () => {
+    const x = make("Irmak"), y = make("Tuna"), lig = (p) => savas(p, "arena").lig, oyna = (p, who, win) => { const id = randomUUID(); savas(p, "basla", { id, who }); savas(p, "bitir", { id, win }); return savas(p, "bitir", { id, win }); };
+    sql("truncate oyun.arena_lig"); let l = lig(x); assert.equal(l.g.pts, 0); assert.equal(l.g.rank, null); assert.equal(l.g.prev, null); assert.ok(l.g.ends > Date.now() && l.g.ends <= Date.now() + 864e5); assert.ok(l.h.ends > Date.now() && l.h.ends <= Date.now() + 7 * 864e5);
+    assert.equal(oyna(x, null, 1).l, 8); assert.equal(oyna(x, y.id, 1).l, 16); oyna(y, null, 0); l = lig(x); assert.deepEqual([l.g.pts, l.g.win, l.g.rank, l.h.pts], [24, 2, 1, 24], "aynı sonuç iki kez sayılmaz");
+    l = lig(y); assert.deepEqual([l.g.pts, l.g.win, l.g.rank], [2, 0, 2]); assert.equal(l.g.top[0].name, "Irmak"); assert.ok(!JSON.stringify(l).includes(x.key));
+    sql("update oyun.arena_lig set per = per - 3"); l = lig(y); assert.equal(l.g.pts, 0); assert.equal(l.g.prev.pts, 2); assert.equal(l.g.prev.rank, 2); assert.equal(l.h.prev.rank, 2);
+    assert.match(call("select to_jsonb(p) from oyun.arena_lig p").e, /permission denied/); assert.match(call("select oyun.lig_of('" + x.id + "', 'g')").e, /permission denied/);
   });
 
   await t.test("dünya canavarı: vuruş bir kez sayılır, güçle sınırlıdır, can sıfırın altına inmez", () => {
