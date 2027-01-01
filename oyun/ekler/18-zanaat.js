@@ -78,9 +78,9 @@ zSeg(v,"zx",zx,[["it","⚔️ Eşyalar"],["use","🧪 Sarf"],["mat","♻️ Dön
 if(zx==="use"){ZNU.slice().sort(function(a,b){return zMat(b[4])-zMat(a[4])}).forEach(function(q){var no=q[6]&&q[6](),can=zMat(q[4])&&!no;v.appendChild(zRow(can,q[1],q[2],no||q[3],zNeed(q[4]),ekBtn(can?"p":"","Üret","znu",q[0],!can)))})}
 else if(zx==="mat"){ZNX.forEach(function(q,i){var h=data.mat[q[0]]||0,can=h>=q[1];v.appendChild(zRow(can,MAT[q[2]][1],q[3]+" × "+MAT[q[2]][0],"Sende "+(data.mat[q[2]]||0)+" tane var",zNeed(function(o){o[q[0]]=q[1];return o}({})),ekBtn(can?"p":"","Dönüştür","znx",i,!can)))})}
 else{var fc=F("cf","all"),fs=F("cs","all");
-v.appendChild(fbar("cf",fc,[["all","Tümü",R2.length],["ok","Üretilebilir",ok.length],["miss","Eksik malzeme",miss.length],["made","Üretilenler",made.length]]));
+v.appendChild(fbar("cf",fc,[["all","Tümü",R2.length],["rare","💠 Nadir setler",R2.filter(function(i){return i.nr}).length],["ok","Üretilebilir",ok.length],["miss","Eksik malzeme",miss.length],["fit","Sınıfıma uygun",R2.filter(itCl).length],["made","Üretilenler",made.length]]));
 v.appendChild(fbar("cs",fs,slotOpts(R2)));
-var L=(fc==="ok"?ok:fc==="miss"?miss:fc==="made"?made:R2).filter(function(i){return fs==="all"||i.s===fs}),w=function(i){return own(i)?2:canCraft(i)?0:1};
+var L=(fc==="ok"?ok:fc==="miss"?miss:fc==="made"?made:fc==="fit"?R2.filter(itCl):fc==="rare"?R2.filter(function(i){return i.nr}):R2).filter(function(i){return fs==="all"||i.s===fs}),w=function(i){return own(i)?4:(canCraft(i)?0:1)+(itCl(i)?0:2)};
 if(!L.length)v.appendChild(el("div","qempty",fc==="ok"?"Şu an üretebileceğin tarif yok. Biraz malzeme topla.":"Bu filtreye uyan tarif yok."));else v.appendChild(grid(L.slice().sort(function(a,b){return w(a)-w(b)||a.r-b.r}),"craft"))}
 v.appendChild(el("div","sec2","🧺 Malzemelerin · "+mt));v.appendChild(matGrid());
 v.appendChild(el("div","sec2","Meslekler"));var jw=el("div","jobs2");for(var jk in JOBS){var lv=jobLv(jk),cur=(data.jx[jk]||0),lo=8*(lv-1)*(lv-1),hi=8*lv*lv,jr=el("div","jr");jr.appendChild(el("span",null,JOBS[jk].e+" "+JOBS[jk].n));jr.appendChild(el("b",null,"Sv "+lv));var pb=el("span","jp"),pi=el("i");pi.style.width=Math.round((cur-lo)/(hi-lo)*100)+"%";pb.appendChild(pi);jr.appendChild(pb);jw.appendChild(jr)}v.appendChild(jw)}
@@ -92,7 +92,7 @@ function shpMix(L,R){L=L.slice();for(var i=L.length-1;i>0;i--){var j=Math.floor(
 function shpDay(){var d=today(),S=data.dks,has=function(id){return data.owned.indexOf(id)>=0};
 if(!S||S.d!==d){var R=seedR("dukkan"+d),P=shpMix(shpAll().filter(function(i){return !has(i.id)}),R),pv=S?S.L:[],L=[],add=function(f){for(var i=0;i<P.length&&L.length<SHN;i++)if(L.indexOf(P[i].id)<0&&f(P[i])){L.push(P[i].id);return}},nw=function(i){return pv.indexOf(i.id)<0};
 /* Dün olmayanlar öne gelir. Önce bütçeye uyan iki eşya, sonra her yuvadan bir tane */
-P=P.filter(nw).concat(P.filter(function(i){return !nw(i)}));var bg=Math.max(100,data.gold);add(function(i){return i.c<=bg});add(function(i){return i.c<=bg});
+P=P.filter(nw).concat(P.filter(function(i){return !nw(i)}));/* Çoğu ürün oyuncunun sınıfına ve seviyesine uyar */var ft=P.filter(function(i){return itSoon(i)||R()<.2});P=ft.concat(P.filter(function(i){return ft.indexOf(i)<0}));var bg=Math.max(100,data.gold);add(function(i){return i.c<=bg});add(function(i){return i.c<=bg});
 shpMix(Object.keys(SL),R).forEach(function(s){if(!L.some(function(id){return B(id).s===s}))add(function(i){return i.s===s})});while(L.length<SHN&&L.length<P.length)add(function(){return true});
 var M=[["stone","log","hide","herb"],["iron","oak","thick","flower"],["goldore","twig","scale","spirit","crystal"]].map(function(g){return shpMix(g,R)}),mm=[[M[0][0],8+Math.floor(R()*5)],[M[1][0],4+Math.floor(R()*4)],[M[1][1],4+Math.floor(R()*4)],[M[2][0],1+Math.floor(R()*3)]].slice(0,SHM);
 S=data.dks={d:d,L:L,m:mm.map(function(q){return[q[0],q[1],Math.ceil(ONV[q[0]]*q[1]*1.6/5)*5,0]})};save()}

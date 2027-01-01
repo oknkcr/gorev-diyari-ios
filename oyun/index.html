@@ -1381,7 +1381,7 @@ function boxPool(r){return IT.filter(function(i){return i.r===r&&!i.wk&&!i.egg&&
 function boxRoll(k,fake){var B2=BOX[k];if(B2.bk){for(var bi=0;bi<B2.bk.length;bi++)if(Math.random()*100<B2.bk[bi][1])return{t:"book",lv:B2.bk[bi][0],r:4}}var o=B2.o,t=Math.random()*100,c=0,ix=0;for(;ix<o.length;ix++){c+=o[ix];if(t<c)break}if(ix>=o.length)ix=0;
 if(ix===0){var mk=MTB,m=mk[Math.floor(Math.random()*mk.length)];return{t:"mat",k:m,q:rint(B2.mq[0],B2.mq[1]),r:0}}
 if(ix===1)return{t:"gold",q:rint(B2.g[0],B2.g[1]),r:0};
-var rr=ix-1,pool=boxItems(k).filter(function(i){return i.r===rr});if(!pool.length)return{t:"gold",q:rint(B2.g[0],B2.g[1]),r:0};var nw=pool.filter(function(i){return data.owned.indexOf(i.id)<0}),src=(!fake&&nw.length&&Math.random()<.85)?nw:pool;return{t:"it",id:src[Math.floor(Math.random()*src.length)].id,r:rr}}
+var rr=ix-1,pool=boxItems(k).filter(function(i){return i.r===rr});if(!pool.length)return{t:"gold",q:rint(B2.g[0],B2.g[1]),r:0};var nw=pool.filter(function(i){return data.owned.indexOf(i.id)<0}),src=(!fake&&nw.length&&Math.random()<.85)?nw:pool;if(!fake)src=itBias(src);return{t:"it",id:src[Math.floor(Math.random()*src.length)].id,r:rr}}
 function boxDrop(ix){if(Math.random()>0.30+ix*0.06)return null;var w=[80-12*ix,18+4.4*ix,2+5.2*ix,2.4*ix],t=Math.random()*(w[0]+w[1]+w[2]+w[3]),k=0;for(;k<3;k++){if(t<w[k])break;t-=w[k]}var key=BOXK[k];data.box=data.box||{};data.box[key]=(data.box[key]||0)+1;inc("box");return key}
 function boxTile(res){var t=el("div","tile r"+res.r);t.style.setProperty("--rc",RAR[res.r][1]);if(res.t==="book"){t.appendChild(el("span","te","📕"));t.appendChild(el("b",null,BOOK[res.lv].n))}else if(res.t==="it"){var it=B(res.id);t.appendChild(preview(it));t.appendChild(el("b",null,it.n))}else if(res.t==="mat"){t.appendChild(el("span","te",MAT[res.k][1]));t.appendChild(el("b",null,res.q+" "+MAT[res.k][0]))}else{t.appendChild(el("span","te","🪙"));t.appendChild(el("b",null,res.q+" altın"))}return t}
 function boxApply(res){if(res.t==="book"){giveBook(res.lv);return"📕 "+BOOK[res.lv].n}if(res.t==="mat"){data.mat[res.k]=(data.mat[res.k]||0)+res.q;return MAT[res.k][1]+" "+res.q+" "+MAT[res.k][0]}if(res.t==="gold"){data.gold+=res.q;inc("gold",res.q);return"🪙 "+res.q+" altın"}var it=B(res.id);if(data.owned.indexOf(res.id)>=0){var gg=Math.max(40,Math.round(it.c*.5));data.gold+=gg;res.dup=gg;return it.n+" (zaten sende, +"+gg+" 🪙)"}data.owned.push(res.id);if(res.r>=3)inc("boxrare");return it.n}
@@ -1566,8 +1566,8 @@ function betterThan(i,base){if(data.eq[i.s]===i.id)return false;if(i.s==="pet")r
 /* Setin farklı yuvalara giren üçlüleri, yalnızca sahip olunan parçalardan */
 function setTri(S){var o=S.it.filter(function(i){return data.owned.indexOf(i)>=0}),r=[];for(var a=0;a<o.length;a++)for(var b=a+1;b<o.length;b++)for(var c=b+1;c<o.length;c++){var x=B(o[a]).s,y=B(o[b]).s,z=B(o[c]).s;if(x!==y&&x!==z&&y!==z)r.push([o[a],o[b],o[c]])}return r}
 function eqMax(eq,moves){var bs=eqScore(eq),hit=true;while(hit){hit=false;var be=null;moves.forEach(function(m){var e=eqPut(eq,m),v=eqScore(e);if(v>bs+1e-6){bs=v;be=e}});if(be){eq=be;hit=true}}return{eq:eq,v:bs}}
-function bestEq(){var own=data.owned.map(B).filter(function(i){return i&&i.s!=="pet"}),mv=own.map(function(i){return[i.id]}),top={},R;SETS.forEach(function(S){mv=mv.concat(setTri(S))});
-own.forEach(function(i){if(!top[i.s]||petSum(i)>petSum(B(top[i.s])))top[i.s]=i.id});R=[data.eq,Object.assign({},data.eq,top)].map(function(e){return eqMax(e,mv)});R=R[1].v>R[0].v+1e-6?R[1]:R[0];
+function bestEq(){var own=data.owned.map(B).filter(function(i){return i&&i.s!=="pet"&&!itNo(i)}),mv=own.map(function(i){return[i.id]}),top={},R;SETS.forEach(function(S){mv=mv.concat(setTri(S))});
+own.forEach(function(i){if(!top[i.s]||petSum(i)>petSum(B(top[i.s])))top[i.s]=i.id});var cu=itEq(data.eq);R=[cu,Object.assign({},cu,top)].map(function(e){return eqMax(e,mv)});R=R[1].v>R[0].v+1e-6?R[1]:R[0];
 if(!data.eq.pet){var P=data.owned.map(B).filter(function(i){return i&&i.s==="pet"}).sort(function(a,b){return petSum(b)-petSum(a)})[0];if(P)R.eq=eqPut(R.eq,[P.id])}return R.eq}
 function eqDiff(a,b){var n=0;for(var k in SL)if((a[k]||"")!==(b[k]||""))n++;return n}
 /* Eşyanın taşlar dahil bütün değerleri, yüzdeler yüzde sayısı olarak */
@@ -1575,11 +1575,11 @@ function itAll(i){var o=itStats(i);if(!i||i.s==="pet")return o;var g=gemSum(sock
 function bagAct(a,v){var it;
 if(a==="bslot"){bagOpen=bagOpen===v?"all":v}
 else if(a==="bflt"){if(v==="new"){bagNew=data.owned.filter(isNew);bagNew.forEach(snSee)}bagOpen=v}
-else if(a==="bsel"){it=B(v);if(!it)return true;bagUn=null;snSee(v);if(data.eq[it.s]===v){data.eq[it.s]="";addLog(it.n+" çıkarıldı")}else{data.eq[it.s]=v;addLog(it.n+" kuşanıldı")}sfx("equip")}
+else if(a==="bsel"){it=B(v);if(!it)return true;if(data.eq[it.s]!==v&&itNo(it)){snSee(v);save();toast(itNo(it));return true}bagUn=null;snSee(v);if(data.eq[it.s]===v){data.eq[it.s]="";addLog(it.n+" çıkarıldı")}else{data.eq[it.s]=v;addLog(it.n+" kuşanıldı")}sfx("equip")}
 else if(a==="best"){var e=bestEq(),n=eqDiff(e,data.eq);if(!n){toast("✓ En iyi eşyaların zaten takılı");return true}bagWear(e,"En iyi eşyalar takıldı")}
 else if(a==="bundo"){if(bagUn){data.eq=bagUn;bagUn=null;sfx("equip");toast("↩ Önceki eşyaların geri takıldı")}}
 else if(a==="bset"){var S=SETS.filter(function(x){return x.id===v})[0],b=null,bv=-1;setTri(S).forEach(function(t){var q=eqPut(data.eq,t),w=eqScore(q);if(w>bv){bv=w;b=q}});if(b)bagWear(b,S.n+" takıldı")}
-else if(a==="ldw"){var L=data.ld&&data.ld[+v],q2={},lost=0;if(!L)return true;for(var k in L.eq){it=B(L.eq[k]);if(!it)continue;if(data.owned.indexOf(it.id)>=0)q2[k]=it.id;else{lost++;if(data.eq[k])q2[k]=data.eq[k]}}bagWear(q2,L.n+" takımı takıldı"+(lost?", "+lost+" eşya artık sende yok":""))}
+else if(a==="ldw"){var L=data.ld&&data.ld[+v],q2={},lost=0,lk=0;if(!L)return true;for(var k in L.eq){it=B(L.eq[k]);if(!it)continue;if(data.owned.indexOf(it.id)>=0&&!itNo(it))q2[k]=it.id;else{if(data.owned.indexOf(it.id)>=0)lk++;else lost++;if(data.eq[k])q2[k]=data.eq[k]}}bagWear(q2,L.n+" takımı takıldı"+(lost?", "+lost+" eşya artık sende yok":"")+(lk?", "+lk+" eşyanın şartı tutmuyor":""))}
 else if(a==="lds"){data.ld=data.ld||[];var i=+v,c={};for(var k2 in SL)if(data.eq[k2])c[k2]=data.eq[k2];data.ld[i]={n:ldName(i),eq:c};data.ldn=data.ldn||{};toast("👕 "+ldName(i)+" takımı kaydedildi")}
 else return false;
 save();var y2=a==="bslot"||a==="bflt"?0:bagScr();draw();bagScr(y2);return true}
@@ -1725,13 +1725,13 @@ function clsR(k){var n=0;CLR.forEach(function(q,i){if(clsX(k)>=q[0])n=i});return
 function clsP(k){k=k||data.cls;var o={};if(!CLS[k])return o;var f=1+.2*clsR(k);for(var i in CLS[k].p)o[i]=Math.round(CLS[k].p[i]*f*1000)/1000;return o}
 function clsFx(k){var P=clsP(k),a=[];for(var i in P)a.push(i==="ls"?"verdiği hasarın "+pct(P[i])+"'i kadar can":i==="critM"?"kritik hasarı +"+pct(P[i]):fxText(i,P[i]));return a.join(" · ")}
 function pct(v){return"%"+Math.round(v*1000)/10}
-function clsPick(k){var C0=CLS[k];if(!C0||data.cls===k)return;if(data.cls){if(data.gold<CLSG){toast("Sınıf değiştirmek "+CLSG+" altın");return}data.gold-=CLSG;inc("spent",CLSG)}data.cls=k;inc("cls");addLog("Yeni sınıfın: "+C0.n);sfx("level");toast(C0.e+" Artık bir "+C0.n+" oldun")}
+function clsPick(k){var C0=CLS[k];if(!C0||data.cls===k)return;if(data.cls){var cg=clsCost();if(data.gold<cg){toast("Sınıf değiştirmek "+cg+" altın");return}data.gold-=cg;if(cg)inc("spent",cg);delete data.cfr}data.cls=k;inc("cls");addLog("Yeni sınıfın: "+C0.n);sfx("level");toast(C0.e+" Artık bir "+C0.n+" oldun")}
 function drawCls(v){var cur=CLS[data.cls],K=Object.keys(CLS);v.appendChild(phead("🎖️","Sınıf","Sınıfın sana savaşta kullandığın bir yetenek ve kalıcı güçler verir. Kendi özelliğindeki gerçek görevler %10 fazla XP kazandırır ve sınıfının rütbesini yükseltir.",cur?cur.e:"❔",cur?cur.n:"seçilmedi"));
 if(!cur)v.appendChild(el("p","clsi","Hayatında en çok neyi geliştirmek istiyorsun? İlk seçim bedava, sonra "+CLSG+" altına değiştirebilirsin."));
 K.forEach(function(k){var X=CLS[k],on=data.cls===k,S=SKL[X.sk],R=clsR(k),nx=CLR[R+1],c=el("div","clsc"+(on?" on":""));c.style.setProperty("--cc",X.c);var h=el("div","clsh");h.appendChild(el("span",null,X.e));var ht=el("div");ht.appendChild(el("b",null,X.n));ht.appendChild(el("small",null,X.d));h.appendChild(ht);if(on||clsX(k))h.appendChild(el("em",null,CLR[R][1]));c.appendChild(h);
-[["📜",ST[X.st].e+" "+ST[X.st].n+" görevleri +%10 XP"],["💠",clsFx(k)],[S.e,S.n+": "+S.d+" · "+S.cd+" turda bir"]].forEach(function(q){var l=el("div","clsl");l.appendChild(el("span",null,q[0]));l.appendChild(el("span",null,q[1]));c.appendChild(l)});
+[["📜",ST[X.st].e+" "+ST[X.st].n+" görevleri +%10 XP"],["💠",clsFx(k)],[S.e,S.n+": "+S.d+" · "+S.cd+" turda bir"],["🎒","Silahları: "+CLW[k]]].forEach(function(q){var l=el("div","clsl");l.appendChild(el("span",null,q[0]));l.appendChild(el("span",null,q[1]));c.appendChild(l)});
 if(on){var pb=el("div","cb2"),pi=el("i");pi.style.width=nx?((clsX(k)-CLR[R][0])/(nx[0]-CLR[R][0])*100)+"%":"100%";pb.appendChild(pi);c.appendChild(pb);c.appendChild(el("small","clsn",nx?nx[1]+" rütbesi için "+(nx[0]-clsX(k))+" "+ST[X.st].n+" görevi daha":"En yüksek rütbedesin"))}
-else{var b=el("button","btn"+(cur?"":" p"),cur?"Değiştir · 🪙 "+CLSG:X.n+" ol");b.type="button";b.dataset.a="cls";b.dataset.v=k;b.disabled=!!cur&&data.gold<CLSG;c.appendChild(b)}v.appendChild(c)})}
+else{var b=el("button","btn"+(cur?"":" p"),cur?(clsCost()?"Değiştir · 🪙 "+CLSG:"Değiştir · bu sefer bedava"):X.n+" ol");b.type="button";b.dataset.a="cls";b.dataset.v=k;b.disabled=!!cur&&data.gold<clsCost();c.appendChild(b)}v.appendChild(c)})}
 /* PoE tarzı 3B yetenek ağacı: 4 stat dalı + 4 meslek dalı */
 var TREE={},TDIR=[["str",-Math.PI/2,"#ff5a5a"],["mine",-Math.PI/4,"#b8c2cc"],["int",0,"#4fa8ff"],["wood",Math.PI/4,"#c98a42"],["end",Math.PI/2,"#59e07a"],["leather",3*Math.PI/4,"#d2783c"],["agi",Math.PI,"#ffc93d"],["herb",-3*Math.PI/4,"#7dff9a"]],
 TNOT={str:["Kas Gücü",{dmg:.06}],int:["Odak",{skill:.08}],end:["Can Pınarı",{hp:.08}],agi:["Çeviklik Ustası",{crit:.04}]},TKEY={str:["Barbar","+%20 hasar",{dmg:.2}],int:["Büyücü","Yetenek beklemeleri 1 tur kısalır",{cdr:1}],end:["Kale","+%25 can, %8 daha az hasar",{hp:.25,dr:.08}],agi:["Gölge","+%10 kritik, kritik ×2.3",{crit:.1,critM:.5}]},
@@ -2909,7 +2909,7 @@ if(a==="pot"){if(data.en>=10||data.gold<POT)return;data.gold-=POT;inc("pot");inc
 if(a==="buy"){it=B(v);if(!it||data.gold<it.c||data.owned.indexOf(v)>=0)return;data.gold-=it.c;inc("spent",it.c);data.owned.push(v);addLog(it.n+" satın alındı (−"+it.c+" altın)");toast("✨ "+it.n+" çantanda");sfx("buy")}
 if(a==="fight"){fight(+v);return}
 if(a==="craft"){it=B(v);if(!it||!it.cr||!canCraft(it)||data.owned.indexOf(v)>=0)return;for(var ck in it.cr)data.mat[ck]-=it.cr[ck];data.owned.push(v);inc("craft");addLog(it.n+" üretildi");toast("🔨 "+it.n+" üretildi, çantanda");sfx("anvil")}
-if(a==="eq"){it=B(v);if(!it)return;bagUn=null;snSee(v);if(data.eq[it.s]===v){data.eq[it.s]="";addLog(it.n+" çıkarıldı")}else{data.eq[it.s]=v;addLog(it.n+" kuşanıldı");sfx("equip")}}
+if(a==="eq"){it=B(v);if(!it)return;if(data.eq[it.s]!==v&&itNo(it)){toast(itNo(it));return}bagUn=null;snSee(v);if(data.eq[it.s]===v){data.eq[it.s]="";addLog(it.n+" çıkarıldı")}else{data.eq[it.s]=v;addLog(it.n+" kuşanıldı");sfx("equip")}}
 save();draw()}
 $("view").addEventListener("click",function(e){var t=e.target.closest("[data-a]");if(t&&!t.disabled&&t.dataset.a)act(t.dataset.a,t.dataset.v)});
 $("view").addEventListener("input",function(e){if(e.target.id!=="qn")return;var t=e.target.value.trim(),p=$("jd");if(!p)return;if(!t){p.textContent="Görevi yaz, zorluğunu ve ödülünü ben belirleyeyim.";return}var J=judge(t);p.innerHTML="";p.appendChild(document.createTextNode("Tahminim: "));p.appendChild(el("b",null,ST[J.st].e+" "+ST[J.st].n+" · "+J.t+" · +"+J.xp+" XP · 🪙"+J.g));if(J.why)p.appendChild(document.createTextNode(" ("+J.why+")"))});
@@ -3115,7 +3115,7 @@ function tutShut(){return !document.body.classList.contains("open")}
 function tutMenu(){return $("bub").classList.contains("on")}
 function tutHas(id){return data.owned.indexOf(id)>=0}
 function tutCanBuy(){return !tutHas("w1")&&data.gold>=B("w1").c}
-function tutCanEq(){return tutHas("w1")&&!data.eq.weapon}
+function tutCanEq(){return tutHas("w1")&&!data.eq.weapon&&!itNo(B("w1"))}
 function tutCanFight(){return !data.work&&data.en>=2}
 var TUTS=[
 {on:"home",h:function(){return"Hoş geldin, "+data.name+"!"},p:["Gerçek hayatta yaptığın işler burada kahramanını güçlendirir.","Birlikte kısa bir tur atalım: görevler, dükkân, çanta ve ilk savaşın."],b:"Başlayalım"},
