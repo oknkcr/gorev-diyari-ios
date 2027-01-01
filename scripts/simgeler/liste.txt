@@ -1,0 +1,463 @@
+# simge çizim ana-renk [oyuk=renk] [x0,y0,x1,y1=renk ...]   Kutular 0-100 arası, sonraki öncekinin üstüne boyar. Renkler ciz.py içinde.
+🪙 crown-coin altin oyuk=bronz
+🛡️ checked-shield celik oyuk=safir
+🔥 flame ates oyuk=kor
+⭐ round-star altin oyuk=bronz
+⚔️ crossed-swords celik oyuk=demir 0,72,100,100=altin
+🤝 shaking-hands ten oyuk=deri
+👑 jewel-crown altin oyuk=yakut
+🎁 present yakut oyuk=altin
+🔒 padlock altin oyuk=demir 0,0,100,42=celik
+🔓 padlock-open altin oyuk=demir 0,0,100,42=celik
+📜 scroll-unfurled parsomen oyuk=deri
+🔋 bottled-bolt zumrut oyuk=cam
+🎯 archery-target yakut oyuk=kemik
+✨ sparkles altin
+🐾 paw-print bronz
+⚡ lightning-trio simsek
+🔗 linked-rings celik
+🔨 claw-hammer celik 0,45,55,100=ahsap
+🏆 trophy altin oyuk=bronz
+🧺 basket ahsap oyuk=deri
+📅 calendar parsomen oyuk=yakut
+🗓️ calendar parsomen oyuk=safir
+❄️ snowflake-2 buz
+💀 death-skull kemik oyuk=golge
+☠️ skull-crossed-bones kemik oyuk=golge
+✅ confirmed zumrut oyuk=orman
+⏳ sands-of-time altin oyuk=camgobegi
+⌛ empty-hourglass altin oyuk=camgobegi
+💥 bright-explosion ates oyuk=kor
+🔔 ringing-bell altin oyuk=bronz
+🔕 ringing-bell tas
+💠 rupee buz oyuk=safir
+🏰 medieval-gate tas oyuk=golge
+🎉 party-popper altin oyuk=mor
+🏟️ coliseum tas oyuk=golge
+⛏️ mining celik oyuk=demir
+💎 cut-diamond buz oyuk=safir
+⛺ camping-tent yakut oyuk=golge
+🏕️ camping-tent deri oyuk=golge
+🏘️ medieval-village-01 tugla oyuk=altin
+🏔️ peaks tas oyuk=buz
+⛰️ mountains tas oyuk=buz
+🏅 medal altin oyuk=yakut
+🎖️ ribbon-medal altin oyuk=yakut
+🎨 palette ahsap oyuk=yakut
+🧭 compass altin oyuk=gece
+📕 spell-book yakut oyuk=altin
+📖 open-book parsomen oyuk=deri
+📚 bookshelf yakut oyuk=ahsap
+📘 book-cover safir oyuk=altin
+📔 secret-book deri oyuk=altin
+📗 book-cover zumrut oyuk=altin
+🏹 bow-arrow ahsap oyuk=deri
+🎣 fishing-pole ahsap 55,0,100,100=celik
+👹 ogre yakut oyuk=golge
+👺 devil-mask yakut oyuk=golge
+😈 imp-laugh mor oyuk=golge
+🧪 potion-ball zumrut oyuk=cam
+⚗️ fizzing-flask mor oyuk=cam
+📦 wooden-crate ahsap oyuk=deri
+🌳 oak yaprak 0,68,100,100=ahsap
+🌲 pine-tree orman 0,84,100,100=ahsap
+🌴 palm-tree yaprak 0,50,100,100=ahsap
+🌿 herbs-bundle yaprak oyuk=orman
+🍃 leaf-swirl yaprak
+🌱 sprout yaprak
+☘️ shamrock yaprak
+🍀 shamrock zumrut oyuk=altin
+🩸 droplets kan
+🗼 tower-flag tas oyuk=golge 0,0,100,26=yakut
+🎒 backpack deri oyuk=ahsap
+🐣 egg-clutch kemik oyuk=ahsap
+🥚 big-egg kemik
+🪺 nest-eggs ahsap oyuk=deri 0,0,100,52=kemik
+🛋️ sofa yakut oyuk=ahsap
+🔄 cycle camgobegi
+🔁 recycle camgobegi
+♻️ recycle zumrut
+⏱️ stopwatch altin oyuk=gece
+⏰ alarm-clock altin oyuk=gece
+⌚ pocket-watch altin oyuk=gece
+🟢 plain-circle zumrut
+🔴 plain-circle yakut
+🟡 gold-nuggets altin
+🔵 plain-circle safir
+🟣 amethyst mor oyuk=pembe
+🟠 plain-circle kor
+🟤 plain-circle bronz
+⚫ coal-pile golge
+⚪ plain-circle kemik
+🛠️ gear-hammer celik oyuk=demir
+🧰 locked-chest celik oyuk=altin
+💰 swap-bag deri oyuk=altin
+👥 three-friends safir
+🏪 shop altin oyuk=yakut
+🧍 visored-helm celik oyuk=altin
+🏠 house ahsap oyuk=altin
+🏡 family-house ahsap oyuk=altin
+🏚️ damaged-house ahsap oyuk=golge
+🛖 hut ahsap oyuk=golge
+🌾 wheat altin
+🌷 spoted-flower pembe oyuk=altin
+🛤️ direction-signs ahsap
+🎭 drama-masks altin oyuk=golge
+🪚 hand-saw celik 60,0,100,100=ahsap
+💪 biceps ten oyuk=deri
+🎡 cartwheel altin oyuk=yakut
+⚒️ anvil-impact celik oyuk=demir
+👤 cowled mor oyuk=golge
+✏️ quill kemik
+✍️ quill-ink kemik oyuk=gece
+📝 scroll-quill parsomen oyuk=deri
+✎ quill kemik
+🏷️ price-tag deri oyuk=golge
+⛵ drakkar ahsap oyuk=kemik
+❤️ hearts yakut
+💚 heart-plus zumrut oyuk=kemik
+🖤 hearts golge
+🤍 hearts kemik
+💜 hearts mor
+💙 hearts safir
+💛 hearts altin
+🧡 hearts kor
+💗 nested-hearts pembe
+💖 glass-heart pembe
+💝 heart-wings pembe oyuk=kemik
+💞 nested-hearts yakut
+💕 nested-hearts pembe
+💔 broken-heart yakut
+📋 stabbed-note parsomen oyuk=deri
+🗺️ treasure-map parsomen oyuk=deri
+🌐 wireframe-globe camgobegi
+🌍 earth-africa-europe okyanus oyuk=yaprak
+🚪 wooden-door ahsap oyuk=demir
+➕ health-normal zumrut
+🗿 moai tas oyuk=golge
+🪨 stone-pile tas oyuk=golge
+🌫️ fog bulut
+🌟 star-swirl altin
+🌠 falling-star altin
+🌅 sunrise kor
+🌄 sunrise gunes
+🍿 popcorn kemik oyuk=yakut
+🪑 wooden-chair ahsap
+🥇 oz-madalya1 altin oyuk=bronz
+🥈 oz-madalya2 gumus oyuk=demir
+🥉 oz-madalya3 bronz oyuk=ahsap
+🌀 tornado camgobegi
+🐎 horse-head kahve oyuk=golge
+🐴 horse-head kahve oyuk=golge
+🐉 dragon-head yakut oyuk=golge
+🐲 spiked-dragon-head zumrut oyuk=golge
+💫 star-formation altin
+🎲 perspective-dice-six-faces-random kemik oyuk=yakut
+⬆️ upgrade zumrut
+🗑️ trash-can demir oyuk=golge
+🎾 tennis-ball yaprak oyuk=orman
+🐟 flatfish okyanus oyuk=gece
+🐠 tropical-fish kor oyuk=kemik
+🐡 porcupinefish altin oyuk=golge
+🦑 giant-squid pembe oyuk=mor
+⚖️ scales altin
+🍳 fried-eggs kemik oyuk=altin
+⛈️ lightning-storm bulut 0,55,100,100=simsek
+🌩️ lightning-storm bulut 0,55,100,100=simsek
+🌧️ raining bulut 0,55,100,100=okyanus
+🌦️ raining bulut 0,55,100,100=okyanus
+☁️ oz-bulut bulut
+⛅ sun-cloud bulut 0,0,100,42=gunes
+☀️ sun gunes
+🌞 sun gunes
+🌈 rainbow-star mor
+📡 raven gece
+🖼️ mona-lisa altin oyuk=deri
+🐺 wolf-head tas oyuk=golge
+🎪 medieval-pavilion yakut oyuk=kemik
+🌌 galaxy mor
+🏃 run camgobegi
+👟 running-shoe kor oyuk=kemik
+😵 knocked-out-stars altin
+🪓 battle-axe celik 0,55,100,100=ahsap
+💬 conversation parsomen oyuk=deri
+🗣️ talk parsomen
+🚩 flying-flag yakut 0,0,24,100=ahsap
+🏁 checkered-flag kemik
+🏳️ flying-flag kemik 0,0,24,100=ahsap
+👆 click ten oyuk=deri
+🦉 owl kahve oyuk=kemik
+🐂 charging-bull kahve oyuk=golge
+🌋 smoking-volcano tas oyuk=kor
+👻 ghost buz oyuk=gece
+❔ uncertainty altin
+❓ uncertainty altin
+🌙 moon gumus
+🌑 moon golge
+🌚 moon golge
+🔊 sound-on altin
+🔇 sound-off tas
+🍲 cauldron demir oyuk=zumrut
+👋 hand ten oyuk=deri
+✋ hand ten oyuk=deri
+⛓️ crossed-chains celik
+📥 save-arrow celik
+📤 upgrade camgobegi
+🔦 torch ates 0,45,100,100=ahsap
+🔍 magnifying-glass altin oyuk=cam
+🔎 magnifying-glass altin oyuk=cam
+🐆 saber-toothed-cat-head altin oyuk=golge
+🐇 rabbit kemik oyuk=golge
+🐰 rabbit-head kemik oyuk=golge
+🐻 bear-head kahve oyuk=golge
+🦌 deer-head kahve oyuk=golge
+🦅 eagle-head kahve oyuk=golge
+🍄 spotted-mushroom yakut oyuk=kemik 0,55,100,100=kemik
+🔪 bowie-knife celik 50,45,100,100=ahsap
+⚠️ hazard-sign simsek oyuk=golge
+👕 shirt safir oyuk=gece
+☄️ burning-meteor ates oyuk=tas
+🌸 flower-emblem pembe oyuk=altin
+🎃 pumpkin-lantern kor oyuk=simsek
+🎄 pine-tree zumrut 0,84,100,100=ahsap
+🗂️ files deri oyuk=parsomen
+🧵 sewing-string yakut oyuk=ahsap
+☑️ check-mark zumrut
+🙂 oz-yuz1 altin oyuk=ahsap
+📱 wax-tablet ahsap oyuk=parsomen
+📲 wax-tablet ahsap oyuk=parsomen
+🍺 beer-stein altin oyuk=kemik
+🔱 trident altin
+🧱 brick-wall tugla oyuk=golge
+👣 footsteps bronz
+🍵 teapot-leaves zumrut oyuk=orman
+🤖 robot-golem bronz oyuk=buz
+✉️ love-letter parsomen oyuk=yakut
+📩 love-letter parsomen oyuk=yakut
+⚙️ gears celik
+🦇 evil-bat mor oyuk=golge
+💃 ballerina-shoes pembe
+💨 wind-slap bulut
+🧣 rolled-cloth yakut oyuk=kan
+👀 semi-closed-eye kemik oyuk=safir
+👁️ eye-target kemik oyuk=mor
+🔮 crystal-ball mor oyuk=pembe 0,70,100,100=altin
+🏜️ desert kum oyuk=yaprak
+🍖 meat kizarmis oyuk=kemik
+🍗 chicken-leg kizarmis oyuk=kemik
+🥩 steak yakut oyuk=kemik
+🕸️ spider-web gumus
+🪦 tombstone tas oyuk=golge
+🧊 ice-cube buz oyuk=okyanus
+🏮 lantern-flame altin oyuk=ates
+🛍️ shopping-bag deri oyuk=altin
+🤺 sword-brandish celik
+🚶 walk camgobegi
+🕺 acrobatic camgobegi
+📊 histogram altin oyuk=demir
+🟫 animal-hide kahve oyuk=deri
+🐗 boar kahve oyuk=golge
+🗞️ newspaper parsomen oyuk=golge
+🧔 dwarf-face ten oyuk=kahve
+📉 health-decrease yakut
+📈 health-increase zumrut
+🥪 sandwich ekmek oyuk=yaprak
+😴 sleepy mor
+💤 night-sleep mor
+🛌 person-in-bed ahsap oyuk=yakut
+🛏️ bed ahsap oyuk=yakut
+🎓 graduate-cap gece oyuk=altin
+🍂 falling-leaf kor
+🍁 maple-leaf kor
+🪤 wolf-trap celik
+🤸 contortionist camgobegi
+🌹 rose yakut 0,55,100,100=yaprak
+🥀 shut-rose kan 0,45,100,100=orman
+♨️ hot-surface kor
+🦴 crossed-bones kemik
+🌵 cactus yaprak
+🥕 carrot kor 50,0,100,45=yaprak
+🥔 potato kum oyuk=kahve
+🌽 corn altin oyuk=yaprak
+👌 hand-ok ten oyuk=deri
+🚫 cancel yakut
+⛔ cancel yakut
+📵 cancel yakut
+🚭 cancel yakut
+📐 pencil-ruler altin oyuk=ahsap
+📏 pencil-ruler altin oyuk=ahsap
+🐐 goat kemik oyuk=golge
+🦊 fox-head kor oyuk=kemik
+🐍 snake zumrut oyuk=orman
+🐊 croc-jaws orman oyuk=kemik
+🌺 flower-emblem yakut oyuk=altin
+🌻 sunflower altin oyuk=kahve
+🌼 daisy kemik oyuk=altin
+💮 flower-star kemik oyuk=altin
+🏵️ flower-star altin oyuk=bronz
+🪷 lotus pembe
+🦫 beaver kahve oyuk=kemik
+🦏 rhinoceros-horn tas oyuk=golge
+🐘 elephant-head tas oyuk=golge
+🦬 buffalo-head kahve oyuk=kemik
+🐢 tortoise yaprak oyuk=orman
+🦁 lion altin oyuk=golge
+🦣 mammoth kahve oyuk=kemik
+🦄 unicorn kemik oyuk=pembe
+🧟 shambling-zombie yaprak oyuk=golge
+🕷️ spider-alt golge oyuk=yakut
+🦂 scorpion kor oyuk=golge
+💢 enrage yakut oyuk=golge
+😤 enrage yakut oyuk=golge
+😡 enrage yakut oyuk=golge
+🧛 vampire-dracula kemik oyuk=kan
+🏋️ weight-lifting-up bronz
+😋 eating altin
+⛑️ crested-helmet celik oyuk=demir
+🪖 crested-helmet celik oyuk=demir
+🦺 leather-armor deri oyuk=ahsap
+🪽 feathered-wing kemik oyuk=bulut
+💾 locked-chest ahsap oyuk=altin
+🗡️ plain-dagger celik 0,60,45,100=altin
+🌊 big-wave okyanus
+🫖 teapot bronz
+🎵 double-quaver altin
+🎶 musical-notes altin
+🦘 kangaroo kahve
+🗒️ papers parsomen oyuk=deri
+🪵 wood-pile ahsap oyuk=ekmek
+🌰 chestnut-leaf kahve oyuk=yaprak
+📸 photo-camera demir oyuk=buz
+📷 photo-camera demir oyuk=buz
+👵 nun-face ten oyuk=gumus
+👴 wizard-face ten oyuk=gumus
+🧑‍🏫 teacher ten oyuk=safir
+🧗 mountain-climbing camgobegi
+🪁 kite yakut oyuk=altin
+🍬 wrapped-sweet pembe
+🥘 camp-cooking-pot demir oyuk=kor
+🥱 sleepy okyanus
+🧘 meditation mor
+💼 briefcase deri oyuk=altin
+⬜ plain-square kemik
+⬛ plain-square golge
+🟩 plain-square zumrut
+😞 oz-yuz5 okyanus oyuk=gece
+😕 oz-yuz4 altin oyuk=ahsap
+😐 oz-yuz3 altin oyuk=ahsap
+😄 oz-yuz2 altin oyuk=ahsap
+🎬 clapperboard ahsap oyuk=kemik
+🎮 gamepad mor oyuk=altin
+🍰 cake-slice pembe oyuk=kemik
+☕ coffee-cup kahve
+🍕 pizza-slice altin oyuk=yakut
+🏖️ beach-bag kum oyuk=yakut
+💡 light-bulb simsek
+🕊️ peace-dove kemik
+🏺 painted-pottery tugla oyuk=golge
+🪜 ladder ahsap
+✂️ scissors celik 0,55,100,100=altin
+⛲ fountain tas oyuk=okyanus
+🕯️ candle-light kemik
+⛪ church tas oyuk=altin
+🗝️ skeleton-key altin
+🔑 key altin
+🐧 penguin gece oyuk=kemik
+🎐 windchimes camgobegi
+🪞 mirror-mirror altin oyuk=buz
+⛄ snowman buz oyuk=golge
+🪐 ringed-planet mor oyuk=altin
+🍅 tomato yakut oyuk=yaprak
+🍓 strawberry yakut oyuk=altin
+🍇 grapes mor oyuk=yaprak
+🍎 shiny-apple yakut oyuk=kemik
+🍞 bread ekmek oyuk=kahve
+🥖 bread ekmek oyuk=kahve
+🥣 hot-meal ahsap oyuk=kor
+🥗 berries-bowl ahsap oyuk=yaprak
+🥧 pie-slice ekmek oyuk=yakut
+🍯 honeypot altin oyuk=ahsap
+🧀 cheese-wedge altin oyuk=bronz
+🍷 wine-glass kan oyuk=cam
+🍽️ fork-knife-spoon gumus
+🍴 knife-fork gumus
+🥤 potion-ball yakut oyuk=cam
+🔭 spyglass altin oyuk=demir
+🏝️ island kum oyuk=yaprak
+👨‍🔧 blacksmith deri oyuk=demir
+👩‍🍳 cook ten oyuk=kemik
+🧑‍🎤 lyre altin
+🤵 bow-tie gece
+👩‍🌾 farmer ahsap oyuk=ten
+🧕 hood mor oyuk=ten
+🧙 wizard-face safir oyuk=kemik
+🧝 woman-elf-face ten oyuk=yaprak
+🧂 salt-shaker gumus oyuk=golge
+🔷 saphir safir oyuk=buz
+🔶 topaz altin oyuk=bronz
+🥢 chopsticks ahsap
+🎋 bamboo yaprak
+🫒 olive yaprak oyuk=orman
+🐑 sheep kemik oyuk=golge
+🐄 cow kahve oyuk=kemik
+🪶 feather buz
+🦚 two-feathers camgobegi
+🪴 flower-pot tugla oyuk=yaprak
+🧤 gloves deri oyuk=ahsap
+🥾 boots deri oyuk=ahsap
+👢 leather-boot deri oyuk=ahsap
+💍 diamond-ring altin oyuk=buz
+📿 gem-necklace altin oyuk=yakut
+🧥 cloak mor oyuk=golge
+💣 unlit-bomb golge oyuk=ates
+🏗️ crane ahsap
+🧿 all-seeing-eye safir oyuk=kemik
+🐈 cat kahve oyuk=golge
+🐕 labrador-head kahve oyuk=golge
+🐀 rat tas oyuk=golge
+🐝 bee altin oyuk=golge
+🦋 butterfly camgobegi oyuk=gece
+🐸 frog yaprak oyuk=orman
+🦈 shark-jaws okyanus oyuk=kemik
+🐙 octopus pembe oyuk=mor
+🦀 crab yakut oyuk=kan
+🐓 rooster kor oyuk=kemik
+🐔 chicken kemik oyuk=yakut
+🐖 pig pembe oyuk=kan
+🪄 fairy-wand mor 0,0,55,55=altin
+🧹 broom ahsap
+🧲 magnet yakut
+👂 elf-ear ten oyuk=deri
+🦷 tooth kemik
+🧠 brain pembe
+👊 fist ten oyuk=deri
+🛒 shopping-cart ahsap
+🔧 wrench celik
+🪛 screwdriver celik
+⚓ anchor demir
+🎈 balloons yakut
+🎀 ribbon pembe
+🎟️ ticket deri oyuk=altin
+🎫 ticket deri oyuk=altin
+🏛️ greek-temple tas oyuk=golge
+🗽 colombian-statue bronz
+🕰️ cuckoo-clock ahsap oyuk=altin
+📣 megaphone bronz
+📢 megaphone bronz
+📯 hunting-horn kemik oyuk=altin
+🎺 trumpet altin
+🥁 drum yakut oyuk=kemik
+🎻 violin ahsap oyuk=golge
+🏞️ forest yaprak
+🐚 spiral-shell pembe
+🪸 coral kor
+🧬 dna1 camgobegi
+💧 drop okyanus
+💦 splash okyanus
+🫧 bubbles buz
+⛩️ shinto-shrine yakut
+🏯 pagoda yakut oyuk=golge
+🆙 upgrade zumrut
+🧩 jigsaw-piece mor
+♟️ chess-knight golge oyuk=kemik
+🃏 card-joker parsomen oyuk=yakut

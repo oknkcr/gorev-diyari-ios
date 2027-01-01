@@ -38,13 +38,22 @@ let html = replaceOnce(source, scriptTag, '<link rel="stylesheet" href="native.c
 html = replaceOnce(html, "viewport-fit=cover", "viewport-fit=cover, maximum-scale=1");
 html = replaceOnce(html, "</head>", `<meta http-equiv="Content-Security-Policy" content="${csp}">\n</head>`);
 
+// Oyunun kendi RPG simgeleri: native/simgeler.ttf (scripts/simgeler/ciz.py çizer) telefonun emojilerinin yerine geçer.
+// Her yazı tipi listesine eklenir, böylece yeni ekranlar da başka bir şey yapmadan bu simgeleri kullanır.
+const withIcons = (text) => text.replace(/(?<![\w-])(system-ui|serif|monospace)(?![\w-])/g, "Simgeler,$1");
+const iconFont = '@font-face{font-family:Simgeler;src:url("simgeler.ttf");font-display:block;unicode-range:U+200D,U+2300-2BFF,U+FE0F,U+1F000-1FAFF}'
+  // Kendi yazı tipi verilmemiş düğmelerde de geçerli olsun. :where kuralı, oyunun kendi stillerini ezmez.
+  + "\n:where(button,input,select,textarea){font-family:Simgeler,system-ui,sans-serif}";
+html = replaceOnce(withIcons(html), "</head>", '<link rel="preload" href="simgeler.ttf" as="font" type="font/ttf" crossorigin>\n</head>');
+
 await rm(at("www"), { recursive: true, force: true });
 await mkdir(at("www"));
 await writeFile(at("www/index.html"), html);
 await copyFile(at("native/giris.mp3"), at("www/giris.mp3"));
-await writeFile(at("www/game.js"), game);
-await writeFile(at("www/game.en.js"), toEnglish(game, dictionary));
-await writeFile(at("www/native.css"), (await readAll(".css")) + "\n" + (await readFile(at("native/native.css"), "utf8")) + "\n" + (await readFile(at("native/giris.css"), "utf8")));
+await copyFile(at("native/simgeler.ttf"), at("www/simgeler.ttf"));
+await writeFile(at("www/game.js"), withIcons(game));
+await writeFile(at("www/game.en.js"), withIcons(toEnglish(game, dictionary)));
+await writeFile(at("www/native.css"), iconFont + "\n" + withIcons((await readAll(".css")) + "\n" + (await readFile(at("native/native.css"), "utf8")) + "\n" + (await readFile(at("native/giris.css"), "utf8"))));
 const bundle = (entry, name, plugins = []) => build({
   entryPoints: [at("native/" + entry).pathname],
   outfile: at("www/" + name).pathname,

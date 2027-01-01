@@ -473,6 +473,11 @@ function extendSettings() {
   window.EK.view.hes = (view) => {
     view.append(window.phead("👤", "Hesap", "", "", ""));
     if (hasServer) view.append(accountRow());
+    // Simge çizimlerinin lisansı (CC BY 3.0) adlarının anılmasını ister.
+    const credit = document.createElement("small");
+    credit.style.cssText = "display:block;margin:22px 4px 0;opacity:.6;line-height:1.4";
+    credit.textContent = "Simge çizimleri: Lorc, Delapouite ve game-icons.net katkıcıları, CC BY 3.0 (creativecommons.org/licenses/by/3.0). Renklendirildi ve değiştirildi.";
+    view.append(credit);
   };
 }
 

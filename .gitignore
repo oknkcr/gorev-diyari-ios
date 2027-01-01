@@ -7,3 +7,4 @@ www/
 build/
 ekran/
 ios/App/CapApp-SPM/symlinks/
+__pycache__/
