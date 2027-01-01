@@ -5,7 +5,7 @@
    f, sunucudan geldiği hâliyle verilir: ftRead unvanı ve portreyi atar ---- */
 var YZB=[["Gece","#6a4fc0","#1b1238"],["Gün batımı","#ffb066","#a8385a"],["Orman","#7fc36a","#1d4a33"],["Deniz","#7fd4ff","#1b4f8f"],["Kor","#ff8a4a","#5a1414"],["Altın","#ffe9a0","#a8741a"],["Buz","#eefaff","#7fa8c8"],["Gül","#ffc4dc","#a04a7c"]],
 YZC=[["Ahşap","",function(){return true}],["Demir","5. seviyeye ulaş",function(){return lvlInfo(data.xp).l>=5}],["Gümüş","10. seviyeye ulaş",function(){return lvlInfo(data.xp).l>=10}],["Altın","20. seviyeye ulaş",function(){return lvlInfo(data.xp).l>=20}],["Zümrüt","30 günlük seriye ulaş",function(){return recD().st>=30}],["Yakut","Arenada 25 dövüş kazan",function(){return C("arw")>=25}],["Elmas","40. seviyeye ulaş",function(){return lvlInfo(data.xp).l>=40}],["Efsane","500 görev bitir",function(){return C("q")>=500}]],
-YZX=["Sakin","Neşeli","Kararlı","Şaşkın","Göz kırpan"];
+YZX=["Sakin","Neşeli","Ciddi","Şaşkın","Göz kırpan"];
 /* Yeni unvanlar: [kimlik, ad, koşul, açık mı]. Kimlik yayınlandıktan sonra değişmez */
 TTL.unshift(["cay","Çaylak","Herkese açık",function(){return true}],["gez","Gezgin","Herkese açık",function(){return true}],["hay","Hayalperest","Herkese açık",function(){return true}],["nes","Neşe Kaynağı","Herkese açık",function(){return true}],["ses","Sessiz Gölge","Herkese açık",function(){return true}],["yal","Yalnız Kurt","Herkese açık",function(){return true}]);
 TTL.push(["yil","Yükselen Yıldız","10. seviyeye ulaş",function(){return lvlInfo(data.xp).l>=10}],["sov","Şövalye","20. seviyeye ulaş",function(){return lvlInfo(data.xp).l>=20}],["kom2","Komutan","35. seviyeye ulaş",function(){return lvlInfo(data.xp).l>=35}],["yas","Yaşayan Efsane","50. seviyeye ulaş",function(){return lvlInfo(data.xp).l>=50}],
