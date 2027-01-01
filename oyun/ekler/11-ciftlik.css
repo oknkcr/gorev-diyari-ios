@@ -1,3 +1,3 @@
-.cfs .vlt{font-size:11.5px;padding:3px 7px}.scn .vlt.can2{background:#2f8a3a;border-color:#d8ffd0;animation:cfr 1.4s ease-in-out infinite}@keyframes cfr{50%{transform:translate(-50%,-62%)}}
+.cfs .vlt{font-size:11.5px;padding:3px 7px}.scn .vlt.can2{background:#2f8a3a;border-color:#d8ffd0}.cfb:not(.big) .vlt{font-size:10.5px;padding:1px 4px;min-width:26px;min-height:22px}
 .cfb{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 10px}.cfb .btn{flex:1 1 auto;min-height:44px}
 .cfg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 12px}.cfg button{display:grid;grid-template-columns:36px 1fr;align-items:center;column-gap:8px;padding:8px 10px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:inherit;font:inherit;text-align:left;cursor:pointer}.cfg span{grid-row:1/3;font-size:26px}.cfg b{font:700 13.5px system-ui,sans-serif}.cfg small{font:600 11.5px system-ui,sans-serif;opacity:.8}.cfg button:disabled{opacity:.45}
