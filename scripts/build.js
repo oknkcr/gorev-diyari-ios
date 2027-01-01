@@ -1,7 +1,7 @@
 // oyun/index.html dosyasını iOS uygulamasının kullandığı www/ klasörüne çevirir.
 import { build } from "esbuild";
 import { toEnglish } from "./dil.js";
-import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 
 const root = new URL("../", import.meta.url);
 const at = (path) => new URL(path, root);
@@ -41,13 +41,14 @@ html = replaceOnce(html, "</head>", `<meta http-equiv="Content-Security-Policy" 
 await rm(at("www"), { recursive: true, force: true });
 await mkdir(at("www"));
 await writeFile(at("www/index.html"), html);
+await copyFile(at("native/giris.mp3"), at("www/giris.mp3"));
 await writeFile(at("www/game.js"), game);
 await writeFile(at("www/game.en.js"), toEnglish(game, dictionary));
-await writeFile(at("www/native.css"), (await readAll(".css")) + "\n" + (await readFile(at("native/native.css"), "utf8")));
+await writeFile(at("www/native.css"), (await readAll(".css")) + "\n" + (await readFile(at("native/native.css"), "utf8")) + "\n" + (await readFile(at("native/giris.css"), "utf8")));
 const bundle = (entry, name, plugins = []) => build({
   entryPoints: [at("native/" + entry).pathname],
   outfile: at("www/" + name).pathname,
-  bundle: true, minify: true, format: "iife", target: "safari16", plugins,
+  bundle: true, minify: true, format: "iife", target: "safari16", plugins, define: { SUNUCU: JSON.stringify(server) },
 });
 const english = {
   name: "ingilizce",

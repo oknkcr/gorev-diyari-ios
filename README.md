@@ -38,7 +38,7 @@ Yeni bir Türkçe metin yazınca İngilizcesini `oyun/dil/en.json` dosyasına ek
 5. **API anahtarı.** App Store Connect > Users and Access > Integrations bölümünde **Admin** yetkili takım anahtarı oluştur. Daha düşük yetki bulutta imzalamaya yetmez.
 6. **GitHub secret'ları.** Depoda Settings > Secrets and variables > Actions altına `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8` (dosyanın tüm içeriği) ve `APPLE_TEAM_ID` ekle. `.p8` dosyasını depoya koyma.
 7. **TestFlight.** Actions > `TestFlight` akışını çalıştır. Kendini iç test kullanıcısı olarak ekle.
-8. **App Store.** Ekran görüntüleri, açıklama, gizlilik politikası adresi, gizlilik formu ve yaş derecelendirmesi gerekir. Online bölüme katılan oyuncunun adı, oyun ilerlemesi ve sohbet mesajları sunucuya gider; gizlilik formunda User ID, Gameplay Content ve Other User Content seçilir, takip yoktur. Katılmayan oyuncudan hiçbir veri toplanmaz.
+8. **App Store.** Ekran görüntüleri, açıklama, gizlilik politikası adresi, gizlilik formu ve yaş derecelendirmesi gerekir. Online bölüme katılan oyuncunun adı, oyun ilerlemesi ve sohbet mesajları sunucuya gider; gizlilik formunda User ID, Gameplay Content ve Other User Content seçilir, takip yoktur. Hesap açan oyuncunun e-postası ve görevleriyle birlikte oyun kaydı da saklanır: Email Address de seçilir. Hesap açmayan ve online bölüme katılmayan oyuncudan veri toplanmaz.
 
 ## Online bölüm (pazar, açık artırma, takas, sıralama, sohbet)
 
@@ -84,3 +84,11 @@ Kayıt iCloud anahtar-değer deposuna kopyalanır. Bunun için [Identifiers](htt
 - Yalnızca iPhone ve dikey ekran, iOS 16 ve üstü.
 - Uygulama silinirse kayıt da silinir. iCloud kopyası ya da elle alınan yedek varsa geri yüklenir. İki cihazda aynı anda oynanmaz, seçilen kayıt diğerinin yerine geçer.
 - Web sürümündeki ilerleme kendiliğinden gelmez, çünkü web oyununda yedek alma yok.
+
+## Yükleme ve giriş ekranı
+
+- `native/giris.js` ekranları, `native/sahne.js` arka planı, `native/muzik.js` müziği, `native/hesap.js` sunucuyla konuşmayı içerir. Hepsi oyundan önce çalışır.
+- Sunucu: `sunucu/05-hesap.sql` (hesap, giriş, kayıt yedeği, sıfırlama kodu), `sunucu/06-hesap-sil.sql` (hesap silme), `sunucu/posta/index.ts` (sıfırlama e-postası, Supabase'de "posta" adlı Edge Function).
+- E-posta için Supabase > Edge Functions > Secrets içinde `POSTA_ADRES` (Gmail adresi) ve `POSTA_SIFRE` (Google uygulama şifresi) bulunmalı. Yoksa oyun "henüz açılmadı" der.
+- Kurallar: `DENEME_DB=... node --test test/hesap.test.js`. Canlı veritabanında çalıştırma, bütün hesapları siler.
+- Müzik `scripts/giris-muzigi.html` ile üretilir.

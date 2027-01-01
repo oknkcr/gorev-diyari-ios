@@ -21,10 +21,11 @@ xcrun simctl install "$UDID" "$APP"
 # Uygulamanın ayarları kendi klasöründedir, bu yüzden dosya yoluyla okunur.
 prefs() { echo "$(xcrun simctl get_app_container "$UDID" "$ID" data)/Library/Preferences/$ID"; }
 read_save() { xcrun simctl spawn "$UDID" defaults read "$(prefs)" "$KEY"; }
+# giris-atla: giriş ekranı oyundan önce durur, deneme onu bu ayarla geçer (native.js, enter).
 start() { # $1: kayıtta beklenen metin, $2: görüntü adı
   local deneme
   for deneme in 1 2 3; do
-    sim 150 xcrun simctl launch --terminate-running-process --stdout="$LOG" --stderr="$LOG" "$UDID" "$ID" && break
+    sim 150 xcrun simctl launch --terminate-running-process --stdout="$LOG" --stderr="$LOG" "$UDID" "$ID" -CapacitorStorage.giris-atla 1 && break
     [ "$deneme" != 3 ] || { echo "Simülatör uygulamayı başlatmadı"; exit 1; }
     echo "Simülatör yanıt vermedi, yeniden başlatılıyor"
     sim 120 xcrun simctl shutdown "$UDID" || true
@@ -55,4 +56,9 @@ xcrun simctl spawn "$UDID" defaults write "$(prefs)" "$KEY" -string \
   '{"name":"Simulator","named":1,"xp":700,"gold":1234,"en":8,"quests":[],"owned":[],"eq":{},"mat":{},"jx":{},"sx":{"str":0,"int":0,"end":0,"agi":0},"days":{},"log":[]}'
 start '"enDay"' 2-kayit-geri-geldi # Yukarıdaki kayıtta yoktu: oyun onu okuyup yeniden yazmış demektir.
 read_save | grep -F '"name":"Simulator"' >/dev/null
+
+echo "3) Giriş ekranının görüntüsü"
+sim 150 xcrun simctl launch --terminate-running-process "$UDID" "$ID"
+sleep 25
+xcrun simctl io "$UDID" screenshot "$OUT/4-giris.png"
 echo "Simülatör testi geçti"

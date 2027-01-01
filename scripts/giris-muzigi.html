@@ -1,0 +1,141 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Giriş müziği</title>
+<!-- native/giris.mp3 dosyasını üreten sayfa. Uygulamaya girmez. Ezgiyi değiştirmek için:
+     1. Bu dosyayı bilgisayarda Chrome ile aç, düğmeye bas (yarım dakika sürebilir), giris.wav iner.
+     2. ffmpeg -i giris.wav -c:a libmp3lame -b:a 128k native/giris.mp3
+     Dosyanın başında ve sonunda döngünün yarım saniyelik devamı vardır. native/muzik.js bu yüzden 0,3. saniyeden döner ve ek yeri duyulmaz.
+     Ölçü sayısı ya da hız değişirse native/muzik.js içindeki LENGTH de değişmeli. -->
+<button onclick="save()">giris.wav üret</button>
+<script>
+const BEAT = 60 / 92, BAR = BEAT * 4, BARS = 16, TAIL = 3, RATE = 44100;
+const LENGTH = BAR * BARS;
+const hz = (n) => 440 * 2 ** ((n - 69) / 12);
+// Her ölçünün akoru: [bas, sesler]
+const Dm = [38, [50, 57, 62, 65]], Bb = [34, [50, 53, 58, 65]], F = [41, [53, 57, 60, 65]], C = [36, [52, 55, 60, 67]], Gm = [43, [50, 55, 58, 62]], A = [33, [49, 52, 57, 64]];
+const CHORDS = [Dm, Bb, F, C, Dm, Bb, Gm, A, Dm, Bb, F, C, Gm, Bb, A, A];
+// Boru ezgisi: [ölçü, vuruş, süre (vuruş), nota]
+const MELODY = [
+  [2, 0, 3, 69], [2, 3, 1, 72], [3, 0, 2, 67], [3, 2, 2, 64], [4, 0, 3, 65], [4, 3, 1, 69], [5, 0, 2, 74], [5, 2, 2, 70], [6, 0, 2, 70], [6, 2, 1, 69], [6, 3, 1, 67], [7, 0, 4, 69],
+  [8, 0, 3, 74], [8, 3, 1, 77], [9, 0, 2, 77], [9, 2, 2, 74], [10, 0, 3, 72], [10, 3, 1, 69], [11, 0, 2, 76], [11, 2, 2, 72], [12, 0, 2, 74], [12, 2, 1, 70], [12, 3, 1, 74], [13, 0, 2, 77], [13, 2, 2, 74], [14, 0, 4, 76], [15, 0, 2, 73], [15, 2, 2, 69],
+];
+const RUN = [0, 7, 12, 7, 15, 12, 7, 12]; // yaylıların koşan ezgisi, minör
+const RUN_MAJOR = [0, 7, 12, 7, 16, 12, 7, 12];
+
+function compose(c) {
+  const out = c.createDynamicsCompressor();
+  out.threshold.value = -16; out.ratio.value = 4; out.attack.value = 0.004; out.release.value = 0.2;
+  const master = c.createGain();
+  master.gain.value = 0.9;
+  out.connect(master).connect(c.destination);
+  // Büyük salon yankısı
+  const room = c.createConvolver(), ir = c.createBuffer(2, RATE * 2.6, RATE), wet = c.createGain();
+  for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); let low = 0; for (let i = 0; i < d.length; i++) { const t = i / d.length; low += ((Math.random() * 2 - 1) - low) * (0.75 - t * 0.6); d[i] = low * (1 - t) ** 2.6; } }
+  room.buffer = ir; wet.gain.value = 0.42;
+  room.connect(wet).connect(out);
+  const noise = c.createBuffer(1, RATE * 2, RATE), nd = noise.getChannelData(0);
+  for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+
+  const bus = (gain, pan = 0, send = 1) => {
+    const g = c.createGain(), p = c.createStereoPanner(), s = c.createGain();
+    g.gain.value = gain; p.pan.value = pan; s.gain.value = send;
+    g.connect(p); p.connect(out); p.connect(s).connect(room);
+    return g;
+  };
+  const env = (node, t, d, attack, release, v) => {
+    const g = node.gain;
+    g.setValueAtTime(0, t); g.linearRampToValueAtTime(v, t + attack); g.setValueAtTime(v, Math.max(t + attack, t + d - release)); g.linearRampToValueAtTime(0, t + d);
+  };
+  const voice = (to, t, d, type, f, v, { attack = 0.02, release = 0.1, detune = 0, cut = 0, cut2 = 0, vib = 0 } = {}) => {
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.value = f; o.detune.value = detune;
+    if (vib) { const l = c.createOscillator(), lg = c.createGain(); l.frequency.value = 5.2; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(vib, t + Math.min(0.6, d)); l.connect(lg).connect(o.detune); l.start(t); l.stop(t + d); }
+    env(g, t, d, attack, release, v);
+    let last = o;
+    if (cut) { const q = c.createBiquadFilter(); q.type = "lowpass"; q.frequency.setValueAtTime(cut2 || cut, t); if (cut2) q.frequency.linearRampToValueAtTime(cut, t + Math.min(d, 0.25)); o.connect(q); last = q; }
+    last.connect(g).connect(to); o.start(t); o.stop(t + d + 0.02);
+  };
+  const burst = (to, t, d, type, f, v, rise = 0) => {
+    const s = c.createBufferSource(), q = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = noise; s.loop = true; q.type = type; q.frequency.value = f;
+    if (rise) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + rise); } else g.gain.setValueAtTime(v, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + rise + d);
+    s.connect(q).connect(g).connect(to); s.start(t); s.stop(t + rise + d + 0.02);
+  };
+
+  const strings = bus(0.5, -0.15), run = bus(0.5, 0.3, 0.5), brass = bus(0.62, 0.1), low = bus(0.6, 0, 0.5), choir = bus(0.55, -0.1, 1.5), drum = bus(1, 0, 0.7);
+  const taiko = (t, v) => {
+    const o = c.createOscillator(), g = c.createGain();
+    o.frequency.setValueAtTime(190, t); o.frequency.exponentialRampToValueAtTime(68, t + 0.14);
+    g.gain.setValueAtTime(v * 0.55, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.6);
+    o.connect(g).connect(drum); o.start(t); o.stop(t + 0.8);
+    burst(drum, t, 0.09, "lowpass", 2200, v * 0.6);
+  };
+  const crash = (t, v) => burst(drum, t, 2.4, "highpass", 4200, v);
+
+  CHORDS.forEach(([root, notes], bar) => {
+    const t = bar * BAR, full = bar >= 8, mid = bar >= 4, major = root !== 38 && root !== 43;
+    notes.forEach((n, i) => { // geniş yaylılar
+      for (const detune of [-13, -5, 6, 12]) voice(strings, t, BAR + 0.25, "sawtooth", hz(n), 0.05, { attack: 0.35, release: 0.35, detune: detune + i, cut: full ? 3400 : 2200 });
+      if (mid) voice(strings, t, BAR + 0.2, "sawtooth", hz(n + 12), 0.045, { attack: 0.4, release: 0.35, detune: 5, cut: 5000 });
+    });
+    for (const n of notes.slice(1)) { // koro: "a" sesine yakın iki tepe
+      const g = c.createGain(); g.gain.value = mid ? 1 : 0.55;
+      for (const [f, q, v] of [[720, 6, 1], [1150, 7, 0.55], [2700, 8, 0.2]]) { const b = c.createBiquadFilter(), bg = c.createGain(); b.type = "bandpass"; b.frequency.value = f; b.Q.value = q; bg.gain.value = v; g.connect(b).connect(bg).connect(choir); }
+      for (const detune of [-11, 9]) voice(g, t, BAR + 0.3, "sawtooth", hz(n + (full ? 12 : 0)), 0.22, { attack: 0.5, release: 0.4, detune, vib: 14 });
+    }
+    voice(low, t, BAR + 0.1, "sawtooth", hz(root), 0.13, { attack: 0.05, release: 0.3, cut: full ? 1100 : 700, cut2: 200 }); // kontrbas ve trombon
+    voice(low, t, BAR + 0.1, "sine", hz(root), 0.07, { attack: 0.05, release: 0.3 });
+    if (full) for (const b of [0, 1.5, 3]) voice(low, t + b * BEAT, BEAT * 0.9, "sawtooth", hz(root + 12), 0.2, { attack: 0.02, release: 0.15, cut: 1900, cut2: 400 });
+    if (bar >= 2) for (let i = 0; i < (mid ? 16 : 8); i++) { // koşan yaylılar
+      const step = mid ? BEAT / 4 : BEAT / 2, n = root + 12 + (major ? RUN_MAJOR : RUN)[i % 8];
+      voice(run, t + i * step, step * 0.85, "sawtooth", hz(n), i % 4 ? 0.13 : 0.21, { attack: 0.008, release: 0.05, cut: 2600, cut2: 4500 });
+    }
+    const hits = full ? [[0, 1], [0.75, 0.4], [1.5, 0.75], [2, 0.85], [2.75, 0.4], [3, 0.7], [3.5, 0.6], [3.75, 0.5]] : mid ? [[0, 0.95], [1.5, 0.55], [2, 0.7], [3.5, 0.45]] : [[0, 0.8], [3.5, 0.3]];
+    hits.forEach(([b, v]) => taiko(t + b * BEAT, v * 0.85));
+    if (bar === 7 || bar === 15) for (let i = 0; i < 8; i++) taiko(t + (2 + i / 4) * BEAT, 0.3 + i * 0.07);
+    if (full) for (let i = 0; i < 8; i++) burst(drum, t + (i * BEAT) / 2, 0.05, "highpass", 7000, i % 2 ? 0.05 : 0.025);
+  });
+  crash(0, 0.16); crash(4 * BAR, 0.14); crash(8 * BAR, 0.24); crash(12 * BAR, 0.18);
+  burst(drum, 7 * BAR, 0.3, "highpass", 3500, 0.16, BAR); burst(drum, 15 * BAR, 0.3, "highpass", 3500, 0.16, BAR);
+
+  for (const [bar, beat, len, n] of MELODY) {
+    const t = bar * BAR + beat * BEAT, d = len * BEAT * 0.98;
+    for (const detune of [-6, 6]) voice(brass, t, d, "sawtooth", hz(n - (bar < 8 ? 12 : 0)), 0.19, { attack: 0.07, release: 0.12, detune, cut: bar < 8 ? 2000 : 3200, cut2: 500, vib: 9 });
+    voice(brass, t, d, "triangle", hz(n - 12), 0.12, { attack: 0.06, release: 0.12 });
+    if (bar >= 8) voice(brass, t, d, "sawtooth", hz(n - 12), 0.07, { attack: 0.06, release: 0.12, cut: 1500, cut2: 400 });
+  }
+}
+
+/** Parçayı hesaplar. Sonda kalan yankı başa eklenir, böylece döngünün eki duyulmaz. */
+async function renderMusic() {
+  const c = new OfflineAudioContext(2, Math.ceil((LENGTH + TAIL) * RATE), RATE);
+  compose(c);
+  const full = await c.startRendering();
+  const size = Math.round(LENGTH * RATE), loop = c.createBuffer(2, size, RATE);
+  for (let ch = 0; ch < 2; ch++) {
+    const from = full.getChannelData(ch), to = loop.getChannelData(ch);
+    to.set(from.subarray(0, size));
+    for (let i = size; i < from.length; i++) to[i - size] += from[i];
+  }
+  return loop;
+}
+
+
+async function wav() {
+  const loop = await renderMusic(), pad = Math.round(RATE / 2), n = loop.length, chs = [0, 1].map((ch) => loop.getChannelData(ch));
+  let peak = 0;
+  for (const d of chs) for (const v of d) peak = Math.max(peak, Math.abs(v));
+  const size = n + pad * 2, view = new DataView(new ArrayBuffer(44 + size * 4)), word = (at, s) => [...s].forEach((x, i) => view.setUint8(at + i, x.charCodeAt(0)));
+  word(0, "RIFF"); view.setUint32(4, 36 + size * 4, true); word(8, "WAVEfmt "); view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 2, true);
+  view.setUint32(24, RATE, true); view.setUint32(28, RATE * 4, true); view.setUint16(32, 4, true); view.setUint16(34, 16, true); word(36, "data"); view.setUint32(40, size * 4, true);
+  for (let i = 0; i < size; i++) chs.forEach((d, ch) => view.setInt16(44 + i * 4 + ch * 2, (d[(i - pad + n) % n] / peak) * 29000, true));
+  return view.buffer;
+}
+async function save() {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([await wav()], { type: "audio/wav" }));
+  a.download = "giris.wav";
+  a.click();
+}
+</script>

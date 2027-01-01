@@ -7,6 +7,8 @@ import { LocalNotifications } from "@capacitor/local-notifications";
 import { Preferences } from "@capacitor/preferences";
 import { Share } from "@capacitor/share";
 import { SplashScreen } from "@capacitor/splash-screen";
+import { askLogin, openStart } from "./giris.js";
+import { deleteAccount, errorText, hasServer, isSignedIn, newIdentity, updateAccount, upload } from "./hesap.js";
 import { cloudPlan, dueNotifications, gameLanguage, hapticPlan, liveTimer, parseSave } from "./logic.js";
 
 const SAVE_KEY = "gorev-diyari-v1"; // Oyundaki KEY ile aynı olmalı.
@@ -39,6 +41,7 @@ Storage.prototype.setItem = function (key, value) {
     pendingSave = String(value);
     if (!mirrorTimer) mirrorTimer = setTimeout(flushMirror, 1000);
     planSoon();
+    uploadSoon();
   }
   rawSetItem.call(this, key, value);
 };
@@ -47,6 +50,144 @@ async function restoreSave() {
   if (parseSave(localStorage.getItem(SAVE_KEY))) return;
   const { value } = await Preferences.get({ key: SAVE_KEY });
   if (parseSave(value)) rawSetItem.call(localStorage, SAVE_KEY, value);
+}
+
+/* ---- Oyuncu hesabı: kayıt hesaba düzenli yedeklenir. Giriş ekranı native/giris.js, sunucu dili native/hesap.js ---- */
+const UPLOAD_WAIT = 120000;
+const CARRY_KEY = "gorev-diyari-hesap-tasi"; // Oyun sıfırlanınca hesabın açık kalması için.
+let uploadTimer = 0;
+let uploading = null;
+let kicked = false;
+
+function uploadSoon() {
+  if (!uploadTimer && !kicked && isSignedIn(window.data))
+    uploadTimer = setTimeout(() => uploadNow().catch(report("hesap yedeği")), UPLOAD_WAIT);
+}
+
+async function uploadNow() {
+  clearTimeout(uploadTimer);
+  uploadTimer = 0;
+  if (uploading) await uploading.catch(() => {});
+  if (savesLocked || kicked || !isSignedIn(window.data)) return;
+  uploading = upload(window.data);
+  try {
+    const ver = await uploading;
+    if (ver && !savesLocked) { window.data.onl.sv = ver; window.save(); }
+  } catch (error) {
+    if (error.code === "E_KEY" || error.code === "E_OLD" || error.code === "E_NEW") return kickOut();
+    throw error;
+  } finally { uploading = null; }
+}
+
+// Hesaba başka telefondan girildi. Giriş ekranı açılışta gelir, oyuncu isterse hemen gider.
+function kickOut() {
+  kicked = true;
+  window.data.onl.out = 1;
+  window.save();
+  showKicked();
+}
+
+function showKicked() {
+  // Savaşın ya da eğitimin ortasında pencere açılmaz.
+  if (window.battle || document.getElementById("tut")) return setTimeout(showKicked, 3000);
+  const box = window.sheet("🔑", "Hesabına başka bir cihazdan girildi", "Bu telefondaki ilerleme artık hesabına yedeklenmiyor. Burada oynamak için yeniden giriş yap.");
+  box.bx.append(sheetButton("Giriş yap", true, openLogin), sheetButton("Sonra", false, box.cl));
+}
+
+// Giriş ekranı oyundan önce çalışır, bu yüzden sayfa yeniden açılır.
+async function openLogin() {
+  window.save();
+  await flushMirror();
+  location.reload();
+}
+
+function sheetButton(label, primary, action) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = primary ? "btn p big" : "btn big";
+  button.textContent = label;
+  button.addEventListener("click", action);
+  return button;
+}
+
+/** Küçük form penceresi. action hata verirse pencerede yazar, vermezse pencere kapanır. */
+function accountForm(icon, title, text, fields, label, action) {
+  const box = window.sheet(icon, title, text);
+  const form = document.createElement("form"), error = document.createElement("p"), go = sheetButton(label, true, () => {});
+  form.className = "hsf";
+  form.noValidate = true;
+  error.setAttribute("role", "alert");
+  go.type = "submit";
+  const inputs = fields.map(([type, name, complete]) => {
+    const input = document.createElement("input");
+    Object.assign(input, { type, placeholder: name, autocomplete: complete, autocapitalize: "none" });
+    input.setAttribute("aria-label", name);
+    return input;
+  });
+  form.append(...inputs, error, go, sheetButton("Vazgeç", false, box.cl));
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (go.disabled) return;
+    go.disabled = true;
+    error.textContent = "";
+    try {
+      await action(...inputs.map((i) => i.value));
+      document.activeElement?.blur();
+      box.cl();
+    } catch (problem) { error.textContent = errorText(problem); }
+    go.disabled = false;
+  });
+  box.bx.append(form);
+}
+
+async function changeAccount(values, message) {
+  const { m } = await updateAccount(window.data.onl, values);
+  window.data.onl.mail = m;
+  window.save();
+  window.drawView();
+  window.toast(message);
+}
+
+async function signOut() {
+  try { await uploadNow(); } catch (error) { return window.toast("Çıkış için internet gerekli, yoksa son ilerlemen kaybolur"); }
+  if (!kicked) await resetGame(false);
+}
+
+function accountSheet() {
+  const { acc, mail } = window.data.onl;
+  const box = window.sheet("👤", acc, "E-posta: " + mail + ". Kaydın hesabına birkaç dakikada bir yedeklenir. Aynı anda tek cihazda oynanır.");
+  const add = (label, action) => box.bx.append(sheetButton(label, false, () => { box.cl(); action(); }));
+  add("✉️ E-postayı değiştir", () => accountForm("✉️", "E-postayı değiştir", "Şifreni unutursan kod bu adrese gelir.",
+    [["email", "Yeni e-posta", "email"], ["password", "Şifren", "current-password"]], "Kaydet", (m, s) => changeAccount({ m, s }, "✉️ E-postan değişti")));
+  add("🔒 Şifreyi değiştir", () => accountForm("🔒", "Şifreyi değiştir", "Yeni şifre en az 8 karakter olmalı.",
+    [["password", "Şimdiki şifren", "current-password"], ["password", "Yeni şifre", "new-password"]], "Kaydet", (s, ns) => changeAccount({ s, ns }, "🔒 Şifren değişti")));
+  add("🚪 Çıkış yap", () => {
+    const ask = window.sheet("🚪", "Çıkış yapılsın mı?", "Kaydın hesabında kalır. Yeniden girince kaldığın yerden devam edersin.");
+    ask.bx.append(sheetButton("Çıkış yap", true, () => { ask.cl(); signOut(); }), sheetButton("Vazgeç", false, ask.cl));
+  });
+  add("🗑️ Hesabı sil", () => accountForm("🗑️", "Hesabı sil", "Hesabın, sunucudaki kaydın ve online bilgilerin kalıcı silinir. Pazardaki eşyaların geri gelmez, önce onları geri al. Bu telefondaki oyunun silinmez.",
+    [["password", "Şifren", "current-password"]], "Kalıcı olarak sil", async (pass) => {
+      await deleteAccount(window.data.onl, pass);
+      window.data.onl = newIdentity();
+      window.save();
+      window.drawView();
+      window.toast("Hesabın silindi");
+    }));
+  add("Kapat", () => {});
+}
+
+function accountRow() {
+  const signed = isSignedIn(window.data);
+  const account = signed ? row("👤", "Hesabın: " + window.data.onl.acc, "E-posta, şifre, çıkış ve hesap silme.")
+    : row("👤", "Giriş yap ya da hesap oluştur", "Kaydın hesabına yedeklenir, başka telefonda da devam edersin.");
+  account.button.addEventListener("click", signed ? accountSheet : openLogin);
+  return account.button;
+}
+
+// Dışarıdan gelen kayıt (yedek, iCloud) açık hesabın kimliğini değiştirmez.
+function keepAccount(text) {
+  const onl = window.data?.onl;
+  return isSignedIn(window.data) ? JSON.stringify({ ...parseSave(text), onl }) : text;
 }
 
 /* ---- Titreşim: iOS'ta navigator.vibrate yok ---- */
@@ -322,7 +463,8 @@ async function shareImage(dataUrl, name) {
   }
 }
 
-async function importSave(text) {
+async function importSave(chosen) {
+  const text = keepAccount(chosen);
   savesLocked = true;
   clearTimeout(mirrorTimer);
   pendingSave = null;
@@ -340,7 +482,9 @@ async function importSave(text) {
 }
 
 // Kaydı hem localStorage'dan hem iOS deposundan siler, yoksa açılışta eski kayıt geri gelir.
-async function resetGame() {
+// stay: açık hesap yeni oyunda da açık kalır. Çıkışta kalmaz.
+async function resetGame(stay = true) {
+  if (stay && isSignedIn(window.data)) sessionStorage.setItem(CARRY_KEY, JSON.stringify(window.data.onl));
   savesLocked = true;
   clearTimeout(mirrorTimer);
   pendingSave = null;
@@ -350,6 +494,7 @@ async function resetGame() {
     location.reload();
   } catch (error) {
     savesLocked = false;
+    sessionStorage.removeItem(CARRY_KEY);
     report("oyun sıfırlanamadı")(error);
     window.toast("Oyun sıfırlanamadı, kaydın duruyor");
   }
@@ -392,7 +537,7 @@ function resetRow() {
 function backupSection(view) {
   const title = document.createElement("div");
   title.className = "sec2";
-  title.textContent = "💾 Kayıt yedeği";
+  title.textContent = "💾 Hesap ve kayıt yedeği";
   const save = row("📤", "Yedek al", "Kaydını dosya olarak Dosyalar'a, e-postaya ya da başka bir cihaza gönderir.");
   const load = row("📥", "Yedekten yükle", "Daha önce aldığın yedek dosyasını seç.");
   const input = document.createElement("input");
@@ -423,6 +568,7 @@ function backupSection(view) {
     : "Uygulamayı silersen kayıt da silinir. Silmeden önce yedek al.";
   view.append(title, save.button, load.button, input, info, resetRow().button);
   if (isNative) title.after(cloudRow().button);
+  if (hasServer) title.after(accountRow());
 }
 
 function extendSettings() {
@@ -461,10 +607,34 @@ async function installInsets() {
   window.dispatchEvent(new Event("resize"));
 }
 
-async function boot() {
+const localSave = () => parseSave(localStorage.getItem(SAVE_KEY));
+async function store(text) {
+  rawSetItem.call(localStorage, SAVE_KEY, text);
+  await Preferences.set({ key: SAVE_KEY, value: text });
+}
+
+/** Giriş ekranını gösterir, sonucu kayda yazar. Henüz kayıt yoksa oyuna eklenecek kimliği döner. */
+async function enter(start) {
+  const carried = sessionStorage.getItem(CARRY_KEY);
+  sessionStorage.removeItem(CARRY_KEY);
+  const save = localSave();
+  if (!save && carried) return JSON.parse(carried);
+  // Simülatör denemesi giriş ekranını bu ayarla atlar (scripts/simulator-check.sh).
+  const { value: skip } = await Preferences.get({ key: "giris-atla" });
+  if (skip === "1") return null;
+  const { text, onl } = await askLogin(start, save);
+  if (text) await store(text);
+  else if (onl !== undefined && save) await store(JSON.stringify({ ...save, onl: onl || undefined }));
+  else return onl || null;
+  return null;
+}
+
+async function boot(start) {
   await restoreSave().catch(report("kayıt geri yüklenemedi"));
   // iOS deposundan geri gelen kayıt başka dildeyse sayfa o dilin paketiyle yeniden açılır.
-  if (gameLanguage(localStorage.getItem(SAVE_KEY), navigator.language) !== DIL) return location.reload();
+  const wrongLanguage = () => gameLanguage(localStorage.getItem(SAVE_KEY), navigator.language) !== DIL;
+  if (wrongLanguage()) return location.reload();
+  start.progress(0.3);
   if (isNative) {
     installHaptics();
     installInsets().catch(report("ekran ölçüsü"));
@@ -481,9 +651,22 @@ async function boot() {
       new Promise((resolve) => setTimeout(resolve, 2000)),
     ]);
   }
+  start.progress(0.6);
+  await start.atLeast(1500);
+  const onl = await enter(start);
+  if (wrongLanguage()) return location.reload(); // Hesaptaki kayıt başka dilde
+  start.progress(0.85);
+  await new Promise((done) => setTimeout(done, 60)); // Çubuk, oyun yüklenirken ekran durmadan önce çizilsin.
   await loadGame();
+  if (onl) { window.data.onl = onl; window.save(); }
+  start.progress(1);
   extendSettings();
-  document.addEventListener("visibilitychange", () => { if (document.hidden) flushMirror(); });
+  uploadSoon();
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) return;
+    flushMirror();
+    uploadNow().catch(report("hesap yedeği"));
+  });
   if (!isNative) return;
   refreshNotifications();
   await App.addListener("pause", () => {
@@ -506,4 +689,7 @@ async function boot() {
   await takeWatchMarks().catch(report("saat"));
 }
 
-boot().catch(report("açılış")).finally(() => { if (isNative) SplashScreen.hide(); });
+const start = openStart();
+// iOS'un açılış resmi, yükleme ekranı çizilir çizilmez kalkar.
+if (isNative) requestAnimationFrame(() => requestAnimationFrame(() => SplashScreen.hide()));
+boot(start).catch(report("açılış")).finally(() => start.close());
