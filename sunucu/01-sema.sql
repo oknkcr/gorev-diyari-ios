@@ -64,6 +64,9 @@ alter table oyun.players add column if not exists code text unique;
 create table if not exists oyun.friends(a uuid not null references oyun.players on delete cascade, b uuid not null references oyun.players on delete cascade,
   ok boolean not null default false, gone boolean not null default false, at timestamptz not null default now(), primary key(a, b));
 create index if not exists friends_b on oyun.friends(b);
+-- Kahramanın savaş özeti: görünümü, kuşandıkları ve gücü. 03-savas.sql'deki oyun_savas yazar, arena ve pazar meydanı okur.
+create table if not exists oyun.fighters(player uuid primary key references oyun.players on delete cascade, f jsonb not null, at timestamptz not null default now());
+alter table oyun.fighters enable row level security;
 -- Görev onayı: b boşsa bütün arkadaşlar cevaplayabilir. st: 0 bekliyor, 1 onaylandı, 2 onaylanmadı. Görevin adı cevaptan sonra boşaltılır.
 create table if not exists oyun.asks(id uuid primary key, p uuid not null references oyun.players on delete cascade, b uuid references oyun.players on delete cascade,
   txt text not null, st int not null default 0, seen boolean not null default false, by_name text, at timestamptz not null default now());
@@ -337,9 +340,12 @@ declare me oyun.players; r jsonb; n int; v text; begin
   elsif tur = 'area' then
     n := coalesce((b->>'n')::int, (select area from oyun.stalls where player = p), (select min(area) from oyun.stalls), 1);
     r := jsonb_build_object('n', n, 'areas', (select coalesce(jsonb_agg(jsonb_build_array(area, c) order by area), '[]') from (select area, count(*) c from oyun.stalls group by area) z),
-      'stalls', (select coalesce(jsonb_agg(jsonb_build_object('p', s.player, 'slot', s.slot, 'name', s.name, 'who', o.name, 'lv', o.lv, 'look', o.look, 'on', o.seen_at > now() - interval '12 minutes',
+      'stalls', (select coalesce(jsonb_agg(jsonb_build_object('p', s.player, 'slot', s.slot, 'name', s.name, 'who', o.name, 'lv', o.lv, 'look', o.look, 'on', o.seen_at > now() - interval '12 minutes', 'f', (select x.f from oyun.fighters x where x.player = o.id),
         'goods', (select coalesce(jsonb_agg(jsonb_build_object('id', g.id, 'item', g.item, 'price', g.price) order by g.id), '[]') from oyun.goods g where g.player = s.player)) order by s.slot), '[]')
-        from oyun.stalls s join oyun.players o on o.id = s.player where s.area = n));
+        from oyun.stalls s join oyun.players o on o.id = s.player where s.area = n),
+      -- Meydanda gezenler: son bir haftada oynamış, bu alanda tezgâhı olmayan oyuncular. En son giren önde.
+      'gez', (select coalesce(jsonb_agg(z), '[]') from (select o.id as p, o.name as who, o.lv, o.look, o.seen_at > now() - interval '12 minutes' as "on", x.f from oyun.players o join oyun.fighters x on x.player = o.id
+        where o.id <> me.id and not o.banned and o.seen_at > now() - interval '7 days' and not oyun.blocked(me.id, o.id) and not exists(select 1 from oyun.stalls y where y.player = o.id and y.area = n) order by o.seen_at desc limit 5) z));
   elsif tur = 'aucs' then
     v := coalesce(b->>'f', 'all');
     select coalesce(jsonb_agg(z), '[]') into r from (select x.id, x.item, x.min, x.buy, x.bid, x.n, x.ends, x.seller, s.name as who, x.bidder = p as top from oyun.auctions x join oyun.players s on s.id = x.seller
@@ -359,8 +365,8 @@ declare me oyun.players; r jsonb; n int; v text; begin
       'ark', (select case when f.ok then 3 when f.a = me.id then 1 else 2 end from oyun.friends f where not f.gone and me.id in (f.a, f.b) and o.id in (f.a, f.b) order by f.ok desc limit 1),
       'blk', exists(select 1 from oyun.blocks y where y.player = p and y.other = o.id)) into r from oyun.players o where o.id = (b->>'who')::uuid; if r is null then raise exception 'E_GONE'; end if;
   elsif tur = 'koyler' then
-    select jsonb_build_object('list', coalesce(jsonb_agg(z), '[]')) into r from (select o.id, o.name, o.lv from oyun.villages y join oyun.players o on o.id = y.player
-      where not o.banned and not oyun.blocked(p, o.id) order by o.id = p desc, o.seen_at desc limit 60) z;
+    select jsonb_build_object('list', coalesce(jsonb_agg(z), '[]')) into r from (select o.id, o.name, o.lv, o.seen_at > now() - interval '12 minutes' as "on", oyun.friend(me.id, o.id) as ark from oyun.villages y join oyun.players o on o.id = y.player
+      where not o.banned and not oyun.blocked(p, o.id) order by o.id = p desc, oyun.friend(me.id, o.id) desc, o.seen_at desc limit 60) z;
   elsif tur = 'koy' then
     select jsonb_build_object('id', o.id, 'name', o.name, 'lv', o.lv, 'v', y.v) into r from oyun.villages y join oyun.players o on o.id = y.player
       where o.id = (b->>'who')::uuid and not o.banned and not oyun.blocked(p, o.id); if r is null then raise exception 'E_GONE'; end if;

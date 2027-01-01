@@ -139,8 +139,12 @@ test("sunucu kuralları", { skip: !db && "DENEME_DB yok" }, async (t) => {
     assert.deepEqual(e.bak("koy", { who: d.id }).v, v);
     assert.equal(e.bak("who", { who: d.id }).koy, true); assert.equal(d.bak("who", { who: e.id }).koy, false);
     assert.ok(e.bak("koyler").list.some((q) => q.id === d.id));
+    assert.deepEqual(call(`select oyun_savas(${lit(d.id)}, ${lit(d.key)}, 'ben', ${lit({ f: { v: 1, p: 40, e: { weapon: "w2" } } })}::jsonb)`).ok, 1);
+    assert.equal(e.bak("area", { n: 99 }).gez.find((q) => q.p === d.id).f.e.weapon, "w2");
+    assert.ok(!d.bak("area", { n: 99 }).gez.some((q) => q.p === d.id), "kendini gezen olarak görmez");
+    assert.equal(e.bak("koyler").list.find((q) => q.id === d.id).ark, false);
     d.yap("block", { who: e.id });
-    assert.equal(e.bak("koy", { who: d.id }).e, "E_GONE"); assert.ok(!e.bak("koyler").list.some((q) => q.id === d.id));
+    assert.equal(e.bak("koy", { who: d.id }).e, "E_GONE"); assert.ok(!e.bak("koyler").list.some((q) => q.id === d.id)); assert.ok(!e.bak("area", { n: 99 }).gez.some((q) => q.p === d.id));
     assert.match(call("select to_jsonb(p) from oyun.villages p").e, /permission denied/);
   });
 
