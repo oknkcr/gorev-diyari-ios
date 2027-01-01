@@ -1,0 +1,2 @@
+.scrw{display:flex;gap:8px;margin:0 0 10px}.scrw>div{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;min-height:40px;padding:0 6px;border-radius:12px;border:1.5px solid var(--rc);background:color-mix(in srgb,var(--rc) 14%,var(--card));font-size:13px;white-space:nowrap}.scrw i{font-style:normal;font-size:17px}.scrw .no{opacity:.5;border-style:dashed}
+.onhr .btn small{display:block;font-size:12px;font-weight:600;opacity:.85}
