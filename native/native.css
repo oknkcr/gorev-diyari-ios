@@ -23,4 +23,3 @@ body.battle.done .bsk{transform:translate(-50%,calc(180% + var(--sab)))}
 .mkj{bottom:calc(26px + var(--sab))}
 .mkp{padding-bottom:calc(12px + var(--sab))}
 
-.yedek-bilgi{display:block;margin:6px 2px 12px;color:var(--muted);font-size:12px}

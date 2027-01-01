@@ -1,0 +1,17 @@
+/* Basılı tutunca açılan eşya menüsü */
+.bgmn .qwb{padding:12px;background:#1a1030;border-color:rgba(255,214,120,.45)}.bgmn .tipc{box-shadow:none}
+.bgmg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.bgmg button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:60px;padding:6px 4px;border-radius:13px;border:1.5px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);color:#fff;font:700 12.5px/1.15 system-ui,sans-serif;cursor:pointer}
+.bgmg i{font:normal 21px/1 system-ui,sans-serif}.bgmg .p{background:#2f7d3a;border-color:#2f7d3a}.bgmg .sor{background:#b3261e;border-color:#ff8a80}
+/* Baloncuklar: açılınca simge zıplar, sonra hafifçe süzülür. Yalnızca menü açıkken çalışır */
+.bub button i{font-style:normal;display:block}
+.bub.on button{animation:bbsz 2.8s ease-in-out .5s infinite alternate}.bub.on button:nth-child(2n){animation-duration:3.3s;animation-delay:.2s}.bub.on button:nth-child(3n){animation-duration:2.5s;animation-delay:.7s}
+.bub.on button i{animation:bbzp .55s cubic-bezier(.3,1.6,.5,1) .12s both}.bub.on button:nth-child(n+3) i{animation-delay:.2s}.bub.on button:nth-child(n+5) i{animation-delay:.28s}
+@keyframes bbsz{from{translate:0 -3px}to{translate:0 4px}}@keyframes bbzp{0%{transform:scale(.3) rotate(-35deg)}60%{transform:scale(1.25) rotate(10deg)}100%{transform:none}}
+.bub button:active{filter:brightness(1.35)}
+.bubp{position:fixed;z-index:9;display:grid;place-items:center;border-radius:50%;margin:0;transform:translate(-50%,-50%);border:2px solid #ffd54a;background:rgba(255,213,74,.25);font-size:28px;pointer-events:none;animation:bbpt .4s ease-out both}.bubp i{font-style:normal}
+@keyframes bbpt{to{transform:translate(-50%,-50%) scale(2.1);opacity:0}}
+body.eco.idle .bub.on button{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.bub.on button,.bub.on button i{animation:none}}
+.bgmg button:last-child{grid-column:1/-1;min-height:44px;flex-direction:row}
+.bub.sm button span{font-size:10.5px;letter-spacing:-.01em}

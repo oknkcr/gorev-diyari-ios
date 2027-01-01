@@ -1,7 +1,7 @@
 // Oyun ile iOS arasındaki köprü. Oyunun kendi kodu (oyun/index.html) değiştirilmez.
 import { Capacitor, registerPlugin } from "@capacitor/core";
 import { App } from "@capacitor/app";
-import { Directory, Encoding, Filesystem } from "@capacitor/filesystem";
+import { Directory, Filesystem } from "@capacitor/filesystem";
 import { Haptics, ImpactStyle } from "@capacitor/haptics";
 import { LocalNotifications } from "@capacitor/local-notifications";
 import { Preferences } from "@capacitor/preferences";
@@ -54,7 +54,6 @@ async function restoreSave() {
 
 /* ---- Oyuncu hesabı: kayıt hesaba düzenli yedeklenir. Giriş ekranı native/giris.js, sunucu dili native/hesap.js ---- */
 const UPLOAD_WAIT = 120000;
-const CARRY_KEY = "gorev-diyari-hesap-tasi"; // Oyun sıfırlanınca hesabın açık kalması için.
 let uploadTimer = 0;
 let uploading = null;
 let kicked = false;
@@ -150,7 +149,7 @@ async function changeAccount(values, message) {
 
 async function signOut() {
   try { await uploadNow(); } catch (error) { return window.toast("Çıkış için internet gerekli, yoksa son ilerlemen kaybolur"); }
-  if (!kicked) await resetGame(false);
+  if (!kicked) await resetGame();
 }
 
 function accountSheet() {
@@ -307,7 +306,6 @@ let cloudTimer = 0;
 let cloudDevice = "";
 let cloudState = { ready: false, info: null, ask: false };
 let cloudAsked = false;
-let refreshCloudRow = () => {};
 
 const readInfo = (text) => { try { return JSON.parse(text) || null; } catch { return null; } };
 
@@ -353,7 +351,6 @@ async function cloudSync(force = false) {
       offerCloud(data);
     }
   }
-  refreshCloudRow();
 }
 
 const describe = (info) =>
@@ -391,29 +388,11 @@ function cloudSheet() {
   add("Sonra karar veririm", false, () => {});
 }
 
-// Kendiliğinden yalnızca bir kez ve yeni başlamış bir oyunda sorar. Diğer durumda Ayarlar'da bekler.
+// Yalnızca bir kez ve yeni başlamış bir oyunda sorar. Diğer durumda iki kayda da dokunulmaz.
 function offerCloud(data) {
   if (cloudAsked || data.xp > cloudState.info.xp / 2) return;
   cloudAsked = true;
   setTimeout(() => { if (cloudState.ask) cloudSheet(); }, 1200);
-}
-
-function cloudRow() {
-  const cloud = row("☁️", "iCloud yedeği", "");
-  refreshCloudRow = () => {
-    const { ready, info, ask } = cloudState;
-    cloud.small.textContent = !ready ? "Şu an kullanılamıyor. iPhone Ayarlar'da iCloud'un açık olduğundan emin ol."
-      : ask ? "Başka bir kayıt bulundu: " + describe(info) + ". Seçmek için dokun."
-      : info ? "Açık. Son kopya: " + describe(info) + ". Telefon değiştirince kaydın geri gelir."
-      : "Oyun kaydın iCloud hesabına kendiliğinden kopyalanır.";
-  };
-  cloud.button.addEventListener("click", async () => {
-    if (cloudState.ask) return cloudSheet();
-    await cloudSync().catch(report("iCloud"));
-    window.toast(cloudState.ready ? "☁️ Kaydın iCloud'a kopyalandı" : "iCloud şu an kullanılamıyor");
-  });
-  refreshCloudRow();
-  return cloud;
 }
 
 // Açılışta ve uygulamaya dönünce: izin iPhone Ayarlar'dan değişmiş olabilir.
@@ -423,31 +402,6 @@ function refreshNotifications() {
     await readPermission();
   });
   planNotifications();
-}
-
-/* ---- Ayarlar sayfasına kayıt yedeği bölümü ---- */
-async function exportSave() {
-  const text = localStorage.getItem(SAVE_KEY);
-  if (!parseSave(text)) return window.toast("Yedeklenecek kayıt bulunamadı");
-  const name = "gorev-diyari-yedek-" + window.today() + ".json";
-  if (!isNative) {
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(new Blob([text], { type: "application/json" }));
-    link.download = name;
-    link.click();
-    return;
-  }
-  let uri;
-  try {
-    ({ uri } = await Filesystem.writeFile({
-      path: name, data: text, directory: Directory.Cache, encoding: Encoding.UTF8,
-    }));
-  } catch (error) {
-    report("yedek yazılamadı")(error);
-    return window.toast("Yedek dosyası oluşturulamadı");
-  }
-  // Paylaşım penceresini kapatmak da hata olarak döner, bu bir sorun değildir.
-  await Share.share({ title: "Görev Diyarı yedeği", files: [uri] }).catch(report("paylaşım kapandı"));
 }
 
 // Oyunun hazırladığı resmi (data:image/png;base64,...) paylaşım penceresiyle gönderir.
@@ -482,9 +436,7 @@ async function importSave(chosen) {
 }
 
 // Kaydı hem localStorage'dan hem iOS deposundan siler, yoksa açılışta eski kayıt geri gelir.
-// stay: açık hesap yeni oyunda da açık kalır. Çıkışta kalmaz.
-async function resetGame(stay = true) {
-  if (stay && isSignedIn(window.data)) sessionStorage.setItem(CARRY_KEY, JSON.stringify(window.data.onl));
+async function resetGame() {
   savesLocked = true;
   clearTimeout(mirrorTimer);
   pendingSave = null;
@@ -494,7 +446,6 @@ async function resetGame(stay = true) {
     location.reload();
   } catch (error) {
     savesLocked = false;
-    sessionStorage.removeItem(CARRY_KEY);
     report("oyun sıfırlanamadı")(error);
     window.toast("Oyun sıfırlanamadı, kaydın duruyor");
   }
@@ -516,67 +467,12 @@ function row(icon, title, note) {
   return { button, heading, small };
 }
 
-function resetRow() {
-  const title = "Oyunu sıfırla";
-  const note = "Her şeyi siler ve oyunu ilk açılıştaki gibi baştan başlatır.";
-  const reset = row("🗑️", title, note);
-  let armed = 0;
-  reset.button.addEventListener("click", () => {
-    if (armed) return resetGame();
-    reset.heading.textContent = "Onayla: her şeyi sil";
-    reset.small.textContent = "Geri alınamaz. Kaydını saklamak istersen önce yukarıdan yedek al. Silmek için tekrar dokun.";
-    armed = setTimeout(() => {
-      armed = 0;
-      reset.heading.textContent = title;
-      reset.small.textContent = note;
-    }, 6000);
-  });
-  return reset;
-}
-
-function backupSection(view) {
-  const title = document.createElement("div");
-  title.className = "sec2";
-  title.textContent = "💾 Hesap ve kayıt yedeği";
-  const save = row("📤", "Yedek al", "Kaydını dosya olarak Dosyalar'a, e-postaya ya da başka bir cihaza gönderir.");
-  const load = row("📥", "Yedekten yükle", "Daha önce aldığın yedek dosyasını seç.");
-  const input = document.createElement("input");
-  input.type = "file";
-  input.accept = ".json,application/json";
-  input.hidden = true;
-  let chosen = null;
-  save.button.addEventListener("click", exportSave);
-  load.button.addEventListener("click", () => {
-    if (chosen) return importSave(chosen);
-    input.value = "";
-    input.click();
-  });
-  input.addEventListener("change", async () => {
-    const file = input.files[0];
-    if (!file) return;
-    const text = await file.text();
-    const data = parseSave(text);
-    if (!data) return window.toast("Bu dosya bir Görev Diyarı yedeği değil");
-    chosen = text;
-    load.heading.textContent = "Onayla: " + (data.name || "Kahraman") + ", seviye " + window.lvlInfo(data.xp).l;
-    load.small.textContent = "Şu anki ilerlemen silinir ve yerine bu yedek gelir. Yüklemek için tekrar dokun.";
-  });
-  const info = document.createElement("small");
-  info.className = "yedek-bilgi";
-  info.textContent = isNative
-    ? "Uygulamayı silmeden ya da telefon değiştirmeden önce dosya yedeği almak en güvenlisidir."
-    : "Uygulamayı silersen kayıt da silinir. Silmeden önce yedek al.";
-  view.append(title, save.button, load.button, input, info, resetRow().button);
-  if (isNative) title.after(cloudRow().button);
-  if (hasServer) title.after(accountRow());
-}
-
+/* ---- Ayarlar'ın Hesap ekranı. iCloud kopyası arka planda kendiliğinden sürer ---- */
 function extendSettings() {
-  const drawSet = window.drawSet;
-  if (typeof drawSet !== "function") return report("Ayarlar sayfası bulunamadı")("drawSet");
-  window.drawSet = function (view) {
-    drawSet(view);
-    backupSection(view);
+  if (!window.EK) return report("Hesap ekranı eklenemedi")("EK");
+  window.EK.view.hes = (view) => {
+    view.append(window.phead("👤", "Hesap", "", "", ""));
+    if (hasServer) view.append(accountRow());
   };
 }
 
@@ -615,10 +511,7 @@ async function store(text) {
 
 /** Giriş ekranını gösterir, sonucu kayda yazar. Henüz kayıt yoksa oyuna eklenecek kimliği döner. */
 async function enter(start) {
-  const carried = sessionStorage.getItem(CARRY_KEY);
-  sessionStorage.removeItem(CARRY_KEY);
   const save = localSave();
-  if (!save && carried) return JSON.parse(carried);
   // Simülatör denemesi giriş ekranını bu ayarla atlar (scripts/simulator-check.sh).
   const { value: skip } = await Preferences.get({ key: "giris-atla" });
   if (skip === "1") return null;
