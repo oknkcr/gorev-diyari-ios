@@ -1,0 +1,21 @@
+/* ---- 91. Savaş sonu sandığı ve ganimet kartları ---- */
+.chest.glch>.cray,.chest.glch>.cglow,.chest.glch>.cbox{display:none}
+.chest.glch .chit{left:-46px;top:-60px;width:92px;height:76px}
+.rwo.sds{background:radial-gradient(circle at var(--chx) var(--chy),color-mix(in srgb,var(--chc) 38%,rgba(20,10,40,.86)),rgba(8,4,20,.93) 62%);overflow:hidden}
+.sds h2{position:relative;padding:0 18px 10px}
+.sds h2::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,transparent,#ffd54a 30%,#fff3c0 50%,#ffd54a 70%,transparent)}
+.sds .rarr{display:none}.sds .rwc{scale:1}
+.sds .rwr{position:relative;z-index:2}
+.sds .rwc{position:relative;border-width:2px;border-radius:12px;background:radial-gradient(circle at 50% 34%,color-mix(in srgb,var(--rc) 55%,#1a1030),#1a1030 58%,#0e081c);box-shadow:inset 0 0 0 2px rgba(0,0,0,.45),inset 0 0 0 3px color-mix(in srgb,var(--rc) 45%,transparent),0 6px 14px rgba(0,0,0,.45)}
+.sds .rwc::before{content:"";position:absolute;inset:-3px;border-radius:14px;border:2px solid var(--rc);opacity:0;pointer-events:none}
+.sds .rwc::after{content:"";position:absolute;inset:0;border-radius:10px;opacity:0;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%)}
+.sds .rwc.sdp::before{animation:chpop .45s ease-out}
+.sds .rwc.r2.sdp::after,.sds .rwc.r3.sdp::after,.sds .rwc.r4.sdp::after{animation:chshi .6s .1s ease-out}
+.sds .rwc.sdw{box-shadow:inset 0 0 0 2px rgba(0,0,0,.45),inset 0 0 0 3px color-mix(in srgb,var(--rc) 60%,transparent),0 0 24px 2px var(--rc)}
+.sds .rwh{position:relative}
+.sds>.sdr,.sds>.sdf{position:absolute;left:50%;width:620px;height:620px;margin:-310px 0 0 -310px;border-radius:50%;pointer-events:none}
+.sdr{background:repeating-conic-gradient(var(--chc) 0 8deg,transparent 8deg 22.5deg);-webkit-mask:radial-gradient(#000 12%,rgba(0,0,0,.45) 36%,transparent 68%);mask:radial-gradient(#000 12%,rgba(0,0,0,.45) 36%,transparent 68%)}
+.sdf{background:radial-gradient(#fff,var(--chc) 30%,transparent 66%);opacity:0}
+.sds>.sdn{position:absolute;left:50%;z-index:3;transform:translateX(-50%);font:900 30px "Palatino Linotype",Georgia,serif;letter-spacing:.04em;color:#fff;-webkit-text-stroke:5px rgba(14,6,24,.85);paint-order:stroke fill;text-shadow:0 0 22px var(--chc);white-space:nowrap;pointer-events:none}
+@keyframes chpop{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.28)}}
+@keyframes chshi{0%{opacity:1;transform:translateX(-60%)}100%{opacity:0;transform:translateX(60%)}}
