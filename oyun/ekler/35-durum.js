@@ -1,4 +1,4 @@
-/* ---- 34. Durum etkileri: zehir, felç, şaşkınlık, kanama. İki taraf da etkilenir. Ayrıca kahramanın ve canavarların toplam gücü.
+/* ---- 35. Durum etkileri: zehir, felç, şaşkınlık, kanama. İki taraf da etkilenir. Ayrıca kahramanın ve canavarların toplam gücü.
    Nadir ve üstü silahlar vuruşta etki bırakır, diğer parçalar tek bir etkiye direnç verir. Hangi eşyada ne olduğu kimlikten hesaplanır:
    kayda ve sunucuya bir şey yazılmaz, başka oyuncunun eşyasında da aynı görünür.
    Canavarda st = {a: bıraktığı etki, c: ihtimal, w: duyarlı olduğu, i: etkilenmediği, r: dirençler}.
@@ -36,7 +36,7 @@ function drCh(k,c,st,big){if(st){if(st.i===k)return 0;if(st.w===k)c*=1.5;if(st.r
 /* Kahramandan canavara */
 function drPut(m,k){var h=m.hm;if(k==="zeh")m.poi={n:4,d:Math.max(3.2*h,m.poi?m.poi.d:0)};else if(k==="kan"){var s=Math.min(3,(m.kan?m.kan.s:0)+1);m.kan={n:3,s:s,d:2*h*s}}else m[k]=2;popMon(m,DRM[k].e+" "+DRM[k].v,false,DRM[k].c)}
 function drHit(m){var b=battle;if(!b||m.dead||m.gob!==undefined)return;if(!b.dr)b.dr=drMe();for(var k in b.dr.a)if(!m[k]||k==="kan")if(Math.random()<drCh(k,b.dr.a[k],m.M&&m.M.st,m.gd||m.pt))drPut(m,k)}
-var elHit34=elHit;elHit=function(m){elHit34(m);drHit(m)};
+var elHit35=elHit;elHit=function(m){elHit35(m);drHit(m)};
 /* Canavardan kahramana. İlk iki katta ve eğitimde yok. Sıra kaçırtan etki bitince 2 tur yeniden tutmaz */
 function drBite(m){var b=battle,st=m.M&&m.M.st;if(!st||TUT||b.end||b.floor&&b.floor<3)return;if(!b.dr)b.dr=drMe();var L=st.l||{};if(st.a){L={};L[st.a]=st.c}var H=b.hs=b.hs||{b:0,q:0,f:0},n=Math.pow(Math.max(1,b.mons.length),-.85);
 for(var k in L){if(DRP[k]&&(H.flc||H.sas||H.im))continue;if(Math.random()>=L[k]*n*(1-(b.dr.r[k]||0)))continue;if(k==="zeh")H.q=Math.max(H.q,4);else if(k==="kan"){H.kan=3;H.ks=Math.min(3,(H.ks||0)+1)}else H[k]=2;popHero(DRM[k].e+" "+DRM[k].me,"");sfx("skill");break}}
@@ -46,10 +46,10 @@ function drRoll(b){var H=b.hs;if(H){if(H.im)H.im--;var had=H.flc||H.sas;H.off=dr
 function drOff(b){return !!(b.hs&&(b.hs.f||b.hs.off))}
 /* Kahramanın sırası: kanama işler, felç ya da şaşkınlık varsa hamle gider. true = hamle yok */
 function drHero(now){var b=battle,H=b.hs,o;if(H.kan>0){H.kan--;popHero("🩸","");hurtHero(b.maxH*.016*H.ks,now);if(!H.kan)H.ks=0;if(b.end)return true}o=H.off;H.off="";if(!o||H.f)return false;if(o==="flc")popHero("⛓️ Felç, hamle yapamadın","sk");else{popHero("😵 Şaşkınlıkla kendine vurdun","sk");hurtHero(b.maxH*.05,now)}return true}
-var monAct34=monAct;monAct=function(m,now,par){var b=battle;if(m.dead||m.gob!==undefined||m.stun>0)return monAct34(m,now,par);var o=m.off;m.off="";
+var monAct35=monAct;monAct=function(m,now,par){var b=battle;if(m.dead||m.gob!==undefined||m.stun>0)return monAct35(m,now,par);var o=m.off;m.off="";
 if(o==="flc"){popMon(m,"⛓️ Felç",false,DRM.flc.c);hpSet(false);return}
 if(o==="sas"){var A=alive(),t=A[Math.floor(Math.random()*A.length)];popMon(m,"😵 Şaşkın",false,DRM.sas.c);hitMon(t,9*t.hm,now,false,DRM.sas.c);hpSet(false);return}
-var f=b.fh;b.fh=0;monAct34(m,now,par);if(b.fh){if(!par)drBite(m);hpSet(false)}else b.fh=f};
+var f=b.fh;b.fh=0;monAct35(m,now,par);if(b.fh){if(!par)drBite(m);hpSet(false)}else b.fh=f};
 /* Simgeler: fxHud çağırır */
 function drHud(o,k){return DRK.map(function(x){return x==="zeh"?"":x==="kan"?(o.kan?"🩸"+(k?o.kan:o.kan.n):""):o[x]>0||o.off===x?DRM[x].e:""}).filter(Boolean)}
 
@@ -67,14 +67,14 @@ shopCard=(function(f){return function(i){var c=f(i),q=c.querySelector(".ireq");i
 function drShow(){var S=drMe(),o=sheet("","Durum etkileri","Silahların düşmana, canavarlar sana etki bırakabilir. Kask, zırh, kalkan, pelerin ve kanat direnç verir."),g=el("div","drs");DRK.forEach(function(k){var D=DRM[k],r=el("div"),t=el("div"),z=el("div","drl");r.style.setProperty("--c",D.c);r.appendChild(el("span",null,D.e));t.appendChild(el("b",null,D.n));t.appendChild(el("small",null,D.d));z.appendChild(el("span",null,"⚔️ Bırakma "+drPc(S.a[k]||0)));z.appendChild(el("span",null,"🛡️ Direnç "+drPc(S.r[k]||0)));t.appendChild(z);r.appendChild(t);g.appendChild(r)});o.bx.appendChild(g);var b=ekBtn("big p","Tamam");b.onclick=o.cl;o.bx.appendChild(b)}
 EK.act.drs=function(){drShow();return true};
 function drBtn(){return ekBtn("drb","☠️ Durum etkileri ve dirençlerin","drs")}
-var drawZd34=drawZd;drawZd=function(v){drawZd34(v);var c=v.querySelector(".flmons");if(c)c.after(drBtn())};
-var drawBoss34=drawBoss;drawBoss=function(v){drawBoss34(v);var c=v.querySelector(".patx")||v.lastChild;if(c){c.after(drMonEl(curBoss().st));c.nextSibling.after(drBtn())}};
-var avCard34=avCard;avCard=function(q,i){var c=avCard34(q,i),A=avB(q.b),t=c.querySelector(".avt");if(!q.cl){var s=t.querySelector("small");s.textContent+=" · ⚡ "+Math.round(heroPow(A.w)*AVF[q.t])}t.appendChild(drMonEl(A.st));return c};
+var drawZd35=drawZd;drawZd=function(v){drawZd35(v);var c=v.querySelector(".flmons");if(c)c.after(drBtn())};
+var drawBoss35=drawBoss;drawBoss=function(v){drawBoss35(v);var c=v.querySelector(".patx")||v.lastChild;if(c){c.after(drMonEl(curBoss().st));c.nextSibling.after(drBtn())}};
+var avCard35=avCard;avCard=function(q,i){var c=avCard35(q,i),A=avB(q.b),t=c.querySelector(".avt");if(!q.cl){var s=t.querySelector("small");s.textContent+=" · ⚡ "+Math.round(heroPow(A.w)*AVF[q.t])}t.appendChild(drMonEl(A.st));return c};
 
 /* ---- Toplam güç ---- */
 /* Canavar sürüsünün gücü "Katın gücü" ile aynı hesap: en güçlüsü, sayıları arttıkça büyür */
 function gcMon(b){var A=alive();return A.length?Math.round(Math.max.apply(null,A.map(function(m){return m.p||b.M.p}))*Math.pow(A.length,.3)):0}
 function gcSet(){var b=battle;if(!b)return;["H","M"].forEach(function(s){var d=$("bp"+s);if(!d){d=el("div","bpw");d.id="bp"+s;$("bg"+s).parentNode.after(d)}});if(b.pw0===undefined)b.pw0=Math.round(heroPow());var gob=b.mons.length&&b.mons[0].gob!==undefined,m=gob?0:gcMon(b),M=$("bpM");$("bpH").textContent="⚡ Güç "+b.pw0;if(m||gob)M.textContent=gob?"":"⚡ Güç "+m;M.className="bpw"+(m>b.pw0*1.1?" hi":m<b.pw0*.9?" lo":"")}
-var hpSet34=hpSet;hpSet=function(i){hpSet34(i);gcSet()};
-var drawHero34=drawHero;drawHero=function(){drawHero34();var d=el("div","sti pwr");d.style.setProperty("--c","#ffd86b");d.title="Toplam güç";d.appendChild(el("span","ic","⚡"));var t=el("span","tx");t.appendChild(el("span","nm","Toplam"));t.appendChild(el("span","vl",String(Math.round(heroPow()))));d.appendChild(t);$("stats").appendChild(d)};
+var hpSet35=hpSet;hpSet=function(i){hpSet35(i);gcSet()};
+var drawHero35=drawHero;drawHero=function(){drawHero35();var d=el("div","sti pwr");d.style.setProperty("--c","#ffd86b");d.title="Toplam güç";d.appendChild(el("span","ic","⚡"));var t=el("span","tx");t.appendChild(el("span","nm","Toplam"));t.appendChild(el("span","vl",String(Math.round(heroPow()))));d.appendChild(t);$("stats").appendChild(d)};
 if(typeof ARAK==="object"&&ARAK)ARAK.zd+=" zehir felç şaşkınlık kanama direnç durum etkisi";
