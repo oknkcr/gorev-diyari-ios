@@ -9,7 +9,7 @@
 .gej{position:absolute;left:0;top:27%;width:104px;animation:gejder 46s linear -9s infinite}
 .gej .kn{transform-origin:50% 92%;transform-box:fill-box;animation:gkanat .95s ease-in-out infinite alternate}
 @keyframes gejder{0%{transform:translate3d(-90px,40px,0) scale(.7)}50%{transform:translate3d(52vw,-46px,0) scale(.9)}100%{transform:translate3d(112vw,8px,0) scale(1.15)}}
-@keyframes gkanat{from{transform:scaleY(1)}to{transform:scaleY(-.7)}}
+@keyframes gkanat{from{transform:scaleY(1)}to{transform:scaleY(.3)}}
 .gsis{position:absolute;left:-60%;width:220%;height:17%;background:radial-gradient(closest-side at 22% 50%,rgba(255,205,190,.42),transparent),radial-gradient(closest-side at 50% 60%,rgba(200,150,220,.36),transparent),radial-gradient(closest-side at 79% 46%,rgba(255,190,180,.38),transparent)}
 .gsis.s2{top:52%;animation:gsisk 31s ease-in-out infinite alternate}
 .gsis.s3{top:62%;opacity:.55;animation:gsisk 23s ease-in-out infinite alternate-reverse}

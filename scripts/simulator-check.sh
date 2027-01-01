@@ -38,7 +38,7 @@ start() { # $1: kayıtta beklenen metin, $2: görüntü adı
     if read_save 2>/dev/null | grep -F "$1" >/dev/null; then found=$i; break; fi
   done
   sleep 5
-  xcrun simctl io "$UDID" screenshot "$OUT/$2.png"
+  sim 90 xcrun simctl io "$UDID" screenshot "$OUT/$2.png"
   [ -n "$found" ] || { echo "Kayıtta yok: $1"; read_save || true; exit 1; }
   # Panel çentiğin altından başlamalı. Ölçü native.js içindeki installInsets'ten gelir.
   grep -o 'olcu ios=.*' "$LOG" || { echo "Ekran ölçüsü günlükte yok"; exit 1; }
@@ -60,5 +60,5 @@ read_save | grep -F '"name":"Simulator"' >/dev/null
 echo "3) Giriş ekranının görüntüsü"
 sim 150 xcrun simctl launch --terminate-running-process "$UDID" "$ID"
 sleep 25
-xcrun simctl io "$UDID" screenshot "$OUT/4-giris.png"
+sim 90 xcrun simctl io "$UDID" screenshot "$OUT/4-giris.png"
 echo "Simülatör testi geçti"
