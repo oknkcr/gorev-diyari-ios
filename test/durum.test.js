@@ -18,7 +18,7 @@ function open() {
   Object.assign(context, { window: context, addEventListener() {}, requestAnimationFrame() {}, cancelAnimationFrame() {}, setTimeout() {}, setInterval() {}, clearTimeout() {}, clearInterval() {}, matchMedia: () => blank, getComputedStyle: () => blank, innerWidth: 390, innerHeight: 844, performance, crypto, location: blank, Image: blank });
   try { vm.runInContext(game, context); } catch { /* çizim */ }
   vm.runInContext(`popHero=popMon=hpSet=sfx=slashFx=skBar=critFx=recSet=function(){};TUT=null;
-    function kur(st,hm){battle={mons:[],M:{p:50},CS:cbStats(),hp:1000,maxH:1000,P:50,sk:[],end:0,kills:0,rn:0};battle.mons=[1,2].map(function(){return{M:{st:st},md:MOD[0],p:50,hm:1,hp:100,max:200,dead:0,stun:0,tn:0,sh:0}});return battle}`, context);
+    function kur(st,hm){battle={mons:[],M:{p:50},CS:cbStats(),hp:1000,maxH:1000,P:50,sk:[],end:0,kills:0,rn:0};battle.CS.ls=0;battle.mons=[1,2].map(function(){return{M:{st:st},md:MOD[0],p:50,hm:1,hp:100,max:200,dead:0,stun:0,tn:0,sh:0}});return battle}`, context);
   return (code) => JSON.parse(vm.runInContext(`JSON.stringify((function(){${code}})())`, context) ?? "null");
 }
 
