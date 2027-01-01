@@ -15,7 +15,7 @@ function onTell(e){toast(e?ONE[e]||"Online işlem yapılamadı":"📡 Sunucuya u
    onList() sunucunun kabul edeceği her şeyi verir, scripts/esyalar.js onu sunucu/02-esyalar.sql dosyasına yazar. Yayınlanan kimlik değişmez */
 var ONV={stone:6,log:6,hide:6,herb:6,iron:12,oak:12,thick:12,flower:12,goldore:35,twig:35,scale:40,spirit:35,crystal:50},ONI={},ONQ={m:"Malzeme",f:"Ev eşyası"};
 function onQt(id){return id.charAt(1)===":"}
-function onIt(id){if(!onQt(id))return B(id);if(ONI[id])return ONI[id];var k=id.slice(2),t=id.charAt(0),o=null,v,h=Object.prototype.hasOwnProperty;if(t==="m"&&h.call(MAT,k)){v=ONV[k]||12;o={id:id,s:"m",n:MAT[k][0],e:MAT[k][1],c:v,r:v>30?2:v>6?1:0}}else if(t==="f"&&h.call(FUR,k)){v=FUR[k].g||300;o={id:id,s:"f",n:FUR[k].n,m:FUR[k].m,c:v,r:v>=1200?3:v>=600?2:v>=200?1:0}}return o?ONI[id]=o:undefined}
+function onIt(id){if(!onQt(id))return B(id);if(ONI[id])return ONI[id];var k=id.slice(2),t=id.charAt(0),o=null,v,h=Object.prototype.hasOwnProperty;if(t==="m"&&h.call(MAT,k)){v=ONV[k]||12;o={id:id,s:"m",n:MAT[k][0],e:MAT[k][1],c:v,r:MTR[k]||0}}else if(t==="f"&&h.call(FUR,k)){v=FUR[k].g||300;o={id:id,s:"f",n:FUR[k].n,m:FUR[k].m,c:v,r:v>=1200?3:v>=600?2:v>=200?1:0}}return o?ONI[id]=o:undefined}
 function onFree(id){var k=id.slice(2);return id.charAt(0)==="m"?data.mat[k]||0:Math.max(0,onFu(k))}
 function onFu(k){return typeof fuFree==="function"?fuFree(k):fuLeft(k)}
 function onHas(s){return onQt(s.id)?!!onIt(s.id)&&onFree(s.id)>=s.n:data.owned.indexOf(s.id)>=0}
