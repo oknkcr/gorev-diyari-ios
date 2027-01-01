@@ -5021,5 +5021,22 @@
 "50. seviyeye ulaş": "Reach level 50",
 "unvan": "titles",
 "Seviye {0}{1}": "Level {0}{1}",
-"Ciddi": "Serious"
+"Ciddi": "Serious",
+"🔓 Açıldı: {0} · Kahraman › Görünüm": "🔓 Unlocked: {0} · Hero › Looks",
+"Defne tacı": "Laurel",
+"Gök kanadı": "Sky Wings",
+"Ejder boynuzu": "Dragon Horn",
+"Kraliyet": "Royal",
+"Buz kristali": "Ice Crystal",
+"Alev çemberi": "Ring of Fire",
+"Yıldız yörüngesi": "Star Orbit",
+"Gül sarmaşığı": "Rose Vine",
+"🖼️ Yüz ifadesi: {0}": "🖼️ Expression: {0}",
+"🖼️ Portre arka planı: {0}": "🖼️ Portrait background: {0}",
+"🖼️ Çerçeve: {0}": "🖼️ Frame: {0}",
+"🏷️ Unvan: {0}": "🏷️ Title: {0}",
+"Her yüz, arka plan ve çerçeve bir başarımla açılır. Kilitli olana dokununca hangi başarım olduğunu ve ne kadar kaldığını görürsün.": "Every face, background and frame is unlocked by an achievement. Tap a locked one to see which achievement it is and how far you are.",
+"🔒 “{0}” başarımıyla açılır: {1} ({2})": "🔒 Opens with the achievement “{0}”: {1} ({2})",
+"🔒 Henüz açılmadı": "🔒 Not open yet",
+"✨ Nadir çerçeveler": "✨ Rare frames"
 }

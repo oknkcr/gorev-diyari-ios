@@ -6,8 +6,8 @@
 .yz.fr3,.yz.fr4,.yz.fr5,.yz.fr6,.yz.fr7{box-shadow:0 0 calc(var(--yz)*.12) color-mix(in srgb,var(--f1) 55%,transparent)}
 .yzt{display:block;color:var(--gold);font:700 12px/1.3 system-ui,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.yzt[hidden]{display:none!important}
 /* Ana ekran */
-.yzh{position:relative;flex:none;width:60px;height:66px;padding:0;border:0;background:none;color:inherit;pointer-events:auto;cursor:pointer}.yzh .yz{--yz:60px;position:absolute;left:0;top:0}
-.yzh .lvb{position:absolute;right:-6px;bottom:-3px;width:29px;height:32px}.yzh .lvb small{display:none}.yzh .lvb b{font-size:15px}
+.yzh{position:relative;flex:none;align-self:flex-start;width:66px;min-height:66px;padding-top:68px!important;padding:0;border:0;background:none;color:inherit;pointer-events:auto;cursor:pointer}.yzh .yz{--yz:62px;position:absolute;left:2px;top:0}.yzh .yzt{width:72px;margin:4px 0 0 -3px;color:var(--tc,#fff);font-size:11.5px;line-height:1.2;text-align:center;white-space:normal;text-shadow:0 1px 3px #000}
+.yzh .lvb{position:absolute;right:-5px;top:37px;width:29px;height:32px}.yzh .lvb small{display:none}.yzh .lvb b{font-size:15px}
 #ttlb{display:none}
 .yzn{position:absolute;left:50%;top:var(--ft);z-index:2;max-width:min(240px,70vw);padding:4px 13px 5px;border:1px solid color-mix(in srgb,var(--tc,#fff) 55%,transparent);border-radius:999px;background:rgba(16,9,36,.72);cursor:pointer;transition:opacity .2s}.yzn[hidden]{display:none}
 .yzn:has(.yzt){border-color:rgba(255,214,120,.5)}.yzn .yzt,.yzb .yzt{color:var(--tc,#fff)}.yzn .yzt{font:800 14px/1.25 "Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;letter-spacing:.3px;text-shadow:0 1px 3px #000}
@@ -24,3 +24,8 @@ body.open .yzn,body.bubon .yzn,body.battle .yzn,body.focus .yzn,body.fson .yzn,.
 .yzg.g5{grid-template-columns:repeat(5,1fr);gap:6px}.yzg.g5 .yz{--yz:50px!important}.yzg.g5 small{font-size:11.5px}
 .onk span.yz{flex:none}.bhud{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}.bn b{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .bhud{align-items:start}.bhud .vs{align-self:center}.bhud .bn{flex-wrap:wrap;gap:0 6px}.bhud .bn b{flex:1 1 100%}.yzb .yz{--yz:38px!important}.bs.hasyz{padding-left:52px}
+/* Süslü çerçeveler: portre küçülür, süs kenarlardan biraz taşar */
+.yz.orn{background:none;box-shadow:none;padding:calc(var(--yz)*.075)}.yz.orn img{border-radius:calc(var(--yz)*.14)}.yz.ysc img{border-radius:50%}.yz.yso img{clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)}.yz.ysh img{clip-path:polygon(50% 0,96% 25%,96% 75%,50% 100%,4% 75%,4% 25%)}
+.yz>i{position:absolute;inset:calc(var(--yz)*-.14);background:center/100% 100% no-repeat;pointer-events:none}
+.yzg em{font:700 11px/1.2 system-ui,sans-serif;color:var(--muted)}.yzg.gor button{padding-top:15px;gap:11px;border-color:color-mix(in srgb,var(--gold) 50%,var(--line));background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--gold) 20%,var(--card)),var(--card) 70%)}.yzg.gor .on{border-color:var(--gold)}.yzg.gor .lk .yz{opacity:.75}
+.yzc .yz{margin:8px}
