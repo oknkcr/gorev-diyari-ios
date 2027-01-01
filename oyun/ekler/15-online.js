@@ -152,7 +152,7 @@ function onVv(){var V=window.visualViewport,o=$("cho");if(V&&o)o.style.setProper
 if(window.visualViewport){visualViewport.addEventListener("resize",onVv);visualViewport.addEventListener("scroll",onVv)}
 
 /* Sunucu adresi yokken bölüm menüde hiç görünmez */
-if(ONS.u){EK.menu.koy=(EK.menu.koy||[]).concat({v:"opz",e:"🌐",n:"Pazar"},{v:"auc",e:"🔨",n:"Açık artırma"},{v:"trd",e:"🔄",n:"Takas"},{v:"kys",e:"🏘️",n:"Köyler"},{v:"rnk",e:"🏆",n:"Sıralama"});SEC.koy.push(["🌐","Online",ONT])}
+if(ONS.u){EK.menu.koy=(EK.menu.koy||[]).concat({v:"opz",e:"⛺",n:"Oyuncu pazarı"},{v:"auc",e:"🔨",n:"Açık artırma"},{v:"trd",e:"🔄",n:"Takas"},{v:"kys",e:"🏘️",n:"Köyler"},{v:"rnk",e:"🏆",n:"Sıralama"});SEC.paz=[["⛺","Oyuncu pazarı",["opz"]],["🔨","Açık artırma",["auc"]],["🔄","Takas",["trd"]],["🏆","Sıralama",["rnk"]]];SEC.koy.push(["🧭","Köyleri gez",["kys"]])}
 EK.dot.trd=function(){return ON.tr>0};EK.dot.opz=function(){return ON.hold.length>0};ekOn("note",function(add){if(ON.tr)add("trd","🔄",ON.tr+" takas seni bekliyor","Bak","trd")});
 if(ONS.u)[[1,"İlk müşteri",50],[25,"Pazarcı",400],[100,"Tüccar loncası",1500]].forEach(function(q){ekAch("onb_"+q[0],"Koleksiyon","🌐",q[1],q[0]+" online alışveriş, teklif ya da takas yap",function(){return C("onb")},q[0],q[2])});
 if(ONS.u)LES.opz={e:"🌐",n:"Online dünya",d:"Oyuncu pazarı, açık artırma, takas, sıralama ve sohbet",s:[{on:"tab:opz",h:"Diğer oyuncularla buluş",p:["Burada kendi tezgâhını kurar, başka oyuncuların tezgâhlarından alışveriş yaparsın.","Açık artırma, Takas ve Sıralama da bu bölümde. Sohbet ana ekrandaki 💬 düğmesinde."]}]};
