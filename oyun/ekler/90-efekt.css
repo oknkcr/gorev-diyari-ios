@@ -1,0 +1,11 @@
+/* ---- 90. Savaş efektleri: hasar yazıları. Parçacıklar tuvalde çizilir ---- */
+.pop{font-size:30px;-webkit-text-stroke:5px rgba(20,8,24,.85);paint-order:stroke fill;text-shadow:0 3px 0 rgba(0,0,0,.55);animation:popup90 1s cubic-bezier(.2,.8,.3,1) forwards}
+.pop.cr{font-size:44px;color:#ffe066;z-index:2;animation-name:popcr90}
+.pop.sk{font-size:22px}
+.pop.heal{font-size:28px}
+@keyframes popup90{0%{opacity:0;transform:translate(-50%,-20%) scale(.3)}10%{opacity:1;transform:translate(-50%,-60%) scale(1.35)}22%{transform:translate(-50%,-62%) scale(1)}65%{opacity:1}100%{opacity:0;transform:translate(-50%,-170%) scale(.9)}}
+@keyframes popcr90{0%{opacity:0;transform:translate(-50%,-40%) scale(2.4) rotate(-8deg)}12%{opacity:1;transform:translate(-50%,-60%) scale(.9) rotate(-5deg)}20%{transform:translate(-50%,-60%) scale(1.15) rotate(-5deg)}28%{transform:translate(-50%,-62%) scale(1) rotate(-5deg)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-180%) scale(.95) rotate(-5deg)}}
+@media (prefers-reduced-motion:reduce){.pop,.pop.cr{animation-name:popup}}
+/* Pil koruma açıkken savaşta hava parçacıkları ve kapalı panelin süsleri durur: sürekli dönen bu canlandırmalar ekranı savaş 30 karedeyken bile saniyede 60 kez yeniletiyordu */
+body.eco.battle .wxl,body.eco.battle #fx{display:none}
+body.eco.battle #view *{animation-play-state:paused!important}
