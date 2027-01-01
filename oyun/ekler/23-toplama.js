@@ -1,6 +1,6 @@
 /* ---- 23. Elle toplama: maden, odun, deri ve bitki için dört küçük oyun, 72 çeşit malzeme ve bunlarla üretilen 6 takım.
    Malzeme ve eşya kimlikleri sunucuda da listelidir (sunucu/02-esyalar.sql): değiştirme, silme.
-   data.tp = {d: gün, n: kullanılan hak}, data.tc[malzeme] = elle kaç kez bulundu, data.tt[iş] = alet seviyesi (0-5),
+   data.tp = {d: gün, n: kullanılan hak, y: bugün topladı}, data.tc[malzeme] = elle kaç kez bulundu, data.tt[iş] = alet seviyesi (0-5),
    data.tpw = ödülü alınan hafta, data.tpc = toplayıcı çayının içildiği gün ---- */
 /* Kimlik, ad, simge, nadirlik (RAR sırası), ana renk, ikinci renk, biçim */
 var TPM={
@@ -26,6 +26,8 @@ herb:[["herb","","",0,"#4f9a3a","#8fd06a","h"],["mint","Nane","☘️",0,"#3fae6
 ["lifef","Hayat çiçeği","🏵️",4,"#ffd54a","#ff6ad0","c"]]};
 var MTR={},TPJ={},TPV=[8,18,45,150,500];
 for(var tpk in TPM)TPM[tpk].forEach(function(q){if(q[1])MAT[q[0]]=[q[1],q[2]];else q[1]=MAT[q[0]][0],q[2]=MAT[q[0]][1];MTR[q[0]]=q[3];TPJ[q[0]]=tpk;if(!ONV[q[0]])ONV[q[0]]=TPV[q[3]]});
+/* Çantaya n tane malzeme ekler, ödül kartını döndürür (rwShow listesi için) */
+function tpAdd(k,n){data.mat[k]=(data.mat[k]||0)+n;return{pv:tpIt(tpQ(k)),t:n+" "+MAT[k][0],r:MTR[k]}}
 function tpQ(k){return TPM[TPJ[k]].filter(function(q){return q[0]===k})[0]}
 /* Malzemenin küçük üç boyutlu hali */
 function tpIt(q){var a=q[4],b=q[5],g=q[3]>2?b:0,m=[],v=q[6];
@@ -58,7 +60,7 @@ EK.act.tpgo=function(j){tpGo(j);return true};
 /* ---- Küçük oyunlar. Ortak çerçeve: can, adım, bitiş. Hareketler yalnızca transform ile, kahraman sahnesi gizliyken çizilir ---- */
 function tpSvg(h){var d=el("div","tps");d.innerHTML='<svg viewBox="0 0 320 320" aria-hidden="true">'+h+"</svg>";return d}
 function tpBuzz(n){try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}}
-function tpGo(j){if(!tpL()||$("fso")||battle||!TPM[j])return;var td=today();if(!data.tp||data.tp.d!==td)data.tp={d:td,n:0};data.tp.n++;save();
+function tpGo(j){if(!tpL()||$("fso")||battle||!TPM[j])return;var td=today();if(!data.tp||data.tp.d!==td)data.tp={d:td,n:0};data.tp.n++;data.tp.y=1;save();
 var q=tpRoll(j),r=q[3],o=el("div","fsov tpo tp-"+j),h=el("div","fsh1"),rl=el("div","tprl","◆ "+RAR[r][0]),hr=el("div","tphr"),x=el("button","fsx","Bırak"),rf=0,last=0,G={o:o,q:q,r:r,tol:1+.08*tpT(j),sp:1+.13*r,hp:3,need:1,n:0,perf:0,on:true};
 o.id="fso";x.type="button";rl.style.setProperty("--rc",RAR[r][1]);o.appendChild(h);o.appendChild(rl);o.appendChild(hr);h.textContent=TPX[j][3];
 G.say=function(t,c){h.textContent=t;h.className="fsh1"+(c?" "+c:"")};
@@ -72,13 +74,13 @@ o.addEventListener("pointerdown",function(e){if(e.target===x||!G.on)return;e.pre
 o.addEventListener("pointermove",function(e){if(G.on&&G.move)G.move(e)});
 ["pointerup","pointercancel"].forEach(function(ev){o.addEventListener(ev,function(e){if(G.on&&G.up)G.up(e)})});
 last=performance.now();rf=requestAnimationFrame(function step(n){var dt=Math.min(.05,(n-last)/1000);last=n;if(G.on&&G.step)G.step(dt);if(o.isConnected)rf=requestAnimationFrame(step)})}
-/* Sonuç kapanınca haber verir: ekOn("topla", function(iş, malzeme, oldu){...}) */
+/* Sonuç kapanınca haber verir: ekOn("topla", function(iş, malzeme, nadirlik){...}), yalnızca toplama başarılıysa */
 function tpEnd(j,q,ok,pf){var L=[],again=function(){if(tab==="tpl"&&document.body.classList.contains("open"))drawView()};
-if(!ok){var b=TPM[j][0][0];data.mat[b]=(data.mat[b]||0)+1;save();sfx("fail");toast("Elinden kaçtı, ama boş dönmedin: +1 "+MAT[b][0]);again();ekRun("topla",j,q[0],false);return}
+if(!ok){var b=TPM[j][0][0];data.mat[b]=(data.mat[b]||0)+1;save();sfx("fail");toast("Elinden kaçtı, ama boş dönmedin: +1 "+MAT[b][0]);again();return}
 var k=q[0],r=q[3],p=pf>=.6,nw=!(data.tc&&data.tc[k]),n=[3,2,1,1,1][r]+(p&&r<4?1:0)+(Math.random()<jb(j).yld?1:0),W=tpW();data.tc=data.tc||{};data.tc[k]=(data.tc[k]||0)+1;data.mat[k]=(data.mat[k]||0)+n;data.jx[j]=(data.jx[j]||0)+2+r;inc("job_"+j);inc("tpl");if(r>2)inc("tplr");if(p)inc("tplp");
 L.push({pv:tpIt(q),t:n+" "+q[1],r:r});if(nw)L.push({e:"✨",t:"Yeni çeşit",r:3});if(p)L.push({e:"🎯",t:r<4?"Kusursuz iş: +1":"Kusursuz iş",r:2});L.push({e:JOBS[j].e,t:"+"+(2+r)+" meslek deneyimi",r:0});
 if(!W.ok&&W.q[0]===k){data.tpw=W.w;L=L.concat(giveThing({g:150,bx:"i"}));L.push({e:"🏅",t:"Haftanın siparişi",r:4})}
-addLog(JOBS[j].e+" "+n+" "+q[1]+" topladın");save();rwShow(JOBS[j].e+" "+q[1]+"!",L,function(){again();draw();ekRun("topla",j,k,true)},r>1?r:0)}
+addLog(JOBS[j].e+" "+n+" "+q[1]+" topladın");save();rwShow(JOBS[j].e+" "+q[1]+"!",L,function(){again();draw();ekRun("topla",j,k,r)},r>1?r:0)}
 
 var TPO={
 /* Maden: taşın zayıf noktasında daralan halka çembere oturunca dokun */
@@ -140,7 +142,7 @@ SEC.koy.forEach(function(q){var i=q[2].indexOf("fsh");if(i>=0)q[2].splice(i,0,"t
 var drawJob23=drawJob;drawJob=function(v){drawJob23(v);var b=el("button","tplk");b.type="button";b.dataset.a="tab";b.dataset.v="tpl";b.appendChild(el("i",null,"🧺"));var d=el("div");d.appendChild(el("b",null,"Kendin topla"));d.appendChild(el("small",null,tpL()+" hakkın var, nadir çeşitler yalnızca burada"));b.appendChild(d);b.appendChild(el("span",null,"›"));b.onclick=function(e){e.stopPropagation();goTab("tpl")};v.insertBefore(b,v.querySelector(".jbc"))};
 var matSrc23=matSrc;matSrc=function(m){if(!TPJ[m])return matSrc23(m);var j=JOBS[TPJ[m]],a="🧺 Toplama › "+j.e+" "+j.n,b=j.d.some(function(x){return x[0]===m})?matSrc23(m):"";return b?a+" · "+b:a};
 matGrid=function(){var g=el("div","mats"),K=Object.keys(MAT).filter(function(k){return data.mat[k]>0}).sort(function(a,b){return MTR[b]-MTR[a]});K.forEach(function(k){var d=el("div","mt mtr");d.style.setProperty("--rc",RAR[MTR[k]][1]);d.appendChild(el("span","me",MAT[k][1]));d.appendChild(el("span","mn2",MAT[k][0]));d.appendChild(el("b",null,"×"+data.mat[k]));g.appendChild(d)});if(!K.length)g.appendChild(el("p","muted","Henüz malzemen yok. Köy › İşler'den toplayabilirsin."));return g};
-ETK.push({v:"tpl",e:"🧺",n:"Topla",t:"Malzeme topla",on:function(){return tpL()>0}});
+ETK.push({v:"tpl",e:"🧺",t:"Elinle malzeme topla",b:"Git",on:etkY,ok:function(){return !!data.tp&&data.tp.d===today()&&!!data.tp.y},s:function(){return tpL()+" hakkın var"}});
 ARAK.tpl="maden odun deri bitki kaz kes kök yakut ametist nadir malzeme kazma balta";
 
 /* ---- Toplanan çeşitlerle üretilen takımlar ---- */
@@ -151,7 +153,7 @@ var TPS=[
 {id:"u3",s:"weapon",n:"Bambu sopa",r:0,cr:{bambu:6,goat:2},b:{agi:2},m:[[29,62,11,5,116,5,"#8fb84a"],[29,24,11,6.4,3,6.4,"#c8e07a"],[29,46,11,6.4,3,6.4,"#c8e07a"],[29,86,11,6.4,3,6.4,"#c8e07a"],[29,106,11,6.4,3,6.4,"#c8e07a"],[29,64,11,7,14,7,"#a5603c"],[35,112,11,9,3,5,"#5f9a3a"]]},
 {id:"u4",s:"shield",n:"Kil kaplama kalkan",r:0,cr:{clay:4,birch:3,pine:3,rsalt:2},b:{end:2},m:[[-38,62,0,4,36,26,"#a5603c"],[-38,62,0,4,26,36,"#a5603c"],[-40.4,62,0,1,24,18,"#c98560"],[-40.4,62,0,1,18,24,"#c98560"],[-41.2,62,0,1,20,4,"#f4efe6"],[-41.2,62,0,1,4,20,"#f4efe6"]]},
 {id:"u5",s:"cape",n:"Benekli pelerin",r:0,cr:{cow:4,rabbit:3,thyme:2},b:{agi:1,end:1},m:[[0,56,-16.5,46,80,3,"#f4efe6"],[-12,74,-16.5,13,16,4.6,"#2e2622"],[10,58,-16.5,16,12,4.6,"#2e2622"],[-8,38,-16.5,14,13,4.6,"#2e2622"],[14,28,-16.5,10,14,4.6,"#2e2622"],[0,96,-16.5,50,8,7,"#c9b8a4"]]},
-{id:"u6",s:"wings",n:"Yaprak kanatlar",r:0,cr:{mint:5,nettle:3,reed:3},b:{agi:2},m:zMir([[26,92,-21,26,4,3,"#3a7a34"],[36,100,-21.5,26,14,2,"#3fae6a"],[32,84,-21.5,22,12,2,"#6fb04a"],[50,104,-21.5,10,8,2,"#a8f0c0"],[26,72,-21.5,14,9,2,"#3fae6a"]])}]},
+{id:"u6",s:"wings",n:"Nane kanatları",r:0,cr:{mint:5,nettle:3,reed:3},b:{agi:2},m:zMir([[26,92,-21,26,4,3,"#3a7a34"],[36,100,-21.5,26,14,2,"#3fae6a"],[32,84,-21.5,22,12,2,"#6fb04a"],[50,104,-21.5,10,8,2,"#a8f0c0"],[26,72,-21.5,14,9,2,"#3fae6a"]])}]},
 {id:"bkr",n:"Bakır usta seti",c:"#e08a4a",b:{str:4,end:3},it:[
 {id:"u7",s:"helm",n:"Bakır miğfer",r:1,cr:{copper:6,silver:2,coal:3},b:{end:3,str:1},m:[[0,131,0,43,20,41,"#c96f35"],[0,121,0,45,4,43,"#cdd6e0"],[0,145,0,6,10,36,"#cdd6e0"],[0,115,20.5,5,14,3,"#cdd6e0"],[-23,128,0,3,12,12,"#e99a5e"],[23,128,0,3,12,12,"#e99a5e"]]},
 {id:"u8",s:"armor",n:"Bakır zırh",r:1,cr:{copper:8,iron:3,fox:2},b:{end:4,str:1},m:[[0,72,0,48,52,28,"#8a4a26"],[0,84,15,42,20,2.4,"#c96f35"],[0,64,15,32,16,2.4,"#e99a5e"],[0,84,16.8,10,10,1.6,"#cdd6e0"],[0,97,0,54,8,34,"#e0762a"],[-29,94,0,20,8,24,"#c96f35"],[29,94,0,20,8,24,"#c96f35"]]},
