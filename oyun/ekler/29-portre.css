@@ -23,3 +23,4 @@ body.open .yzn,body.bubon .yzn,body.battle .yzn,body.focus .yzn,body.fson .yzn,.
 .arf .yzt,.onk .yzt{font-size:12px}
 .yzg.g5{grid-template-columns:repeat(5,1fr);gap:6px}.yzg.g5 .yz{--yz:50px!important}.yzg.g5 small{font-size:11.5px}
 .onk span.yz{flex:none}.bhud{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}.bn b{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.bhud{align-items:start}.bhud .vs{align-self:center}.bhud .bn{flex-wrap:wrap;gap:0 6px}.bhud .bn b{flex:1 1 100%}.yzb .yz{--yz:38px!important}.bs.hasyz{padding-left:52px}
