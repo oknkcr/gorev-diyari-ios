@@ -37,7 +37,7 @@ function avLg(){var D=avD();return D.lg!==D.w&&D.wn>=AVL}
 function avRw(t){var l=lvlInfo(data.xp).l;return{g:[50,90,170,600][t]+l*[3,5,8,20][t],x:[25,45,80,260][t]+l*[1,2,3,8][t],p:t<3?t+1:8,n:[3,3,2,1][t],bx:[0,"w","i","g"][t]}}
 function avNo(c){if(battle)return true;if(data.foc){toast("🎯 Önce odak süreni bitir");return true}if(data.work){toast("🛠️ İşteyken savaşamazsın");return true}if(c&&data.en<c){toast("🔋 Av için "+c+" enerji gerekiyor. Görev bitirince kazanırsın");return true}return false}
 /* Kahramana göre kurulan savaş. o = {n, e, f: güç oranı, per, B: hayvan, pt: saldırı düzeni, hp: can katı, bg, back, win} */
-function avBtl(o){var CS=cbStats(),P=heroPow(),mh=Math.round((60+P*3)*(1+CS.hp)),M={n:o.n||o.B.n,e:o.e||o.B.e,w:o.B.w,el:o.B.el,p:o.p||Math.max(6,Math.round(heroPow(o.B.w)*o.f)),m:[],r:[]};CS.dmg+=.03*avRk();
+function avBtl(o){var CS=cbStats(),P=heroPow(),mh=Math.round((60+P*3)*(1+CS.hp)),M={n:o.n||o.B.n,e:o.e||o.B.e,w:o.B.w,el:o.B.el,st:o.B.st,p:o.p||Math.max(6,Math.round(heroPow(o.B.w)*o.f)),m:[],r:[]};CS.dmg+=.03*avRk();
 if(o.bg===undefined)o.bg=o.B.bg;btlGo(Object.assign({ix:70,M:M,md:o.B.md,waves:1,per:o.per||1,hp:mh,maxH:mh,P:heroPow(o.B.w),CS:CS,undy:CS.undying?1:0,back:o.back,pts:o.pt,mk:o.hp,psz:o.per>1?.74:0,onWin:o.win},o.x||{}));buildRegBg(o.bg)}
 /* b.pts: patron gibi saldırı düzeni, b.mk: can katı */
 var spawnWave24=spawnWave;spawnWave=function(n){spawnWave24(n);var b=battle;if(!b||!b.pts&&!b.mk&&!b.psz)return;b.mons.forEach(function(m){if(b.psz){m.sz*=b.psz;m.ox*=b.psz}if(b.pts)m.pt=b.pts;if(b.mk){m.hm/=b.mk;m.max=Math.round(m.max*b.mk)}});hpSet(true)};

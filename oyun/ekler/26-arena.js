@@ -35,7 +35,7 @@ function arSend(){var P0=arD().pd;if(!P0||ON.arS)return Promise.resolve();ON.arS
 function arGo(q){if(avNo()||ON.arB)return;if(!arL()){toast("🏟️ Bugünkü dövüşlerin bitti. Bir görev bitirince 1 hak kazanırsın");return}if(arD().pd){toast("📡 Son dövüşün sonucu gönderiliyor");arSend();return}var id=onId(),f=ftRead(q.f);ON.arB=1;Promise.resolve(ftUp(1)).then(function(){return svRpc("basla",{id:id,who:q.bot?null:q.id})}).then(function(){ON.arB=0;if(battle||data.work||data.foc)return;arD().n++;data.arn.pd={id:id,win:0};save();arBtl(q,f,id)},function(e){ON.arB=0;onTell(e)})}
 /* Rakibin hasarı, canı ve kritiği tek bir güç sayısına çevrilir: savaş motoru canavarla dövüşür gibi çalışır */
 function ftP(f){return Math.round(f.p*Math.pow((1+f.d)*(1+f.c*(f.m-1)),.5))}
-function arBtl(q,f,id){var A={n:q.name,e:CLS[f.s]?CLS[f.s].e:"🧍",el:f.el||undefined,bg:3,md:{d:96,h:150,m:ftMod(f,1)}};
+function arBtl(q,f,id){var A={n:q.name,e:CLS[f.s]?CLS[f.s].e:"🧍",el:f.el||undefined,bg:3,st:drFt(f),md:{d:96,h:150,m:ftMod(f,1)}};
 avBtl({B:A,f:1,p:ftP(f),hp:1.25*(1+f.h)/(1-f.r),pt:ARP[f.s]||["smash"],back:"arn",x:{arn:id,los:["🏟️ "+q.name+" kazandı","Puan kaybettin ama denemek de güç ister."],ttl:"🏟️ Arenayı kazandın!"},win:function(b){arWin(b,q)}})}
 function arWin(b,q){var l=lvlInfo(data.xp).l,g=35+l*4,x=18+l*2;data.arn.pd={id:b.arn,win:1};inc("win");inc("arw");data.gold+=g;data.xp+=x;inc("gold",g);inc("xp",x);b.out.push("🪙 +"+g+" altın","⭐ +"+x+" XP");b.outR.push({e:"🪙",t:g+" altın",r:1},{e:"⭐",t:x+" XP",r:1});addLog("🏟️ Arenada "+q.name+" yenildi");save();arSend()}
 var hurtHero26=hurtHero;hurtHero=function(d,n){hurtHero26(d,n);var b=battle;if(b&&b.arn&&b.end&&!b.win&&!b.arE){b.arE=1;arSend()}};

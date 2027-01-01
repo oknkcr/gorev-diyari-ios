@@ -25,7 +25,7 @@ function dnWin(b){var d=dnDmg(b),l=lvlInfo(data.xp).l,g=30+l*4,x=20+l*2;dnD().pd
 /* Dövüşün kuralları: düşünce ya da süre dolunca vuruş biter, yakma ve zehir devin büyük canına göre küçülür */
 var hurtHero25=hurtHero;hurtHero=function(d,n){var b=battle;if(!b||!b.dun||b.undy||b.hp-Math.round(d)>0)return hurtHero25(d,n);popHero("-"+Math.round(d),"");b.hp=0;b.fh=n;dnEnd(b,n)};
 function dnEnd(b,n){pryOff();b.act=null;b.end=n;b.win=true;battleWin(b);hpSet(false)}
-var dotTick25=dotTick;dotTick=function(A,n){var b=battle;if(b&&b.dun)b.mons.forEach(function(m){if(m.burn)m.burn.d=Math.min(m.burn.d,9*m.hm);if(m.poi)m.poi.d=Math.min(m.poi.d,9*m.hm)});dotTick25(A,n)};
+var dotTick25=dotTick;dotTick=function(A,n){var b=battle;if(b&&b.dun)b.mons.forEach(function(m){if(m.burn)m.burn.d=Math.min(m.burn.d,9*m.hm);if(m.poi)m.poi.d=Math.min(m.poi.d,9*m.hm);if(m.kan)m.kan.d=Math.min(m.kan.d,9*m.hm)});dotTick25(A,n)};
 var battleTick25=battleTick;battleTick=function(n){var b=battle;if(b&&b.dun&&!b.end&&!b.act&&!b.q.length&&b.rn>=b.lim)dnEnd(b,n);battleTick25(n)};
 var hpSet25=hpSet;hpSet=function(i){hpSet25(i);var b=battle;if(!b||!b.dun||!b.mons.length)return;var d=dnDmg(b),h=Math.max(0,b.dun.hp-d);$("bhM").textContent="💥 "+d;["bfM","bgM"].forEach(function(k){$(k).style.width=h/b.dun.mx*100+"%"});if($("bfx"))$("bfx").children[1].textContent="Tur "+Math.min(b.lim,Math.max(1,b.rn))+"/"+b.lim};
 var showRes25=showRes;showRes=function(){var b=battle;showRes25();var h=$("bres").querySelector("h2");if(b&&h&&b.win&&b.ttl)h.textContent=b.ttl;if(b&&h&&!b.win&&b.los){h.textContent=b.los[0];var l=$("bres").querySelectorAll("li");if(l[0])l[0].textContent=b.los[1]}};
