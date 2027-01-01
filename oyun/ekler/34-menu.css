@@ -15,3 +15,5 @@ body.eco.idle .bub.on button{animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){.bub.on button,.bub.on button i{animation:none}}
 .bgmg button:last-child{grid-column:1/-1;min-height:44px;flex-direction:row}
 .bub.sm button span{font-size:10.5px;letter-spacing:-.01em}
+/* Yarım genişlikteki panelde dört ekran düğmesi de sığsın */
+.subs{container-type:inline-size}@container (max-width:240px){.subs button{flex:0 0 auto;margin:0 -1px}.subs button i{width:36px;height:36px;font-size:18px}.subs button span{font-size:9.5px;letter-spacing:-.02em}}

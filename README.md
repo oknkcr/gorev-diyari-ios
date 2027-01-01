@@ -61,7 +61,7 @@ Kayıt iCloud anahtar-değer deposuna kopyalanır. Bunun için [Identifiers](htt
 ## Gerçek iPhone'da denenecekler
 
 - [ ] Odak ya da iş başlayınca kilit ekranında ve Dynamic Island'da sayaç çıkıyor, bitince kapanıyor
-- [ ] Ayarlar'da iCloud yedeği "Açık" görünüyor, oyun silinip yeniden kurulunca kayıt geri gelebiliyor
+- [ ] Oyun silinip yeniden kurulunca kayıt geri gelebiliyor
 - [ ] Takvimdeki etkinlikler göreve dönüşüyor
 - [ ] Dil İngilizce yapılınca oyun, bildirimler, bileşen ve saat İngilizce oluyor
 
