@@ -9,6 +9,10 @@ create table if not exists oyun.fighters(player uuid primary key references oyun
 create table if not exists oyun.arena(player uuid not null references oyun.players on delete cascade, season int not null, pts int not null default 1000,
   win int not null default 0, lose int not null default 0, def int not null default 0, day date not null default current_date, n int not null default 0, cur jsonb, last jsonb, primary key(player, season));
 create index if not exists arena_rank on oyun.arena(season, pts desc);
+-- Günlük (g) ve haftalık (h) lig: per = İstanbul gününün ya da pazartesi başlayan haftanın numarası. Puan yalnızca artar.
+create table if not exists oyun.arena_lig(player uuid not null references oyun.players on delete cascade, kind text not null check (kind in ('g', 'h')), per int not null,
+  pts int not null default 0, win int not null default 0, at timestamptz not null default now(), primary key(player, kind, per));
+create index if not exists arena_lig_rank on oyun.arena_lig(kind, per, pts desc);
 -- Dünya canavarı: hafta = pazartesi başlayan UTC haftası, oyundaki weekIx() ile aynı.
 create table if not exists oyun.giants(week int primary key, mx bigint not null, hp bigint not null, dead_at timestamptz);
 create table if not exists oyun.giant_hits(week int not null references oyun.giants on delete cascade, player uuid not null references oyun.players on delete cascade,
@@ -21,6 +25,7 @@ create table if not exists oyun.coops(p uuid not null references oyun.players on
 create index if not exists coops_o on oyun.coops(o);
 alter table oyun.fighters enable row level security;
 alter table oyun.arena enable row level security;
+alter table oyun.arena_lig enable row level security;
 alter table oyun.giants enable row level security;
 alter table oyun.giant_hits enable row level security;
 alter table oyun.coops enable row level security;
@@ -39,6 +44,21 @@ declare a oyun.arena; begin
   select * into a from oyun.arena where player = who and season = oyun.season() for update;
   return a; end $$;
 
+-- Ligin bugünkü numarası.
+create or replace function oyun.lig_per(kind text) returns int language sql stable set search_path = '' as $$
+  select case when kind = 'g' then d else floor((d + 3) / 7.0)::int end from (select (now() at time zone 'Europe/Istanbul')::date - date '1970-01-01' as d) q $$;
+-- Oyuncunun günlük ya da haftalık ligi: puanı, sırası, en iyiler ve oynadığı son bitmiş dönem (ödülü telefonda bir kez alınır).
+create or replace function oyun.lig_of(who uuid, knd text) returns jsonb language sql stable set search_path = '' as $$
+  with a as (select oyun.lig_per(knd) as per), m as (select z.* from oyun.arena_lig z, a where z.player = who and z.kind = knd and z.per = a.per)
+  select jsonb_build_object('per', a.per, 'pts', coalesce((select pts from m), 0), 'win', coalesce((select win from m), 0),
+    'rank', case when m.pts is not null then (select count(*) + 1 from oyun.arena_lig z join oyun.players y on y.id = z.player where z.kind = knd and z.per = a.per and z.pts > m.pts and not y.banned) end,
+    'ends', floor(extract(epoch from ((date '1970-01-01' + case when knd = 'g' then a.per + 1 else (a.per + 1) * 7 - 3 end)::timestamp at time zone 'Europe/Istanbul')) * 1000),
+    'top', (select coalesce(jsonb_agg(jsonb_build_object('id', q.id, 'name', q.name, 'lv', q.lv, 'pts', q.pts) order by q.pts desc, q.at), '[]') from (
+      select y.id, y.name, y.lv, z.pts, z.at from oyun.arena_lig z join oyun.players y on y.id = z.player where z.kind = knd and z.per = a.per and not y.banned order by z.pts desc, z.at limit 20) q),
+    'prev', (select jsonb_build_object('per', q.per, 'pts', q.pts, 'rank', (select count(*) + 1 from oyun.arena_lig z join oyun.players y on y.id = z.player where z.kind = knd and z.per = q.per and z.pts > q.pts and not y.banned))
+      from (select z.per, z.pts from oyun.arena_lig z where z.player = who and z.kind = knd and z.per < a.per order by z.per desc limit 1) q))
+  from a left join m on true $$;
+
 -- Bu haftanın canavarı. Canı, son 7 günde oynayanların toplam gücüne göre kurulur: kişi başı yaklaşık 9 vuruşta düşer.
 create or replace function oyun.giant_now() returns oyun.giants language plpgsql set search_path = '' as $$
 declare g oyun.giants; h bigint; begin
@@ -50,7 +70,7 @@ declare g oyun.giants; h bigint; begin
 create or replace function public.oyun_savas(p uuid, k text, tur text, b jsonb default '{}') returns jsonb
 language plpgsql security definer set search_path = '' as $$
 #variable_conflict use_variable
-declare me oyun.players; r jsonb := '{"ok":1}'; a oyun.arena; g oyun.giants; h oyun.giant_hits; c oyun.coops; o uuid; op uuid; n int; op_pts int; d bigint; mx bigint; s text; td date := (now() at time zone 'Europe/Istanbul')::date; begin
+declare me oyun.players; r jsonb := '{"ok":1}'; a oyun.arena; g oyun.giants; h oyun.giant_hits; c oyun.coops; o uuid; op uuid; n int; op_pts int; lp int; d bigint; mx bigint; s text; td date := (now() at time zone 'Europe/Istanbul')::date; begin
   me := oyun.auth(p, k);
   perform 1 from oyun.players z where z.id = me.id for no key update;
   if tur = 'ben' then
@@ -64,11 +84,16 @@ declare me oyun.players; r jsonb := '{"ok":1}'; a oyun.arena; g oyun.giants; h o
       'ends', floor(extract(epoch from (date_trunc('month', now() at time zone 'UTC') + interval '1 month') at time zone 'UTC') * 1000),
       'prev', (select jsonb_build_object('season', z.season, 'pts', z.pts, 'n', z.win + z.lose, 'rank', (select count(*) + 1 from oyun.arena y where y.season = z.season and y.pts > z.pts and y.win + y.lose > 0))
         from oyun.arena z where z.player = me.id and z.season = oyun.season(1)),
+      'lig', jsonb_build_object('g', oyun.lig_of(me.id, 'g'), 'h', oyun.lig_of(me.id, 'h')),
       'foes', (select coalesce(jsonb_agg(jsonb_build_object('id', q.id, 'name', q.name, 'lv', q.lv, 'pts', q.pts, 'f', q.f) order by q.pts desc), '[]') from (
         select y.id, y.name, y.lv, coalesce(z.pts, 1000) as pts, x.f from oyun.fighters x join oyun.players y on y.id = x.player left join oyun.arena z on z.player = y.id and z.season = a.season
         where y.id <> me.id and not y.banned and y.seen_at > now() - interval '30 days' and not oyun.blocked(me.id, y.id) order by abs(coalesce(z.pts, 1000) - a.pts) + random() * 60 limit 5) q),
       'top', (select coalesce(jsonb_agg(jsonb_build_object('id', q.id, 'name', q.name, 'lv', q.lv, 'pts', q.pts) order by q.pts desc), '[]') from (
         select y.id, y.name, y.lv, z.pts from oyun.arena z join oyun.players y on y.id = z.player where z.season = a.season and z.win + z.lose > 0 and not y.banned order by z.pts desc, y.created_at limit 20) q));
+  elsif tur = 'kahraman' then
+    o := (b->>'who')::uuid;
+    select jsonb_build_object('id', y.id, 'name', y.name, 'lv', y.lv, 'f', x.f) into r from oyun.players y join oyun.fighters x on x.player = y.id where y.id = o and not y.banned and not oyun.blocked(me.id, o);
+    if r is null then raise exception 'E_GONE'; end if;
   elsif tur = 'basla' then
     op := (b->>'id')::uuid; if op is null then raise exception 'E_NUM'; end if; a := oyun.arena_me(me.id);
     if a.cur->>'id' = op::text then return r; end if;
@@ -90,9 +115,13 @@ declare me oyun.players; r jsonb := '{"ok":1}'; a oyun.arena; g oyun.giants; h o
     if o is null then n := case when b->>'win' = '1' then case when a.pts < 1250 then 10 else 2 end else -8 end;
     else n := round(32 * (case when b->>'win' = '1' then 1 else 0 end - 1 / (1 + power(10::numeric, (op_pts - a.pts) / 400.0))))::int;
       n := case when b->>'win' = '1' then greatest(n, 8) else greatest(least(n, -4), -20) end; end if;
+    -- Günlük ve haftalık lig: galibiyet en az 10 (antrenman kahramanı 8), yenilgi 2 puan.
+    lp := case when b->>'win' = '1' then case when o is null then 8 else greatest(n, 10) end else 2 end;
     n := greatest(800, a.pts + n) - a.pts;
-    r := jsonb_build_object('ok', 1, 'id', op, 'd', n, 'pts', a.pts + n);
+    r := jsonb_build_object('ok', 1, 'id', op, 'd', n, 'l', lp, 'pts', a.pts + n);
     update oyun.arena z set pts = z.pts + n, win = z.win + case when b->>'win' = '1' then 1 else 0 end, lose = z.lose + case when b->>'win' = '1' then 0 else 1 end, cur = null, last = r where z.player = me.id and z.season = a.season;
+    insert into oyun.arena_lig as z(player, kind, per, pts, win) select me.id, q, oyun.lig_per(q), lp, case when b->>'win' = '1' then 1 else 0 end from unnest(array['g', 'h']) q
+      on conflict on constraint arena_lig_pkey do update set pts = z.pts + excluded.pts, win = z.win + excluded.win, at = now();
     -- Savunan oyuncu puan kaybetmez, rakibini durdurursa 3 puan alır. Satır başka bir dövüşteyse beklenmez.
     if o is not null and b->>'win' is distinct from '1' then
       update oyun.arena z set pts = z.pts + 3, def = z.def + 1 where (z.player, z.season) in (select y.player, y.season from oyun.arena y where y.player = o and y.season = a.season for update skip locked);

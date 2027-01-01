@@ -119,7 +119,7 @@ p.innerHTML="";p.classList.add("on");var h=el("div","mkph"),t=el("div"),x=el("bu
 if(me){var g=el("div","cfb");g.appendChild(onB("p","➕ Eşya koy",onPut,S.goods.length>=6));g.appendChild(onB("","✏️ Ad",onStall));p.appendChild(g)}if(!S.goods.length)p.appendChild(el("small",null,"Tezgâh boş."));S.goods.forEach(function(q){p.appendChild(onRow(q.item,onSub(q.item),[me?onB("","🪙 "+q.price+" · Geri al",function(){onDo("take",{id:q.id})}):onBuyB(S,q)]))})}
 /* Alışverişten sonra tezgâhlar yenilenir. Bir tezgâh kurulduysa ya da kapandıysa meydan aynı yerden yeniden kurulur */
 function onMkUp(){var m=MK,n=ON.area&&!m.onl.stalls.some(function(q){return q.p===onD().id})&&ON.go===ON.area?ON.area:m.onl.n;onRpc("oyun_bak",{tur:"area",b:{n:n}}).then(function(R){if(!MK||MK!==m)return;function k(r){return r.n+r.stalls.map(function(q){return q.p+q.slot}).sort().join()}if(k(R)!==k(m.onl)){onWalk(R,R.n===m.onl.n?[m.px,m.pz,m.yaw,m.pit]:null);return}m.onl=ON.c.opz=R;mkStock(R).forEach(function(q,i){if(m.st[i]&&!m.st[i].gz&&!q.gz){m.st[i].S=q.S;m.labs[i].e.querySelector("b").textContent=q.n;m.labs[i].e.querySelector("small").textContent=q.d}});mkGold();if(m.sel>=0)mkVendor(m.sel)},function(){})}
-var goTab15=goTab;goTab=function(t){if(t==="opz")onMkt();else goTab15(t)};
+var goTab15=goTab;goTab=function(t){if(t==="opz"){onMkt();return}if(t==="kys"&&tab!=="kys")ON.vis="";goTab15(t)};
 
 /* ---- Açık artırma ---- */
 EK.view.auc=function(v){v.appendChild(phead("🔨","Açık artırma","En yüksek teklifi veren alır. Teklifin geçilirse altının hemen geri döner. Satıştan %5 pay kesilir. Son 2 dakikada gelen teklif süreyi uzatır."));if(onGate(v))return;var f=F("oa","all"),fs=F("os","all");v.appendChild(onB("p big","➕ Eşyanı açık artırmaya koy",onAucNew));v.appendChild(fbar("oa",f,[["all","Hepsi"],["bids","Tekliflerim"],["mine","Sattıklarım"]]));onAsk("auc","aucs",{f:f});if(onWait(v,"auc"))return;
@@ -172,7 +172,7 @@ function onVv(){var V=window.visualViewport,o=$("cho");if(V&&o)o.style.setProper
 if(window.visualViewport){visualViewport.addEventListener("resize",onVv);visualViewport.addEventListener("scroll",onVv)}
 
 /* Sunucu adresi yokken bölüm menüde hiç görünmez */
-if(ONS.u){EK.menu.koy=(EK.menu.koy||[]).concat({v:"opz",e:"🌐",n:"Pazar"},{v:"auc",e:"🔨",n:"Açık artırma"},{v:"trd",e:"🔄",n:"Takas"},{v:"kys",e:"🏘️",n:"Köyler"},{v:"rnk",e:"🏆",n:"Sıralama"});SEC.koy.push(["🌐","Online",ONT])}
+if(ONS.u){EK.menu.koy=(EK.menu.koy||[]).concat({v:"opz",e:"⛺",n:"Oyuncu pazarı"},{v:"auc",e:"🔨",n:"Açık artırma"},{v:"trd",e:"🔄",n:"Takas"},{v:"kys",e:"🏘️",n:"Köyler"},{v:"rnk",e:"🏆",n:"Sıralama"});SEC.paz=[["⛺","Oyuncu pazarı",["opz"]],["🔨","Açık artırma",["auc"]],["🔄","Takas",["trd"]],["🏆","Sıralama",["rnk"]]];SEC.koy.push(["🧭","Köyleri gez",["kys"]])}
 EK.dot.trd=function(){return ON.tr>0};EK.dot.opz=function(){return ON.hold.length>0};ekOn("note",function(add){if(ON.tr)add("trd","🔄",ON.tr+" takas seni bekliyor","Bak","trd")});
 if(ONS.u)[[1,"İlk müşteri",50],[25,"Pazarcı",400],[100,"Tüccar loncası",1500]].forEach(function(q){ekAch("onb_"+q[0],"Koleksiyon","🌐",q[1],q[0]+" online alışveriş, teklif ya da takas yap",function(){return C("onb")},q[0],q[2])});
 if(ONS.u)LES.opz={e:"🌐",n:"Online dünya",d:"Oyuncu pazarı, açık artırma, takas, sıralama ve sohbet",s:[{on:"tab:opz",h:"Diğer oyuncularla buluş",p:["Burada kendi tezgâhını kurar, başka oyuncuların tezgâhlarından alışveriş yaparsın.","Açık artırma, Takas ve Sıralama da bu bölümde. Sohbet ana ekrandaki 💬 düğmesinde."]}]};
