@@ -169,6 +169,44 @@ test("sunucu kuralları", { skip: !db && "DENEME_DB yok" }, async (t) => {
     assert.match(call("select to_jsonb(p) from oyun.asks p").e, /permission denied/); assert.match(call("select * from oyun.waiting('" + e.id + "')").e, /permission denied/);
   });
 
+  const savas = (p, tur, b = {}) => call(`select oyun_savas(${lit(p.id)}, ${lit(p.key)}, ${lit(tur)}, ${lit(b)}::jsonb)`);
+  await t.test("arena: puan bir kez sayılır, yarım dövüş yenilgidir, savunan puan kaybetmez", () => {
+    const x = make("Ada"), y = make("Ece"), z = make("Koray"), f = { v: 1, p: 50, e: { helm: "h1" } };
+    assert.match(call("select to_jsonb(p) from oyun.arena p").e, /permission denied/); assert.match(call("select oyun.arena_me('" + x.id + "')").e, /permission denied/);
+    assert.equal(call(`select oyun_savas(${lit(x.id)}, 'yanlis', 'arena', '{}')`).e, "E_KEY"); assert.equal(savas(x, "yok").e, "E_KIND");
+    for (const bad of [{ n: "merhaba ben uzun bir yazıyım" }, { n: "<b>" }, { n: "abcdefghijklmnopqrstuvwxyzabc" }, null]) assert.equal(savas(x, "ben", { f: bad }).e, "E_NUM");
+    savas(x, "ben", { f }); savas(y, "ben", { f });
+    const r0 = savas(x, "arena"); assert.equal(r0.pts, 1000); assert.ok(r0.foes.some((q) => q.id === y.id && q.f.p === 50)); assert.ok(!r0.foes.some((q) => q.id === x.id || q.id === z.id)); assert.ok(!JSON.stringify(r0).includes(y.key));
+    savas(y, "arena");
+    const d1 = randomUUID(); assert.equal(savas(x, "bitir", { id: d1, win: 1 }).e, "E_GONE"); assert.equal(savas(x, "basla", { id: d1, who: x.id }).e, "E_OWN");
+    assert.equal(savas(x, "basla", { id: d1, who: y.id }).ok, 1); assert.equal(savas(x, "basla", { id: d1, who: y.id }).ok, 1);
+    assert.equal(savas(x, "bitir", { id: d1, win: 1 }).pts, 1016); assert.equal(savas(x, "bitir", { id: d1, win: 1 }).pts, 1016); assert.equal(savas(y, "arena").pts, 1000);
+    const d2 = randomUUID(); savas(x, "basla", { id: d2, who: y.id }); assert.ok(savas(x, "bitir", { id: d2, win: 0 }).d < 0); assert.equal(savas(y, "arena").pts, 1003); assert.equal(savas(y, "arena").def, 1);
+    const p0 = savas(x, "arena").pts; savas(x, "basla", { id: randomUUID(), who: null }); savas(x, "basla", { id: randomUUID(), who: null }); assert.equal(savas(x, "arena").pts, p0 - 10);
+    x.yap("block", { who: y.id }); assert.equal(savas(x, "basla", { id: randomUUID(), who: y.id }).e, "E_GONE"); assert.ok(!savas(y, "arena").foes.some((q) => q.id === x.id));
+    sql(`update oyun.arena set n = 20 where player = '${x.id}'`); assert.equal(savas(x, "basla", { id: randomUUID(), who: null }).e, "E_MANY");
+    sql(`update oyun.arena set season = oyun.season(1), pts = 1500 where player = '${x.id}'`); const r1 = savas(x, "arena"); assert.equal(r1.pts, 1200); assert.equal(r1.prev.pts, 1500); assert.equal(r1.win, 0);
+  });
+
+  await t.test("dünya canavarı: vuruş bir kez sayılır, güçle sınırlıdır, can sıfırın altına inmez", () => {
+    sql("truncate oyun.giants cascade"); const x = make("Lale"), y = make("Umut"); x.yap("me", { name: "Lale", lv: 5, xp: 900, pow: 100, q: 4, streak: 2, look: {} });
+    const g = savas(x, "dev"), id = randomUUID(); assert.ok(g.mx > 0); assert.equal(g.me, null); assert.equal(savas(x, "vur", { id, week: g.week - 1, dmg: 5 }).e, "E_GONE");
+    savas(x, "vur", { id, week: g.week, dmg: 500 }); savas(x, "vur", { id, week: g.week, dmg: 500 }); assert.equal(savas(x, "dev").me.dmg, 500);
+    savas(x, "vur", { id: randomUUID(), week: g.week, dmg: 9999999 }); assert.equal(savas(x, "dev").me.dmg, 6500, "gücün 60 katı"); savas(y, "vur", { id: randomUUID(), week: g.week, dmg: 10 });
+    const r = savas(y, "dev"); assert.equal(r.me.rank, 2); assert.equal(r.all, 2); assert.equal(r.top[0].name, "Lale");
+    sql("update oyun.giants set hp = 5"); assert.equal(savas(y, "vur", { id: randomUUID(), week: g.week, dmg: 100 }).dead, true); assert.equal(savas(y, "dev").hp, 0);
+    sql(`update oyun.giant_hits set dn = 20 where player = '${x.id}'`); assert.equal(savas(x, "vur", { id: randomUUID(), week: g.week, dmg: 1 }).e, "E_MANY");
+    sql("set session_replication_role = replica; update oyun.giants set week = week - 1; update oyun.giant_hits set week = week - 1"); const n = savas(x, "dev"); assert.equal(n.prev.rank, 1); assert.equal(n.prev.dead, true); assert.equal(n.dead, false); assert.equal(n.me, null);
+  });
+
+  await t.test("ikili zindan: yalnızca arkadaş, günde bir kez, pay bir kez gider", () => {
+    const x = make("Sude"), y = make("Arda"), dost = (p, tur, b = {}) => call(`select oyun_dost(${lit(p.id)}, ${lit(p.key)}, ${lit(tur)}, ${lit(b)}::jsonb)`), id = randomUUID();
+    assert.equal(savas(x, "ikili", { id, who: y.id, f: 5 }).e, "E_FRIEND"); dost(x, "ekle", { who: y.id }); assert.equal(savas(x, "ikili", { id, who: y.id, f: 5 }).e, "E_FRIEND"); dost(y, "kabul", { who: x.id });
+    savas(y, "ben", { f: { v: 1, p: 40 } }); assert.deepEqual(savas(x, "ikililer").list.map((q) => [q.name, q.f.p, q.dn]), [["Arda", 40, false]]);
+    savas(x, "ikili", { id, who: y.id, f: 5 }); savas(x, "ikili", { id, who: y.id, f: 5 }); assert.equal(savas(x, "ikili", { id: randomUUID(), who: y.id, f: 5 }).e, "E_GONE");
+    const k = y.kutu(); assert.equal(k.length, 2); assert.ok(k.includes("80:ikili")); assert.equal(x.kutu().length, 0); assert.equal(savas(x, "ikililer").list[0].dn, true);
+  });
+
   await t.test("tezgâh 3 gün sonra kapanır, hesap silinir", () => {
     a.yap("put", { item: h1, price: 5 });
     sql(`update oyun.players set seen_at = now() - interval '4 days' where id = '${a.id}'`); c.bak("sync");

@@ -33,7 +33,7 @@ EK.act.tmb=function(){var P=data.owned.filter(function(x){return PSK[x]&&x!==dat
 /* Savaşta sol üstte takım portreleri */
 var tmBt=null;ekOn("pet",function(S){if(tmBt)[].forEach.call(tmBt.children,function(c){if(c._id===S.id){c.classList.remove("go");void c.offsetWidth;c.classList.add("go")}})});
 var btlGo0=btlGo;btlGo=function(o){var r=btlGo0(o);tmHud();return r};var startBattle0=startBattle;startBattle=function(ix){var r=startBattle0(ix);tmHud();return r};
-function tmHud(){if(tmBt){tmBt.remove();tmBt=null}if(!battle||!battle.ps||!battle.ps.tm)return;var h=document.querySelector(".bhud");if(!h)return;tmBt=el("div","tmh");[battle.ps].concat(battle.ps.tm).forEach(function(S){var c=el("div");c._id=S.id;c.style.setProperty("--rc",RAR[B(S.id).r][1]);c.appendChild(preview(B(S.id)));tmBt.appendChild(c)});h.appendChild(tmBt)}
+function tmHud(){if(tmBt){tmBt.remove();tmBt=null}if(!battle||!battle.ps||!battle.ps.tm)return;var h=document.querySelector(".bhud");if(!h)return;tmBt=el("div","tmh");[battle.ps].concat(battle.ps.tm).filter(function(S){return !S.ally}).forEach(function(S){var c=el("div");c._id=S.id;c.style.setProperty("--rc",RAR[B(S.id).r][1]);c.appendChild(preview(B(S.id)));tmBt.appendChild(c)});h.appendChild(tmBt)}
 EK.menu.adv=(EK.menu.adv||[]).concat({v:"tkm",e:"🐾",n:"Takım"});
 EK.dot.tkm=function(){return tmL().length<2&&data.owned.filter(function(x){return PSK[x]}).length>tmL().length+1};
 ekOn("goal",function(L){if(EK.dot.tkm()&&data.eq.pet)L.push({e:"🐾",t:"Yoldaş takımında boş yer var",p:1,go:"tkm",w:.25})});

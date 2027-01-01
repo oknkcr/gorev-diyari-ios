@@ -44,7 +44,7 @@ Yeni bir Türkçe metin yazınca İngilizcesini `oyun/dil/en.json` dosyasına ek
 
 Oyundaki kod `oyun/ekler/15-online.js`, sunucu kuralları `sunucu/` içinde. Sunucu Supabase'dir.
 
-- **Kurulum:** Supabase'de `sunucu/01-sema.sql`, sonra `sunucu/02-esyalar.sql` çalıştırılır. Projenin adresi ve **publishable** anahtarı `sunucu/baglanti.json` içine yazılır. Bu anahtar herkese açık olabilir; `secret` ya da `service_role` anahtarı bu depoya asla konmaz. Dosya boşken online bölüm oyunda görünmez.
+- **Kurulum:** Supabase'de `sunucu/01-sema.sql`, `sunucu/02-esyalar.sql` ve `sunucu/03-savas.sql` (arena, dünya canavarı, ikili zindan) çalıştırılır. Projenin adresi ve **publishable** anahtarı `sunucu/baglanti.json` içine yazılır. Bu anahtar herkese açık olabilir; `secret` ya da `service_role` anahtarı bu depoya asla konmaz. Dosya boşken online bölüm oyunda görünmez.
 - **Yeni eşya eklenince:** `npm run build && npm run esyalar`, sonra `02-esyalar.sql` Supabase'de yeniden çalıştırılır. Yoksa sunucu yeni eşyayı kabul etmez.
 - **Kural denemesi:** `DENEME_DB=postgres://... node --test test/sunucu.test.js`. Oyuncuları siler, yalnızca boş bir deneme veritabanında çalıştır.
 - **Şikâyetler:** Supabase'de `oyun.reports` tablosu. Bir oyuncuyu kapatmak için `oyun.players` satırında `banned` alanı `true` yapılır. 3 ayrı oyuncu şikâyet edince mesaj kendiliğinden gizlenir.
