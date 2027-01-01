@@ -167,7 +167,7 @@ fxDrm(m,q,R,T,S);if(m.sh>0)fxBil(q[0],q[1],q[2],Math.max(R*1.15,50*S),R*1.2,0,10
 if(b.hs&&!b.end&&b.hp>0){q=fxHero(66);q=[q[0],q[1]-(b.hy||0)*S,q[2]];fxDrm(b.hs,q,62*S,T,S);if(b.hs.q)for(i=0;i<4;i++){u=(T*.7+i*.25)%1;fxBil(q[0]+Math.sin(i*2.1)*31*S,q[1]+(31-u*80)*S,q[2],(3+4*u)*S,(3+4*u)*S,0,1,[.5,1,.35],Math.sin(Math.PI*u),1)}}
 if(b.shield&&!b.end){q=fxHero(66);fxBil(q[0],q[1]-(b.hy||0)*S,q[2],66*S,80*S,0,10,[.45,.68,1],.2+.05*Math.sin(T*3),1)}}
 /* Kanama: düşen damlalar. Felç: gövdeyi saran halkalar. Şaşkınlık: baş çevresinde dönen mor yıldızlar. Kahraman ve canavar için ortak */
-function fxDrm(o,q,R,T,S){var i,u;if(o.kan)for(i=0;i<4;i++){u=(T*.9+i*.25)%1;fxBil(q[0]+Math.sin(i*2.7)*R*.45,q[1]-R*.3+u*u*R*1.2,q[2],3.4*S,5.5*S,0,1,[1,.16,.22],.95*(1-u),0)}
+function fxDrm(o,q,R,T,S){var i,u;if(o.kan)for(i=0;i<4;i++){u=(T*.9+i*.25)%1;fxBil(q[0]+Math.sin(i*2.7)*R*.45,q[1]-R*.3+u*u*R*1.2,q[2],5*S,8*S,0,0,[1,.12,.2],1-u*u,0)}
 if(o.flc||o.off==="flc")for(i=0;i<3;i++)fxBil(q[0]+Math.sin(T*23+i*2)*1.5*S,q[1]+R*(.55-i*.5),q[2],R*.8,R*.16,0,10,[1,.88,.35],.55+.3*Math.sin(T*17+i*2),1);
 if(o.sas||o.off==="sas")for(i=0;i<3;i++){u=-T*2.6+i*2.094;fxBil(q[0]+Math.cos(u)*26*S,q[1]-R*1.12+Math.sin(u)*8*S,q[2]+Math.sin(u)*20,9*S,9*S,-T*2,3,[.86,.55,1],1,1)}}
 /* Silahın çizdiği yay. Açı fxPose içindeki savuruşla aynıdır */
