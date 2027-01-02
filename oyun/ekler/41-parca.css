@@ -1,0 +1,7 @@
+.prb{position:absolute;right:0;top:100%;margin-top:62px;display:flex;flex-direction:column;gap:6px;width:126px}
+.prb button{display:flex;align-items:center;gap:7px;min-height:44px;padding:4px 10px 4px 8px;border-radius:14px;border:1.5px solid rgba(255,255,255,.28);background:rgba(16,10,34,.72);color:#fff;text-align:left;cursor:pointer}
+.prb i{font-style:normal;font-size:19px;flex:none}.prb span{flex:1;min-width:0}.prb b{display:block;font:700 12px/1.2 system-ui,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prb u{display:block;height:5px;margin-top:3px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden;text-decoration:none}.prb s{display:block;height:100%;background:var(--pc);transition:width .25s}
+.prb .on{border-color:var(--pc);box-shadow:0 0 0 2px color-mix(in srgb,var(--pc) 55%,transparent),0 0 14px -2px var(--pc)}
+.prb .br{opacity:.5}.prb .br b{text-decoration:line-through}
+body:not(.battle) .prb,body.done .prb{display:none}

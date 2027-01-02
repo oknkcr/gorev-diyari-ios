@@ -232,3 +232,98 @@ test("sunucu kuralları", { skip: !db && "DENEME_DB yok" }, async (t) => {
     assert.deepEqual(a.yap("delete"), { ok: 1 }); assert.equal(a.bak("sync").e, "E_NEW");
   });
 });
+
+test("birlik: düello, lonca, usta ve çırak", { skip: !db && "DENEME_DB yok" }, async (t) => {
+  sql("truncate oyun.players cascade; truncate oyun.guilds cascade");
+  const P = ["Ada", "Bora", "Cem", "Derya"].map(make), [a, b, c, d] = P;
+  const bir = (q, tur, x = {}) => call(`select oyun_birlik(${lit(q.id)}, ${lit(q.key)}, ${lit(tur)}, ${lit(x)}::jsonb)`);
+  const dost = (q, tur, x = {}) => call(`select oyun_dost(${lit(q.id)}, ${lit(q.key)}, ${lit(tur)}, ${lit(x)}::jsonb)`);
+  const day = (n) => sql(`select oyun.gun() + ${n}`);
+  const arkadas = (x, y) => { dost(x, "ekle", { who: y.id }); dost(y, "kabul", { who: x.id }); };
+  arkadas(a, b); arkadas(a, c);
+
+  await t.test("düello: yalnızca arkadaşla, aynı kişiyle tek düello, sonucu sunucu belirler", () => {
+    const id = randomUUID();
+    assert.equal(bir(a, "d_cagir", { id, who: d.id }).e, "E_FRIEND");
+    assert.equal(bir(a, "d_cagir", { id, who: b.id }).du[0].st, 0);
+    assert.equal(bir(a, "d_cagir", { id, who: b.id }).du.length, 1);
+    assert.equal(bir(b, "d_cagir", { id: randomUUID(), who: a.id }).e, "E_TWICE");
+    assert.equal(bir(a, "d_cevap", { id, ok: 1 }).e, "E_GONE");
+    assert.equal(bir(b, "d_cevap", { id, ok: 1 }).du[0].st, 1);
+    assert.equal(bir(a, "durum", { d: { [day(0)]: 7 } }).du[0].q, 7);
+    assert.equal(bir(b, "durum", { d: { [day(0)]: 300 } }).du[0].q, 20);
+    assert.equal(bir(b, "durum", { d: { [day(0)]: 4, [day(-30)]: 9 } }).du[0].oq, 7);
+    sql(`update oyun.duels set d0 = d0 - 7, d1 = d1 - 7; update oyun.days set day = day - 7`);
+    assert.equal(bir(a, "durum", { d: { [day(0)]: 0 } }).du[0].st, 1, "rakip haber vermeden bitmez");
+    assert.equal(bir(b, "durum", { d: { [day(0)]: 0 } }).du[0].res, -1);
+    assert.deepEqual([bir(a, "durum").du[0].res, bir(a, "durum").du[0].q], [1, 7]);
+  });
+
+  await t.test("lonca: kurma, katılma, depo, günlük alma sınırı, roller", () => {
+    const g = randomUUID(), op = randomUUID();
+    assert.equal(bir(a, "l_kur", { id: g, name: "ok", em: 0, col: 0, open: 1 }).e, "E_NAME");
+    const L = bir(a, "l_kur", { id: g, name: "Şafak Bekçileri", em: 2, col: 3, open: 0, x: 9000 }).ln;
+    assert.deepEqual([L.x, L.rol, L.war.foe, L.left], [350, 2, null, 2]);
+    assert.equal(bir(d, "l_kur", { id: randomUUID(), name: "şafak bekçileri", em: 0, col: 0 }).e, "E_TAKEN");
+    assert.equal(bir(b, "l_ara").list.length, 0);
+    assert.equal(bir(b, "l_gir", { g }).e, "E_GONE");
+    assert.equal(bir(b, "l_gir", { code: L.code, d: { [day(0)]: 3 } }).ln.m.length, 2);
+    assert.equal(bir(b, "l_gir", { code: L.code }).e, "E_GUILD");
+    assert.equal(bir(b, "durum", { d: { [day(0)]: 5 } }).ln.war.me, 50);
+    assert.equal(bir(b, "l_koy", { id: randomUUID(), item: "h1", n: 1 }).e, "E_ITEM");
+    bir(b, "l_koy", { id: op, item: "m:iron", n: 50 });
+    assert.deepEqual(bir(b, "l_koy", { id: op, item: "m:iron", n: 50 }).ln.s, [{ id: "m:iron", n: 50 }]);
+    const al = randomUUID();
+    assert.equal(bir(a, "l_al", { id: al, item: "m:iron", n: 15 }).ln.take, 5);
+    assert.equal(bir(a, "l_al", { id: al, item: "m:iron", n: 15 }).ln.s[0].n, 35);
+    assert.equal(bir(a, "l_al", { id: randomUUID(), item: "m:iron", n: 6 }).e, "E_TAKE");
+    assert.deepEqual(a.kutu(), ["m:iron:lonca"]);
+    assert.equal(bir(b, "l_at", { who: a.id }).e, "E_ROLE");
+    assert.equal(bir(a, "l_rol", { who: b.id, rol: 1 }).ln.m.find((m) => m.id === b.id).rol, 1);
+    assert.equal(bir(d, "l_koy", { id: randomUUID(), item: "m:iron", n: 1 }).e, "E_GONE");
+  });
+
+  await t.test("lonca savaşı: dövüş bir kez sayılır, günde iki hak, hafta başında eşleşme", () => {
+    const id = randomUUID();
+    assert.equal(bir(b, "l_dov", { id }).ln.war.me, 60);
+    assert.equal(bir(b, "l_dov", { id }).ln.war.me, 60);
+    assert.equal(bir(b, "l_kaz", { id }).ln.war.me, 80);
+    assert.equal(bir(b, "l_kaz", { id }).ln.war.me, 80);
+    assert.equal(bir(b, "l_dov", { id: randomUUID() }).ln.left, 0);
+    assert.equal(bir(b, "l_dov", { id: randomUUID() }).e, "E_TODAY");
+    bir(d, "l_kur", { id: randomUUID(), name: "Gece Kurtları", em: 1, col: 1, open: 1 });
+    assert.equal(bir(c, "l_ara").list.length, 1);
+    sql("update oyun.guild_w set week = week - 1; update oyun.guild_f set week = week - 1");
+    const W = bir(a, "durum").ln;
+    assert.deepEqual([W.war.foe.name, W.prev.me, W.prev.mine], ["Gece Kurtları", 90, 0]);
+    assert.equal(bir(d, "durum").ln.war.k, 2);
+    assert.equal(bir(a, "l_rakip").list.length, 0);
+  });
+
+  await t.test("lonca: başkan ayrılınca yetki geçer, son üye çıkınca ad boşalır", () => {
+    assert.equal(bir(a, "l_cik").ln, null);
+    assert.equal(bir(b, "durum").ln.rol, 2);
+    assert.equal(bir(b, "l_cik").ln, null);
+    assert.equal(bir(c, "l_kur", { id: randomUUID(), name: "Şafak Bekçileri", em: 0, col: 0, open: 1 }).ln.m.length, 1);
+  });
+
+  await t.test("usta ve çırak: seviye şartı, ilerleme, günlük yardım", () => {
+    const id = randomUUID(), bag = id;
+    assert.equal(bir(b, "u_ac", { on: 1 }).e, "E_LEVEL");
+    sql(`update oyun.players set lv = 20 where id = ${lit(b.id)}; update oyun.players set lv = 3 where id in (${lit(d.id)}, ${lit(c.id)})`);
+    assert.equal(bir(d, "u_iste", { id, who: b.id, rol: "cirak" }).e, "E_FRIEND");
+    assert.equal(bir(b, "u_ac", { on: 1 }).mopen, true);
+    assert.equal(bir(d, "u_ara").list[0].name, "Bora");
+    bir(d, "durum", { d: { [day(0)]: 2 } });
+    assert.equal(bir(d, "u_iste", { id, who: b.id, rol: "cirak" }).us[0].st, 0);
+    assert.equal(bir(d, "u_cevap", { id, ok: 1 }).e, "E_GONE");
+    assert.equal(bir(b, "u_cevap", { id, ok: 1 }).us[0].st, 1);
+    assert.equal(bir(d, "durum", { d: { [day(0)]: 8 } }).us[0].q, 6);
+    assert.equal(bir(b, "u_yard", { id: randomUUID(), bag }).us[0].help, false);
+    assert.equal(bir(b, "u_yard", { id: randomUUID(), bag }).e, "E_TODAY");
+    assert.equal(d.kutu().length, 2);
+    sql(`update oyun.bonds set d0 = d0 - 5; insert into oyun.days select ${lit(d.id)}, oyun.gun() - n, 15 from generate_series(1, 4) n`);
+    assert.equal(bir(b, "durum").us[0].st, 2);
+  });
+  assert.match(call("select to_jsonb(g) from oyun.guilds g").e, /permission denied/);
+});
