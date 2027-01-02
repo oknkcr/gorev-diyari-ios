@@ -5300,5 +5300,20 @@
 "✨ Hikâye sana güç katar": "✨ The story gives you power",
 "Bölge patronunu yenince kalıcı bir özellik kazanırsın. Simgelere dokununca ne verdiğini görürsün.": "Beating a region's boss gives you a permanent trait. Tap the icons to see what each one does.",
 "Görev bitirdikçe yeni bir sahne açılır. Her karar +2 nitelik verir ve kitabın sonundaki eşyayı belirler. Karar geri alınmaz.": "Finishing quests opens new scenes. Each decision gives +2 to a stat and shapes the item at the end of the book. A decision can't be undone.",
-"📖 Hikâyenin sonunda": "📖 At the end of the story"
+"📖 Hikâyenin sonunda": "📖 At the end of the story",
+"🏳️ Çık": "🏳️ Leave",
+"Henüz dalga geçmedin. {0} enerjin geri gelir.": "You have not cleared a wave yet. You get {0} energy back.",
+"Henüz dalga geçmedin.": "You have not cleared a wave yet.",
+"Geçtiğin {0} dalganın ödülünü alırsın.": "You get the reward for the {0} waves you cleared.",
+"Henüz hasar vermedin. Vuruş hakkın geri gelir.": "You have not dealt damage yet. You get your strike back.",
+"Verdiğin {0} hasar sayılır, vuruş hakkın kullanılmış olur.": "Your {0} damage counts and the strike is used.",
+"Ödül alamazsın ama yenilgi de sayılmaz.{0}": "You get no reward, but it does not count as a defeat.{0}",
+" {0} enerjin geri gelir.": " You get {0} energy back.",
+" Harcadığın {0} enerji geri gelmez.": " The {0} energy you spent does not come back.",
+"Kuleden çık?": "Leave the tower?",
+"Savaştan çık?": "Leave the battle?",
+"Savaşa dön": "Back to battle",
+"🏳️ Çıktın, 🔋 {0} geri geldi": "🏳️ You left, 🔋 {0} came back",
+"🏳️ Çıktın, vuruş hakkın geri geldi": "🏳️ You left and got your strike back",
+"🏳️ Savaştan çıktın": "🏳️ You left the battle"
 }

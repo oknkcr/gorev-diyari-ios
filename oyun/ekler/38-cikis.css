@@ -1,0 +1,1 @@
+.bex{position:absolute;right:0;top:100%;margin-top:8px;min-width:64px;min-height:44px;padding:0 12px;border-radius:22px;border:1.5px solid rgba(255,255,255,.45);background:rgba(16,10,34,.72);color:#fff;font:700 13.5px system-ui,sans-serif}body:not(.battle) .bex,body.done .bex{display:none}
